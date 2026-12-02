@@ -12,6 +12,52 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.72] - 2026-12-02
+
+### Added
+- **Type and category menus on the Moves tab.** Asked for: *"lets have filters like move type, status,
+  phys, special, etc for this search"*. Every move in the game is listed when the tab opens, and two menus
+  narrow it by type and by Physical, Special or Status. Before Generation IV a damaging move's category
+  comes from its type, as it did in those games.
+
+### Changed
+- **One plain background for every card and for the top of a Pokémon's page.** Reported: *"the
+  background color for each mon is confusing"* and *"the coloring here is also confusing on the
+  background"*. 5.71 tinted both with the first type's colour, which turned muddy on the dark page and
+  ignored a second type. The type pills carry the colour.
+- **Pokémon chips have no type-coloured outline**, on Regulations, trainer cards and encounter tables.
+  Reported: *"the outlien for each is painful to look at"*.
+- **A whole move row opens the move.** Asked for: *"clicking on the move text should take you to the move
+  not just the move name"*.
+- **A Pokémon's page drops what it has nothing for.** Asked for: *"no need for wild encounters for
+  champions and honestly remove the sets if we dont have data for them"*. Champions has no Wild encounters
+  section, and a Sets section with no sets is removed. The row of section buttons is gone too: *"honestly
+  no need for this list of things on the pokedex then"*.
+
+### Fixed
+- **MEGA was shown on abilities ordinary Pokémon have.** Reported on Adaptability, which Basculegion has.
+  The tag now means a Mega is the only way to get the ability here: Elevate, Innards Out and Unseen Fist in
+  Regulation M-C.
+- **Unseen Fist was described as in the main games.** Reported: *"i think unseen fist gets a damage
+  reduction man that was the nerf they added"*. In Champions a contact move through Protect deals 1/4
+  damage, as with Piercing Drill. Champions shows that text; other games keep theirs.
+
+### Notes
+- Regulation M-D began today. It is not in HoopaDex yet; it comes next, with a rebuilt changelog.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-site-design` 25 → 43; `test-ability-counts` +3. Mutations M242–M250; M241 now guards the plain top
+  band, as the section buttons it guarded are gone. **239 killed, 0 survived, 0 skipped.** 54 suites,
+  2,132 assertions, all passing.
+
+---
+
 ## [5.71] - 2026-12-02
 
 ### Changed

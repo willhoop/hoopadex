@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.71 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.72 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -324,12 +324,16 @@ body.scrolled .logo-text{font-size:19px}
 .filter-select option{background:#1a1a2e;color:var(--text2);font-weight:600}
 .filter-select option:checked{background:#2a2a4e;color:var(--text)}
 /* DENSER (5.71): a card was 172px wide with a 96px sprite in a lot of dark box - about ten Pokemon
-   to a screen. Narrower cards, the sprite a little larger and the type colour as a glow behind it. */
+   to a screen. Narrower cards and a larger sprite.
+
+   ONE PLAIN BACKGROUND (5.72): "the background color for each mon is confusing". 5.71 tinted each card
+   with its first type's colour. Mixed into the dark page those tints turned muddy (Electric read as
+   olive, Normal as brown) and a dual type showed only its first type. The type pills already say the
+   type, so the card behind them is the same for every Pokemon. The type colour shows only on hover. */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
 /* container-type lets the type pills below size themselves to THIS card, not the window. */
 .card{--c:#888;border-radius:14px;padding:10px 10px 12px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;overflow:hidden;container-type:inline-size;
-  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 34%,transparent) 0,transparent 58%),linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),color-mix(in srgb,var(--c) 4%,transparent));
-  border:1px solid color-mix(in srgb,var(--c) 26%,transparent)}
+  background:var(--card-bg);border:1px solid var(--border2)}
 .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 10px 28px color-mix(in srgb,var(--c) 22%,transparent)}
 /* z-index because a 96px sprite in a 16px-padded card reaches the top-right corner and drew
    straight over the dex number. The number is the thing you scan a grid by, so it wins. */
@@ -421,8 +425,10 @@ body.scrolled .logo-text{font-size:19px}
 .dx-forms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .dx-forms:empty{display:none}
 .dx-hero{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.1fr);gap:8px 24px;align-items:center;padding:18px 22px;border-radius:20px;margin-bottom:10px;
-  background:radial-gradient(circle at 14% 50%,color-mix(in srgb,var(--c) 42%,transparent) 0,transparent 34%),linear-gradient(120deg,color-mix(in srgb,var(--c) 24%,var(--bg2)),color-mix(in srgb,var(--c) 6%,var(--bg2)) 70%);
-  border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+  /* Plain (5.72): "the coloring here is also confusing on the background". The band was tinted with
+     the first type's colour - brown for Excadrill, whose types are Ground AND Steel. The type pills
+     carry the colour; the band does not. */
+  background:var(--card-bg);border:1px solid var(--border2)}
 .dx-art{position:relative;display:flex;justify-content:center}
 .dx-art-img{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:dxPop .35s ease}
 @keyframes dxPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
@@ -449,9 +455,6 @@ body.scrolled .logo-text{font-size:19px}
 .dx2 .stat-label{width:40px;font-size:11px}
 .dx2 .stat-value{font-size:14px}
 .dx2 .stat-bar-bg{height:9px}
-.dx-jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-.dx-jump button{font-family:inherit;font-size:12px;font-weight:800;padding:6px 13px;border-radius:99px;cursor:pointer;color:var(--text2);background:var(--card-bg);border:1px solid var(--border2);transition:background .15s,border-color .15s,color .15s}
-.dx-jump button:hover{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .dx-cols{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .dx-cols>.dx-card{margin-bottom:0}
 .dx-cols>#dx-sec-mu{flex:1 1 340px;min-width:0}
@@ -676,6 +679,10 @@ body.scrolled .logo-text{font-size:19px}
 .tm-move-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)}
 .tm-move-name{font-size:18px;font-weight:800;text-transform:capitalize;color:var(--text)}
 .tm-move-meta{font-size:12px;color:var(--text3);display:flex;gap:8px;align-items:center}
+.moves-table tr.mv-row{cursor:pointer}
+.mb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.mb-bar .filter-select{padding:7px 12px;font-size:13px}
+.mb-count{font-size:12px;font-weight:700;color:var(--text4)}
 .tm-compat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
 .tm-compat-card{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:all 0.15s;font-size:13px;font-weight:600;color:var(--text2);text-transform:capitalize}
 .tm-compat-card:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
@@ -1148,6 +1155,11 @@ body.light .hidden-pill{background:#6d3488;border-color:#6d3488;color:#fff}
 .rg-sec-t{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
 .rg-sec-t.rg-up{color:#4caf50}.rg-sec-t.rg-dn{color:#e05555}.rg-sec-t.rg-mv{color:#F08030}.rg-sec-t.rg-ab{color:#A890F0}
 .rg-mons{display:flex;flex-wrap:wrap;gap:5px}
+/* Plain chips everywhere (5.72): "the outline for each is painful to look at". Each Pokémon chip had a
+   border and wash in its type colour (monTint); the sprite and name are enough. Regulations, trainer
+   cards and encounter tables all use .tr-mon. */
+.tr-mon{border-color:var(--border2)!important;background:var(--card-bg)!important}
+.tr-mon:hover{border-color:var(--border3)!important;background:var(--hover2)!important}
 .rg-mons a.tr-mon{text-decoration:none}
 .rg-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--border2);border-radius:8px;padding:2px 9px 2px 4px}
 .rg-item.up{border-color:#4caf5066;background:#4caf5010}.rg-item.dn{border-color:#e0555566;background:#e0555510}
@@ -1468,10 +1480,14 @@ button,select,input{touch-action:manipulation}
 <div id="tm-hm-bar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center"></div>
 <div id="tm-list-toggle" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">
 <button onclick="toggleTMList()" style="font-size:11px;color:#6890F0;background:none;border:1px solid rgba(104,144,240,0.2);border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:700" id="tm-list-btn">&#x25B6; Show TM List</button>
-<button onclick="toggleOtherMovesList()" style="font-size:11px;color:#A890F0;background:none;border:1px solid rgba(168,144,240,0.2);border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:700" id="other-moves-btn">&#x25B6; Show All Moves</button>
+</div>
+<div id="moves-browse-bar" class="mb-bar">
+<select class="filter-select" id="mb-type" onchange="renderOtherMovesList()" title="Move type"><option value="">All types</option></select>
+<select class="filter-select" id="mb-cat" onchange="renderOtherMovesList()" title="Physical, Special or Status"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
+<span id="mb-count" class="mb-count"></span>
 </div>
 <div id="tm-full-list" style="display:none;margin-bottom:16px;max-height:500px;overflow-y:auto;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px"></div>
-<div id="other-moves-list" style="display:none;margin-bottom:16px;max-height:500px;overflow-y:auto;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px"></div>
+<div id="other-moves-list" style="margin-bottom:16px;max-height:70vh;overflow-y:auto;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px"></div>
 </div>
 <div id="locations-tab" style="display:none">
 <div class="hack-panel" id="hack-locations-panel" style="display:none"></div>
@@ -2404,7 +2420,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.71';
+const APP_VERSION='5.72';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -4942,11 +4958,11 @@ async function showForm(formId){
   scrollToDetail();setTimeout(scrollToDetail,150);setTimeout(scrollToDetail,400);
 }
 
-/* The chips under a Pokemon's top band scroll to their section, clear of the sticky header. */
-function dxJump(id){
-  const el=document.getElementById(id);if(!el)return;
-  const hdr=document.querySelector('.header');
-  window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-(hdr?hdr.offsetHeight:0)-10),behavior:'smooth'});
+/* A section with nothing to show is removed (5.72): "remove the sets if we dont have data for them". */
+function dropDetailSection(el){
+  const sec=el&&el.closest?el.closest('.dx-card'):null;
+  if(!sec)return;
+  sec.remove();
 }
 function scrollToDetail(){
   const dp=document.querySelector('.detail-panel');
@@ -5150,7 +5166,7 @@ function renderMovesSection(moves,missed){
          for every key, so every row tied and the sort shipped in 3.2 was a stable no-op for eight
          versions - only the header arrow ever moved. data-mtype on the row is what the type
          filter matches, so filtering never has to parse a rendered badge. */
-      tables+='<tr data-mtype="'+type+'" data-mcat="'+cat+'">'+(showLevel?'<td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:var(--text4);font-size:13px">'+(m.level||'\u2014')+'</td>':'')+'<td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="flex-shrink:0;cursor:pointer">'+hackMoveLabel(m.name)+'</span>'+priTag+hackMoveTag(m.name)+renderSpreadTag(m.name,true)+'<span style="font-size:12px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+shortDesc+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:var(--text3)">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
+      tables+='<tr class="mv-row" onclick="moveRowClick(event,\''+m.name+'\')" data-mtype="'+type+'" data-mcat="'+cat+'">'+(showLevel?'<td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:var(--text4);font-size:13px">'+(m.level||'\u2014')+'</td>':'')+'<td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="flex-shrink:0;cursor:pointer">'+hackMoveLabel(m.name)+'</span>'+priTag+hackMoveTag(m.name)+renderSpreadTag(m.name,true)+'<span style="font-size:12px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+shortDesc+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:var(--text3)">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
     });
     // Add missed moves at the end of levelup tab
     if(c.key==='levelup'&&showMissed&&missed&&missed.moves.length>0){
@@ -5163,7 +5179,7 @@ function renderMovesSection(moves,missed){
         const cat=getMoveCatForGen(md);
         const missedDesc=champMoveDesc(md)||md?.desc||'';
         const missedShort=missedDesc.length>60?missedDesc.slice(0,57)+'...':missedDesc;
-        tables+='<tr class="missed-move-row" data-mtype="'+type+'" data-mcat="'+cat+'"><td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#8a6a6a;font-size:13px">'+(m.level||'\u2014')+'</td><td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="color:#e8a8a8;flex-shrink:0;cursor:pointer">'+m.name.replace(/-/g,' ')+'</span>'+renderSpreadTag(m.name,true)+'<span class="missed-badge">MISSED</span><span style="font-size:12px;color:var(--text5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+missedShort+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:var(--text3)">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
+        tables+='<tr class="missed-move-row mv-row" onclick="moveRowClick(event,\''+m.name+'\')" data-mtype="'+type+'" data-mcat="'+cat+'"><td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#8a6a6a;font-size:13px">'+(m.level||'\u2014')+'</td><td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="color:#e8a8a8;flex-shrink:0;cursor:pointer">'+m.name.replace(/-/g,' ')+'</span>'+renderSpreadTag(m.name,true)+'<span class="missed-badge">MISSED</span><span style="font-size:12px;color:var(--text5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+missedShort+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:var(--text3)">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
       });
     }
     tables+='</tbody></table></div>';
@@ -5514,7 +5530,16 @@ const WEATHER_ABILITY_TEXT={
   'drizzle':      {weather:'rain', rock:'Damp Rock'},
   'snow-warning': {weather:'hail', rock:'Icy Rock', fromGen9:'snow'},
 };
+/* Abilities Pokemon Champions changed (5.72). PokeAPI has one description for every game, so a change
+   Champions made is written here. Unseen Fist: "i think unseen fist gets a damage reduction man that
+   was the nerf they added" - it was. In Champions a contact move through Protect deals 1/4 damage,
+   the same rule as Piercing Drill. Sources: Game8's Champions list of changes; Bulbapedia. */
+const CHAMP_ABILITY_TEXT={
+  'unseen-fist':'Contact moves hit through Protect and similar moves, but deal only 1/4 damage.'
+};
 function abilityDescForGen(name,desc,genNum){
+  const key=String(name||'').toLowerCase().replace(/ /g,'-');
+  if(typeof isChampionsMode!=='undefined'&&isChampionsMode&&CHAMP_ABILITY_TEXT[key])return CHAMP_ABILITY_TEXT[key];
   const w=WEATHER_ABILITY_TEXT[String(name||'').toLowerCase()];
   if(!w)return desc;
   const g=genNum||getDataGenNum();
@@ -5589,6 +5614,10 @@ function formAllowed(name,id,genNum,genMax){
 
    The lesson this project keeps relearning: two pieces of code answering one question will drift,
    and the cheap copy is the one that looks fine. There is now one function, and both call it. */
+/* The holders that are not a Mega or Primal form (5.72). An ability badged MEGA in Champions must be
+   one you can ONLY get by Mega Evolving: "lets not say mega for ones that normal ones can have like
+   adaptability on basculegion". */
+function ordinaryHolders(holders){return holders.filter(function(p){return !/-mega(-[xyz])?$|-primal$/.test(p.pokemon.name)})}
 function abilityHoldersFiltered(abilityName,apiList,genNum,genMax){
   return abilityHoldersForGen(abilityName,apiList,genNum).filter(function(p){
     const id=idFromUrl(p.pokemon.url)||0;
@@ -5859,8 +5888,6 @@ async function renderDetail(p){
      stats; a row of chips jumps to each section; each section is a card. Every id the loaders below
      write into is unchanged. */
   const heroArt=artworkFor(p.id);
-  const jump=[['dx-sec-mu','Matchups'],['dx-sec-evo','Evolution']].concat(isRomHack?[['dx-sec-where','Where to find']]:[]).concat([['dx-sec-moves','Moves']])
-    .concat(isRomHack?[]:[['dx-sec-sets',isChampionsMode?'Sets':'Smogon sets'],['dx-sec-enc','Wild encounters']]);
   detailEl.innerHTML='<div class="detail-panel dx2" data-accent="'+c+'" style="--c:'+c+'">'+
     '<div class="dx-bar"><button class="detail-back-btn" onclick="backToList()" style="margin-bottom:0">&#x2190; Back</button>'+
     (teamEditSlot>=0?'<button class="detail-back-btn" onclick="teamEditSlot=-1;switchTab(\'team\');switchTeamSub(\'builder\')" style="margin-bottom:0;border-color:rgba(120,200,80,0.3);color:#78C850">&#x2190; Back to Team</button>':'')+
@@ -5891,7 +5918,6 @@ async function renderDetail(p){
       '</div>'+
     '</div>'+
     (isRomHack?hackChangesHtml(p.id):'')+
-    '<nav class="dx-jump">'+jump.map(function(j){return '<button onclick="dxJump(\''+j[0]+'\')">'+j[1]+'</button>'}).join('')+'</nav>'+
     '<div class="dx-cols">'+
       '<section class="dx-card" id="dx-sec-mu"><div class="section-label">Damage taken</div>'+w4H+wH+rH+r4H+iH+'</section>'+
       '<section class="dx-card dx-evo-col" id="dx-sec-evo"><div class="section-label">Evolution</div><div id="evo-container"><div class="dx-spin"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div></div></div></section>'+
@@ -5899,7 +5925,7 @@ async function renderDetail(p){
     (isRomHack?'<section class="dx-card" id="dx-sec-where"><div class="section-label">Where to find it in '+romHack().label+'</div><div id="hack-where-container"></div></section>':'')+
     '<section class="dx-card" id="dx-sec-moves"><div class="section-label">Moves</div><div id="moves-container"><div class="dx-spin"><div class="spinner" style="width:24px;height:24px;border-width:2px"></div>Loading moves...</div></div></section>'+
     (isRomHack?'':'<section class="dx-card" id="dx-sec-sets"><div class="section-label">'+(isChampionsMode?'Sets <span class="dx-note">closest published reference; Champions uses SP, not EVs</span>':'Smogon sets')+'</div><div id="smogon-sets-container"><div class="dx-spin"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div></div></div></section>'+
-    '<section class="dx-card" id="dx-sec-enc"><div class="section-label">Wild encounters</div><div id="encounter-locs-container"><div class="dx-spin"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div></div></div></section>')+
+    (isChampionsMode?'':'<section class="dx-card" id="dx-sec-enc"><div class="section-label">Wild encounters</div><div id="encounter-locs-container"><div class="dx-spin"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div></div></div></section>'))+
   '</div>';
 
   // Load evo chain in background - pre-fetch all members for official artwork
@@ -6044,7 +6070,7 @@ async function loadSmogonSets(pokemonName,genNum){
     try{
       const r=await fetch('https://data.pkmn.cc/sets/'+genKey+'.json');
       smogonCache[genKey]=await r.json();
-    }catch{smogonCache[genKey]={};el.innerHTML='<div style="color:var(--text4);font-size:12px">Could not load sets data.</div>';return}
+    }catch{smogonCache[genKey]={};dropDetailSection(el);return}
   }
   
   const data=smogonCache[genKey];
@@ -6064,10 +6090,7 @@ async function loadSmogonSets(pokemonName,genNum){
     if(data[baseKey]&&!lookupName.includes('-'))setsData=data[baseKey];
   }
   
-  if(!setsData||Object.keys(setsData).length===0){
-    el.innerHTML='<div style="color:var(--text4);font-size:13px;padding:4px 0">No Smogon sets available for this Pok&#233;mon in Gen '+genNum+'.</div>';
-    return;
-  }
+  if(!setsData||Object.keys(setsData).length===0){dropDetailSection(el);return}
   
   // Tier display order
   const tierOrder=['ag','uber','ubers','ou','uu','ru','nu','pu','zu','lc','nfe','monotype','doublesou','doublesuu','vgc2024','nationaldex','nationaldexou','nationaldexuu','nationaldexru','nationaldexmonotype','1v1','anythinggoes','cap','battlestadiumsingles'];
@@ -6210,7 +6233,8 @@ async function loadSmogonSets(pokemonName,genNum){
     });
   });
   
-  el.innerHTML=h||'<div style="color:var(--text4);font-size:13px;padding:4px 0">No Smogon sets available for this Pok\u00e9mon in Gen '+genNum+'.</div>';
+  if(!h){dropDetailSection(el);return}
+  el.innerHTML=h;
 }
 
 async function addSmogonSetToTeam(pokemonName,setKey){
@@ -6428,7 +6452,7 @@ function switchTab(tab){
   else searchInput.placeholder='Search Pok\u00e9mon, moves, abilities...';
   if(tab==='types')renderTC();
   renderHackTab(tab);
-  if(tab==='tms'&&!isRomHack)renderHMBar();
+  if(tab==='tms'&&!isRomHack){renderHMBar();renderOtherMovesList()}
   applyModeVisibility();
   if(tab==='locations'&&!isRomHack)initLocations();
   if(tab==='other'){renderPriorityTab();renderSplit()}
@@ -8343,14 +8367,20 @@ function toggleTMList(){
   if(tmListOpen)renderTMFullList();
 }
 
-let otherMovesOpen=false;
-function toggleOtherMovesList(){
-  otherMovesOpen=!otherMovesOpen;
-  const el=document.getElementById('other-moves-list');
-  const btn=document.getElementById('other-moves-btn');
-  el.style.display=otherMovesOpen?'':'none';
-  btn.innerHTML=otherMovesOpen?'&#x25BC; Hide All Moves':'&#x25B6; Show All Moves';
-  if(otherMovesOpen)renderOtherMovesList();
+/* Physical, Special or Status for the move list's menu (5.72). The move index holds the modern
+   category; before Generation IV a damaging move's category came from its type. */
+/* A whole row of a Pokémon's move list opens the move (5.72): 'clicking on the move text should take
+   you to the move not just the move name'. The name keeps its own handler, so it is skipped here. */
+function moveRowClick(ev,name){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.move-name,a,button,select,input'))return;goToMove(name)}
+function browseMoveCat(name,row,genNum){
+  const dc=(row&&row[2])||'status';
+  if(dc!=='status'&&genNum<4)return PHYSICAL_TYPES.has(MOVE_TYPES[name]||'normal')?'physical':'special';
+  return dc;
+}
+/* Every move here, filtered by the type and category menus above it (5.72): "lets have filters like
+   move type, status, phys, special, etc for this search". */
+function filterBrowseMoves(names,type,cat,catOf){
+  return names.filter(function(n){return (!type||(MOVE_TYPES[n]||'normal')===type)&&(!cat||catOf(n)===cat)});
 }
 
 async function renderOtherMovesList(){
@@ -8373,9 +8403,22 @@ async function renderOtherMovesList(){
     return introGen<=genNum;
   });
 
+  // The type and category menus.
+  const typeSel=document.getElementById('mb-type'),catSel=document.getElementById('mb-cat');
+  if(typeSel&&typeSel.options.length<=1){
+    const present=new Set(filteredMoves.map(n=>MOVE_TYPES[n]||'normal'));
+    ['normal','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy']
+      .filter(t=>present.has(t)).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t.charAt(0).toUpperCase()+t.slice(1);typeSel.appendChild(o)});
+  }
+  const idx=await loadMoveIndex();
+  const shown=filterBrowseMoves(filteredMoves,typeSel?typeSel.value:'',catSel?catSel.value:'',n=>browseMoveCat(n,idx&&idx[n],genNum));
+  const cnt=document.getElementById('mb-count');
+  if(cnt)cnt.textContent=shown.length+' move'+(shown.length===1?'':'s');
+  if(!shown.length){el.innerHTML='<div style="color:var(--text5);font-size:12px;padding:12px">No moves match.</div>';return}
+
   // Group by type using hardcoded MOVE_TYPES map (instant, no API calls)
   const byType={};
-  filteredMoves.forEach(name=>{
+  shown.forEach(name=>{
     const type=MOVE_TYPES[name]||'normal';
     if(!byType[type])byType[type]=[];
     byType[type].push(name);
@@ -10430,11 +10473,12 @@ function renderAbilityList(externalQuery){
      the card below prints it. This used to be `id<=genMax`, a second and much weaker answer to the
      question abilityHoldersFiltered exists to answer; see the note on that function for what it
      cost. Resolved once per ability and reused rather than computed twice. */
-  const holderCount=new Map();
+  const holderCount=new Map(),ordinaryCount=new Map();
   list=list.filter(a=>{
-    const n=abilityHoldersFiltered(a.name,a.pokemon,curGen,genMax).length;
-    holderCount.set(a.name,n);
-    return n>0;
+    const hs=abilityHoldersFiltered(a.name,a.pokemon,curGen,genMax);
+    holderCount.set(a.name,hs.length);
+    ordinaryCount.set(a.name,ordinaryHolders(hs).length);
+    return hs.length>0;
   });
   
   // Declared before use: these were below the injection that reads them, which put them in the
@@ -10517,13 +10561,14 @@ function renderAbilityList(externalQuery){
     h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">';
     const _nm=a.name.replace(/-/g,' ');
     const _tag=isChampionsMode&&CHAMP_NEW_SET.has(_nm.toLowerCase())?'<span class="abil-tag abil-new">new</span>':
-               (isChampionsMode&&CHAMP_MEGA_SET.has(_nm.toLowerCase())?'<span class="abil-tag abil-mega">mega</span>':'');
+               (isChampionsMode&&CHAMP_MEGA_SET.has(_nm.toLowerCase())&&!ordinaryCount.get(a.name)?'<span class="abil-tag abil-mega">mega</span>':'');
     h+='<span class="ability-card-name">'+_nm+_tag+'</span>';
     h+='<span class="ability-card-meta">'+(a.championsOnly
         ? 'New in Champions · '+a.forPokemon
         : 'Gen '+a.gen+' · '+genCount+' Pokémon')+'</span>';
     h+='</div>';
-    if(a.desc)h+='<div class="ability-card-desc">'+a.desc.slice(0,100)+(a.desc.length>100?'...':'')+'</div>';
+    const _d=abilityDescForGen(a.name,a.desc);
+    if(_d)h+='<div class="ability-card-desc">'+_d.slice(0,100)+(_d.length>100?'...':'')+'</div>';
     h+='</div>';
   });
   h+='</div>';

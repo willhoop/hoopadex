@@ -67,6 +67,16 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
   check(src.indexOf('\u0090') < 0, 'no stray control character after the back arrow');
 }
 
+// ---- the home cards: one plain background ----------------------------------------------------------------
+{
+  /* 5.72: "the background color for each mon is confusing". The card's resting background and border
+     must not depend on the type colour (--c); only the hover may use it. */
+  const card = (src.match(/\n\.card\{([^}]*)\}/) || [])[1] || '';
+  check(card.length > 0 && !/var\(--c\)/.test(card), 'every card has the same background, whatever its type', card.slice(-120));
+  check(/background:var\(--card-bg\)/.test(card), 'the theme\'s own card colour');
+  check(/\n\.card:hover\{[^}]*var\(--c\)/.test(src), 'the type colour shows on hover');
+}
+
 // ---- a Pokémon's page --------------------------------------------------------------------------------------
 {
   /* An image that fails tries the fallback once, then removes itself. */
@@ -85,19 +95,78 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
   const order = (page.match(/Damage taken<\/div>'\+([^']*?)\+'<\/section>'/) || [])[1];
   check(order === 'w4H+wH+rH+r4H+iH', 'damage taken runs ×4, ×2, ×½, ×¼, ×0', order);
 
-  /* The jump chips scroll to a section with the header's height cleared: 500 + 100 - 60 - 10 = 530. */
-  let went = null;
-  const J = (0, eval)('var window={scrollY:100,scrollTo:function(o){__went(o)}};var document={getElementById:function(){return {getBoundingClientRect:function(){return {top:500}}}},querySelector:function(){return {offsetHeight:60}}};' + fn('dxJump') + ';({dxJump})');
-  global.__went = o => { went = o; };
-  J.dxJump('dx-sec-moves');
-  check(went && went.top === 530, 'a section chip scrolls the section to just under the header', went && went.top);
-
-  check(/const jump=\[\['dx-sec-mu','Matchups'\],\['dx-sec-evo','Evolution'\]\]/.test(page) && /id="dx-sec-moves"/.test(page),
-    'chips for Matchups, Evolution and Moves, each with its section');
+  /* 5.72: "honestly no need for this list of things on the pokedex then" - the section buttons are gone. */
+  check(!/dx-jump|dxJump|const jump=/.test(src), 'no row of section buttons on a Pokémon\'s page');
+  /* 5.72: "the coloring here is also confusing on the background". */
+  const hero = (src.match(/\n\.dx-hero\{([\s\S]*?)\}\n/) || [])[1] || '';
+  check(hero.length > 0 && !/var\(--c\)/.test(hero) && /background:var\(--card-bg\)/.test(hero), 'the top band is plain, not tinted by the first type');
+  /* 5.72: "no need for wild encounters for champions". */
+  check(/\(isChampionsMode\?'':'<section class="dx-card" id="dx-sec-enc">/.test(page), 'Champions has no Wild encounters section');
+  /* 5.72: "remove the sets if we dont have data for them". */
+  {
+    let removed = false;
+    const sec = { remove() { removed = true; } };
+    const Dd = (0, eval)(fn('dropDetailSection') + ';({dropDetailSection})');
+    Dd.dropDetailSection({ closest: () => sec });
+    check(removed, 'a section with no data is removed');
+    const loader = fn('loadSmogonSets');
+    check((loader.match(/dropDetailSection\(el\)/g) || []).length === 3 && !/No Smogon sets available/.test(loader),
+      'all three empty cases of the sets loader remove the section instead of saying so');
+  }
   check(/heroArt=artworkFor\(p\.id\)/.test(page) && /class="dx-sprite"/.test(page), 'the large artwork, with the in-game sprite beside it');
   ['forms-bar', 'evo-container', 'moves-container', 'smogon-sets-container', 'encounter-locs-container', 'hack-where-container']
     .forEach(id => check(page.includes('id="' + id + '"'), 'the page still has #' + id + ' for its loader'));
 }
+
+// ---- a whole move row opens the move (5.72) ------------------------------------------------------------------
+{
+  /* "clicking on the move text should take you to the move not just the move name". The name has its own
+     handler, so a click on it is left alone; anywhere else on the row opens the move. */
+  let went = [];
+  const R = (0, eval)('function goToMove(n){__go(n)}' + oneLine('moveRowClick') + ';({moveRowClick})');
+  global.__go = n => went.push(n);
+  R.moveRowClick({ target: { closest: () => null } }, 'surf');
+  R.moveRowClick({ target: { closest: q => (/\.move-name/.test(q) ? {} : null) } }, 'surf');
+  check(went.join() === 'surf', 'a click on the row opens the move; a click on the name is not counted twice', went.join());
+  check((src.match(/<tr class="(missed-move-row )?mv-row" onclick="moveRowClick\(event,/g) || []).length === 2, 'both kinds of move row are clickable');
+}
+
+// ---- the Moves tab: type and category menus (5.72) -------------------------------------------------------------
+{
+  /* "lets have filters like move type, status, phys, special, etc for this search". */
+  const M = (0, eval)('var PHYSICAL_TYPES=new Set(["normal","fighting","flying","poison","ground","rock","bug","ghost","steel"]);' +
+    'var MOVE_TYPES={"surf":"water","waterfall":"water","rain-dance":"water","ice-beam":"ice","crunch":"dark"};' +
+    fn('browseMoveCat') + fn('filterBrowseMoves') + ';({browseMoveCat,filterBrowseMoves})');
+  const idx = { surf: ['surf', 'water', 'special'], waterfall: ['waterfall', 'water', 'physical'], 'rain-dance': ['rain-dance', 'water', 'status'],
+    'ice-beam': ['ice-beam', 'ice', 'special'], crunch: ['crunch', 'dark', 'physical'] };
+  const all = Object.keys(idx);
+  const cat9 = n => M.browseMoveCat(n, idx[n], 9);
+  check(M.filterBrowseMoves(all, 'water', '', cat9).join() === 'surf,waterfall,rain-dance', 'Water shows the three Water moves');
+  check(M.filterBrowseMoves(all, 'water', 'physical', cat9).join() === 'waterfall', 'Water + Physical shows Waterfall');
+  check(M.filterBrowseMoves(all, '', 'status', cat9).join() === 'rain-dance', 'Status shows Rain Dance');
+  /* Before Generation IV the type decides: Water is special, Dark is special, so Crunch is special in Gen III. */
+  check(M.browseMoveCat('crunch', idx.crunch, 3) === 'special' && M.browseMoveCat('waterfall', idx.waterfall, 3) === 'special',
+    'in Generation III a damaging move\'s category comes from its type');
+  check(M.browseMoveCat('rain-dance', idx['rain-dance'], 3) === 'status', 'and a status move stays a status move');
+  check(/id="mb-type"/.test(src) && /id="mb-cat"/.test(src) && /if\(tab==='tms'&&!isRomHack\)\{renderHMBar\(\);renderOtherMovesList\(\)\}/.test(src),
+    'the menus are on the Moves tab and the list draws when the tab opens');
+}
+
+// ---- Champions' own ability text (5.72) ------------------------------------------------------------------------
+{
+  /* "i think unseen fist gets a damage reduction man that was the nerf they added" - it does. */
+  const mk = champ => (0, eval)('var isChampionsMode=' + champ + ';var WEATHER_ABILITY_TEXT={};function getDataGenNum(){return 9}' +
+    src.match(/const CHAMP_ABILITY_TEXT=\{[\s\S]*?\n\};\n/)[0] + fn('abilityDescForGen') + ';({abilityDescForGen})');
+  check(/1\/4 damage/.test(mk(true).abilityDescForGen('unseen-fist', 'Contact moves can strike through Protect/Detect.')),
+    'in Champions, Unseen Fist says it deals 1/4 damage through Protect');
+  check(mk(false).abilityDescForGen('unseen-fist', 'Contact moves can strike through Protect/Detect.') === 'Contact moves can strike through Protect/Detect.',
+    'every other game keeps the original text');
+  check(/const _d=abilityDescForGen\(a\.name,a\.desc\);/.test(src), 'the ability list uses the same text as the ability page');
+}
+
+// ---- plain chips (5.72) -----------------------------------------------------------------------------------------
+check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),
+  'Pokémon chips have no type-coloured outline, on every page');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

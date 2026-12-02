@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.13 · Last updated 2026-12-02 · HoopaDex v5.71**
+**Version 2.14 · Last updated 2026-12-02 · HoopaDex v5.72**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,22 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.26 Plain cards, Moves menus, Champions ability text (5.72)
+
+- Cards, the top band of a Pokémon's page and `.tr-mon` chips use `var(--card-bg)` and `var(--border2)`.
+  The type colour `--c` is used only on hover. Do not tint a background by type.
+- Moves tab: `#mb-type` and `#mb-cat` call `renderOtherMovesList()`. `filterBrowseMoves(names, type, cat,
+  catOf)` filters. `browseMoveCat(name, row, genNum)` gives the category; before Generation IV it uses
+  `PHYSICAL_TYPES`. `switchTab('tms')` draws the list.
+- Move rows: each `tr.mv-row` calls `moveRowClick(event, name)`. It ignores clicks on `.move-name`, which
+  has its own handler.
+- A Pokémon's page: `dropDetailSection(el)` removes the `.dx-card` that holds `el`. The sets loader calls it
+  when it has no sets. Champions has no `#dx-sec-enc`.
+- MEGA tag: `ordinaryHolders(holders)` removes Mega and Primal forms. The tag shows only when an ability has
+  no ordinary holder.
+- `CHAMP_ABILITY_TEXT` holds the abilities Champions changed. `abilityDescForGen` returns that text in
+  Champions. Add a row when Champions changes an ability.
 
 ## 4.25 Header, Battle menu, a Pokémon's page (5.71)
 

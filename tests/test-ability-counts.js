@@ -92,6 +92,20 @@ check(/CHAMPIONS_IDS\.has\(id\)/.test(megaSet),
 check(/return false;\s*\/\/ unresolved is not a licence to claim it exists/.test(megaSet),
   'and a species it cannot resolve is excluded rather than assumed legal');
 
+// --- MEGA means only a Mega has it (5.72) ------------------------------------------------------
+/* "lets not say mega for ones that normal ones can have like adaptability on basculegion". Holders
+   written here: Basculegion and Porygon-Z are ordinary; Mega Lucario, Mega Charizard X and Primal
+   Groudon are not. So two ordinary holders. */
+{
+  const oh = (0, eval)((src.match(/function ordinaryHolders\(holders\)\{[^\n]*\}\n/) || [''])[0] + ';ordinaryHolders');
+  const mk = n => ({ pokemon: { name: n } });
+  const got = oh(['basculegion-male', 'lucario-mega', 'charizard-mega-x', 'groudon-primal', 'porygon-z'].map(mk)).map(p => p.pokemon.name);
+  check(got.join() === 'basculegion-male,porygon-z', 'ordinary holders leave out Megas and Primals', got.join());
+  check(oh([mk('lucario-mega')]).length === 0, 'an ability only a Mega has has no ordinary holder');
+  check(/CHAMP_MEGA_SET\.has\(_nm\.toLowerCase\(\)\)&&!ordinaryCount\.get\(a\.name\)/.test(src),
+    'the MEGA tag is drawn only when no ordinary Pokémon has the ability');
+}
+
 // --- speciesIdBySlug, behaviourally -------------------------------------------------------------
 /* `master` names a few species by their DEFAULT FORM, which is why the roster gate needed this at
    all: baseSpeciesId walks prefixes downward and cannot turn "zygarde" into zygarde-50. That miss
