@@ -169,7 +169,15 @@ check(cq.length === 3, 'narrow cards shrink the pills again by container query',
 /* 157px is the widest pair at 10px in Verdana. The threshold must sit above it, or the fallback font
    overflows a card the reader's browser actually draws. */
 check(+cq[1] >= 157, 'and the threshold covers the widest pair in a wide fallback font (157px)', cq[1]);
-check(/\.grid\{[^}]*minmax\(172px,1fr\)/.test(src), 'the narrowest card is 172px');
+/* 5.71 made the cards denser: 156px, 10px side padding, 1px border. Room inside the narrowest card:
+   156 - 2*10 - 2*1 = 134px. Below 159px the container query above sets 9px pills, whose widest pair
+   (Electric/Fighting) measured 133px in Verdana and 117px in Nunito - so the pair still fits. */
+{
+  const gm = +((src.match(/\.grid\{[^}]*minmax\((\d+)px,1fr\)/) || [])[1] || 0);
+  const pad = +((src.match(/\.card\{[^}]*?padding:(\d+)px (\d+)px/) || [])[2] || 99);
+  check(gm === 156 && pad === 10, 'the narrowest card is 156px with 10px side padding', gm + ' / ' + pad);
+  check(gm - 2 * pad - 2 >= 133, 'which still holds the widest pair of 9px pills (133px)', gm - 2 * pad - 2);
+}
 
 // --- the sort badge reads as a label and a number (5.49) ----------------------------------------
 /* "HP160": the markup arrived on 2026-08-03 with no style rule at all. */

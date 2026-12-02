@@ -52,10 +52,11 @@ function rule(selector) {
 }
 
 // --- the column widens, and can actually widen -------------------------------------------------
-check(/class="dx-evo-col"/.test(src), 'the evolution column is addressable by class');
+check(/class="[^"]*\bdx-evo-col\b/.test(src), 'the evolution column is addressable by class');
 /* The bug that cost a round trip: an inline flex shorthand sets flex-basis:0 and outranks any
    stylesheet rule, so evo-wide applied and nothing moved. The column must carry no inline flex. */
-const colMarkup = (src.match(/<div class="dx-evo-col"[^>]*>/) || [''])[0];
+const colMarkup = (src.match(/<(?:div|section) class="[^"]*dx-evo-col[^"]*"[^>]*>/) || [''])[0];
+check(colMarkup.length > 0, 'the evolution column is found in the page');
 check(!/style="[^"]*flex:/.test(colMarkup),
   'and carries no inline flex, which would outrank the widening class', colMarkup);
 check(/\.dx-evo-col\{[^}]*flex:/.test(src), 'its flex lives in the stylesheet instead');

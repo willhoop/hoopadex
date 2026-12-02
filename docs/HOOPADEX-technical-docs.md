@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.12 · Last updated 2026-12-02 · HoopaDex v5.70**
+**Version 2.13 · Last updated 2026-12-02 · HoopaDex v5.71**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,23 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.25 Header, Battle menu, a Pokémon's page (5.71)
+
+- Header: `.header-top` holds the logo, `.tabs` and the game menus. `fitHeaderTabs()` adds
+  `tabs-own-row` when the tabs overflow. `body.scrolled` tightens the header. A `ResizeObserver` keeps
+  `#universal-search-bar` under the header.
+- Battle menu: `.tab-menu` holds tab buttons. Their ids do not change, so `switchTab` and
+  `applyTabVisibility` work as before. `syncTabMenus()` lights the menu button and hides an empty menu.
+  `toggleTabMenu` places `.tab-menu-list` with `position:fixed`, because `.tabs` scrolls and clips.
+- A Pokémon's page: `.dx2` sets `--c` to the type colour. `.dx-hero` holds the artwork
+  (`artworkFor(id)`), the name and the stats. `dxJump(id)` scrolls to a `.dx-card` section. Each
+  loader writes into the same ids as before.
+- `body.detail-open` is set while a Pokémon's page is open. It unsticks the search bar and hides the list
+  filters.
+- `imgFallback(url)` returns an onerror that tries `url` once and then removes the image.
+- `natureWord(plural)` gives "Stat Alignment" in Champions and "Nature" elsewhere.
+- Text colours: use `var(--text)` to `var(--text5)`. Do not type a grey hex value.
 
 ## 4.24 Detail page, Compare, type calculators (5.70)
 

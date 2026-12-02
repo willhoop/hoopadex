@@ -58,7 +58,7 @@ const fn = n => { const i = src.indexOf('function ' + n + '('); if (i < 0) throw
 }
 
 // ---- forms as cards --------------------------------------------------------------------------------------
-check(/fp-mega/.test(src) && /\.form-pill img\{width:56px/.test(src) && /spriteFor\(f\.id,genNum\)/.test(src), 'each form is a card with its picture; Megas are marked');
+check(/fp-mega/.test(src) && /\.form-pill img\{width:56px/.test(src) && /const fimg=artworkFor\(f\.id\)/.test(src) && /onerror="'\+imgFallback\(fback\)/.test(src), 'each form is a card with its picture; Megas are marked');
 
 // ---- Compare holds six -----------------------------------------------------------------------------------
 check(/const COMPARE_MAX=6;/.test(src) && /compareSlots\.length>=COMPARE_MAX/.test(src) && /compareSlots\.length<COMPARE_MAX/.test(src), 'Compare holds six Pokémon');

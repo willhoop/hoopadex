@@ -242,8 +242,8 @@ const MUTATIONS = [
 
   /* 5.46 - the evolution chain holding two shapes at once. */
   ['M113', "The evolution column gets an inline flex again, so evo-wide silently does nothing",
-    "'<div class=\"dx-evo-col\">",
-    "'<div class=\"dx-evo-col\" style=\"flex:1;min-width:180px\">", 1, 'test-evo-layout.js'],
+    'class="dx-card dx-evo-col" id="dx-sec-evo">',
+    'class="dx-card dx-evo-col" id="dx-sec-evo" style="flex:1;min-width:180px">', 1, 'test-evo-layout.js'],
   ['M114', "The branch wrapper stops filling the column, so Eevee collapses back to one tall stack",
     ".evo-branch-wrap{display:flex;align-items:center;gap:6px;width:100%}",
     ".evo-branch-wrap{display:flex;align-items:center;gap:6px}", 1, 'test-evo-layout.js'],
@@ -488,6 +488,19 @@ const MUTATIONS = [
     "  if(picked.indexOf(t)>=0)picked=picked.filter(function(x){return x!==t});\n  else if", "  if(false){}\n  else if", 1, 'test-detail-page.js'],
   ['M235', "A Mega's page shows no moves again",
     "return /-mega(-[xyz])?$|-primal$|-gmax$|-eternamax$/.test(n)||", "return ", 1, 'test-detail-page.js'],
+  /* The 5.71 redesign. */
+  ['M236', "Champions says Nature again",
+    "function natureWord(plural){return isChampionsMode?(plural?'Stat Alignments':'Stat Alignment'):", "function natureWord(plural){return false?(plural?'Stat Alignments':'Stat Alignment'):", 1, 'test-site-design.js'],
+  ['M237', "The Battle button stays dark while Type Chart is open",
+    "if(btn)btn.classList.toggle('active',kids.some(function(b){return b.classList.contains('active')}));", "if(btn)btn.classList.toggle('active',false);", 1, 'test-site-design.js'],
+  ['M238', "A form picture that fails is deleted without trying the sprite",
+    "function imgFallback(url){return \"if(!this.dataset.fb){this.dataset.fb=1;this.src='\"+url+\"'}else this.remove()\"}", "function imgFallback(url){return \"this.remove()\"}", 1, 'test-site-design.js'],
+  ['M239', "Damage taken lists immunities first",
+    "Damage taken</div>'+w4H+wH+rH+r4H+iH+'</section>'", "Damage taken</div>'+iH+r4H+rH+wH+w4H+'</section>'", 1, 'test-site-design.js'],
+  ['M240', "The tab row cuts off its first tab again",
+    "justify-content:flex-start;justify-content:safe center;", "justify-content:center;", 1, 'test-site-design.js'],
+  ['M241', "A section chip scrolls the section under the header",
+    "el.getBoundingClientRect().top+window.scrollY-(hdr?hdr.offsetHeight:0)-10", "el.getBoundingClientRect().top+window.scrollY", 1, 'test-site-design.js'],
   ['M201', "A link to the AI tab opens the Pokédex instead",
     "'tms','guide','trainers','ai','locations','run'", "'tms','guide','trainers','locations','run'", 1, 'test-ai-docs.js'],
   /* Radical Red (5.60). */

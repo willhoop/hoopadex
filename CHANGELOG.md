@@ -12,6 +12,49 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.71] - 2026-12-02
+
+### Changed
+- **A redesign.** Asked for: *"what aesthetic changes would you make to the site"*, then *"okay make
+  the changes in a new version"*.
+  - **One slim header.** The logo, the tabs and the game menus share one row, and the row tightens as
+    you scroll. When a ROM hack's extra tabs do not fit, they take a line of their own.
+  - **A Battle menu.** Type Chart, Natures, Team Builder and Damage Calc sit under one button.
+  - **Denser home cards.** Each card is narrower, with a larger sprite on a glow of the Pokémon's type
+    colour. About twice as many Pokémon fit on a screen.
+  - **A Pokémon's page, rebuilt.** Asked for: *"more compact, more colorful and less text, more
+    interactive and clickable, less dead space"*. A band in the type colour holds the large artwork (with
+    the in-game sprite beside it), the name, types, size, abilities and stats with their total. Buttons
+    under it jump to each section. Damage taken is one row per multiplier, worst first. Each section is a
+    card. The search bar, the list filters and the search hint get out of the way on this page.
+  - **One set of greys.** 238 text colours typed into the page now use the theme's own, so light mode
+    matches everywhere.
+- **Champions says "Stat Alignment".** Asked for: *"natures are now called stat alignment in champions
+  ... add that for champions only"*. The tab, the page title, the Team Builder label and the berry text
+  use it in Champions. Every other game says Nature.
+
+### Fixed
+- **"Pokédex" read "dex".** The tab row was centred, and a centred row that overflows cuts off its first
+  tab where it cannot be scrolled to.
+- **Mega X and Mega Y had no picture** on their form cards in Champions. Two error handlers ran on the
+  same image: the first swapped in the fallback, the second then deleted it. Each form card now shows the
+  form's artwork, falls back once to its sprite, and is removed only if both fail.
+- **The Back button showed a broken symbol.** An invisible control character sat after the arrow in four
+  places.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- New `tests/test-site-design.js` (25). `test-pill-system` now derives the narrowest card from its width
+  and padding (156 − 2×10 − 2 = 134px, which holds the widest 9px pill pair, 133px). Mutations M236–M241;
+  M113 re-anchored. **230 killed, 0 survived, 0 skipped.** 54 suites, 2,111 assertions, all passing.
+
+---
+
 ## [5.70] - 2026-12-02
 
 ### Added
