@@ -12,6 +12,29 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.68] - 2026-12-02
+
+### Fixed
+- **A search result from another generation now opens, and the search stays.** Reported: *"searching
+  bullet punch in gen 3 just takes me to gen 4 and clears the search"*. Changing generation reloads the
+  page on purpose (so no answer from the old generation survives), and the reload landed on the Pokédex
+  home with an empty search box: the result you picked was never opened. The search and the pick are now
+  kept for that one reload (in this browser tab only) and picked up when the page is back, so Bullet
+  Punch opens on the Gen IV Moves tab with "bullet punch" still in the box. "Switch to Gen IV" keeps the
+  search and shows its results again.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs (search) are updated in this pass.
+
+### Tests
+- `tests/test-dex-search.js` +5 (50). Mutations M226–M227. **216 killed, 0 survived, 0 skipped.** 52
+  suites, 2,061 assertions, all passing.
+
+---
+
 ## [5.67] - 2026-10-29
 
 ### Changed

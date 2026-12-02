@@ -465,6 +465,11 @@ const MUTATIONS = [
     "if(/night/.test(x))return '#705898';", "", 1, 'test-platinum-kaizo.js'],
   ['M225', "Chips lose their type tint",
     "return t&&TC[t]?'border-color:'+TC[t]+'99;background:'+TC[t]+'14':'';", "return '';", 1, 'test-platinum-kaizo.js'],
+  /* A search result from another generation (5.68). */
+  ['M226', "Switching generation from a search loses the search again",
+    "  if(s.item){window._smartItems=[s.item];si.value=s.q||'';smartSelect(0)}", "  if(s.item){window._smartItems=[s.item];smartSelect(0)}", 1, 'test-dex-search.js'],
+  ['M227', "The page never picks up what was remembered",
+    "  await restoreHash();\n  resumeAfterGenSwitch();", "  await restoreHash();", 1, 'test-dex-search.js'],
   ['M201', "A link to the AI tab opens the Pokédex instead",
     "'tms','guide','trainers','ai','locations','run'", "'tms','guide','trainers','locations','run'", 1, 'test-ai-docs.js'],
   /* Radical Red (5.60). */

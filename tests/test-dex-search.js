@@ -266,5 +266,26 @@ const handler = src.slice(src.indexOf('function onSmartSearch()'), src.indexOf('
 check(!/function parseRomanGen/.test(handler),
   'onSmartSearch no longer carries its own private copy of parseRomanGen', 'a local copy is back');
 
+/* A result from another generation (5.68): "searching bullet punch in gen 3 just takes me to gen 4 and
+   clears the search". Changing generation reloads the page, so the search and the pick are kept in
+   sessionStorage across the reload and picked up once the page is back. */
+{
+  const fn = n => { const i = src.indexOf('function ' + n + '('); return src.slice(i, src.indexOf('\n}\n', i) + 3); };
+  const G = (0, eval)('var store={};var sessionStorage={setItem:function(k,v){store[k]=v},getItem:function(k){return store[k]===undefined?null:store[k]},removeItem:function(k){delete store[k]}};' +
+    'var box={value:"bullet punch"};var document={getElementById:function(){return box}};var opened=[],searched=0;' +
+    'function smartSelect(i){opened.push(window._smartItems[i])}function onSmartSearch(){searched++}var window={};' +
+    src.match(/const GEN_SWITCH_KEY=[^\n]*\n/)[0] + fn('rememberForGenSwitch') + fn('resumeAfterGenSwitch') +
+    ';({remember:rememberForGenSwitch,resume:resumeAfterGenSwitch,box:box,opened:opened,store:store,searched:function(){return searched}})');
+  G.remember({ type: 'move', name: 'bullet-punch', id: undefined, extra: 1 });
+  G.box.value = '';                       // the reload empties the box
+  G.resume();
+  check(G.box.value === 'bullet punch', 'after the switch the search box holds "bullet punch" again', G.box.value);
+  check(G.opened.length === 1 && G.opened[0].name === 'bullet-punch' && G.opened[0].type === 'move', 'and the move that was picked is opened');
+  check(Object.keys(G.store).length === 0, 'it happens once: the stored pick is cleared');
+  G.box.value = 'bullet punch'; G.remember(null); G.box.value = ''; G.resume();
+  check(G.box.value === 'bullet punch' && G.searched() === 1, '"Switch to Gen IV" keeps the search and shows its results again');
+  check(/await restoreHash\(\);\s*resumeAfterGenSwitch\(\);/.test(src), 'the page picks it up as soon as it has restored itself');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

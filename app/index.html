@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.67 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.68 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -2264,7 +2264,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.67';
+const APP_VERSION='5.68';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -2633,6 +2633,7 @@ async function init(){
   renderTeamStoreUI();
   applyTabVisibility();  // the app opens in Champions mode, so this has to run before first paint
   await restoreHash();
+  resumeAfterGenSwitch();
   // Pre-load search indexes for universal search
   fetch('https://pokeapi.co/api/v2/ability?limit=400').then(r=>r.json()).then(d=>{window._abilityIndex=d.results.map(a=>a.name)}).catch(()=>{});
   fetch('https://pokeapi.co/api/v2/move?limit=1000').then(r=>r.json()).then(d=>{if(!tmMoveIndex)tmMoveIndex=d.results.map(m=>m.name).filter(n=>!n.includes('--'))}).catch(()=>{});
@@ -4177,26 +4178,37 @@ function smartSelect(idx){
   else if(item.type==='item'){goToItem(item.name);afterNav()}
 }
 
+/* A search result from another generation (5.68): "it takes me to the correct generation but it clears
+   my search so i have to search again". Changing generation reloads the page (resetToHomeAndReload),
+   which wiped both the search and the result picked, landing on the Pokédex home. So before the reload
+   the search and the pick are written to sessionStorage (this tab only), and resumeAfterGenSwitch()
+   reads them once the page is back: it opens the pick and puts the search back, or, for "Switch to Gen
+   X", shows the results again. Storage that throws (a private window) only loses the convenience. */
+const GEN_SWITCH_KEY='hoopadex.afterGenSwitch';
+function rememberForGenSwitch(item){
+  try{sessionStorage.setItem(GEN_SWITCH_KEY,JSON.stringify({q:document.getElementById('search-input').value,item:item?{type:item.type,name:item.name,id:item.id}:null}))}catch(e){}
+}
+function resumeAfterGenSwitch(){
+  let s=null;
+  try{s=JSON.parse(sessionStorage.getItem(GEN_SWITCH_KEY)||'null');sessionStorage.removeItem(GEN_SWITCH_KEY)}catch(e){}
+  if(!s)return;
+  const si=document.getElementById('search-input');
+  if(s.item){window._smartItems=[s.item];si.value=s.q||'';smartSelect(0)}
+  else if(s.q){si.value=s.q;onSmartSearch()}
+}
 function switchToGen(gen){
+  rememberForGenSwitch(null);
   document.getElementById('data-gen-num').value=gen;
   onGenNumChange();
-  document.getElementById('smart-suggest').style.display='none';
-  const q=document.getElementById('search-input').value;
-  if(q)setTimeout(onSmartSearch,100);
 }
 
 function switchGenAndSelect(gen,idx){
   const items=window._smartItems||[];
   const item=items[idx];
   if(!item)return;
+  rememberForGenSwitch(item);
   document.getElementById('data-gen-num').value=gen;
   onGenNumChange();
-  document.getElementById('smart-suggest').style.display='none';
-  document.getElementById('search-input').value='';
-  if(item.type==='pokemon'){switchTab('pokedex');showDetail(item.id)}
-  else if(item.type==='ability'){showAbilityPage(item.name)}
-  else if(item.type==='move'){goToMove(item.name)}
-  else if(item.type==='item'){goToItem(item.name)}
 }
 
 // Close smart suggest on click outside

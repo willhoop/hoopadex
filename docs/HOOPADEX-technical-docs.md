@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.9 · Last updated 2026-10-29 · HoopaDex v5.67**
+**Version 2.10 · Last updated 2026-12-02 · HoopaDex v5.68**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,14 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.22 Search across a generation change (5.68)
+
+A change of generation reloads the page (`resetToHomeAndReload`). A search result from another
+generation calls `switchGenAndSelect`. It writes the search text and the picked result to
+`sessionStorage['hoopadex.afterGenSwitch']` before the reload. After `restoreHash`, `init` calls
+`resumeAfterGenSwitch`. That function reads the entry once, deletes it, opens the result through
+`smartSelect` and puts the search text back. "Switch to Gen X" (`switchToGen`) stores only the text.
 
 ## 4.21 Guide and Run tabs, Platinum Kaizo extras (5.64)
 
