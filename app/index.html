@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.68 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.69 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -22,8 +22,8 @@ body.cvd .type-table td.cell.eff-half{color:#1a1206}
 body.light.cvd{--eff-up:#1f66b8;--eff-dn:#a86a12;--eff-up-solid:#7fb2df;--eff-dn-solid:#e0aa5c;--eff-zero:#c9c9d6;--eff-zero-ink:#2f2f45;--pill-up-ink:#12121a;--pill-dn-ink:#12121a}
 body.light.cvd .type-table td.cell.eff-2{color:#0f3a63}
 body.light.cvd .type-table td.cell.eff-half{color:#5c3a08}
-body.cvd .natures-table .stat-up,body.cvd .nature-matrix .nm-up{color:var(--eff-up)}
-body.cvd .natures-table .stat-down,body.cvd .nature-matrix .nm-dn{color:var(--eff-dn)}
+body.cvd .natures-table .stat-up,body.cvd .nature-matrix .nm-up{color:var(--eff-dn)}
+body.cvd .natures-table .stat-down,body.cvd .nature-matrix .nm-dn{color:var(--eff-up)}
 /* Light theme ink: dark text on a light fill, the inverse of dark mode. */
 body.light .type-table td.cell.eff-2{color:#16344b}
 body.light .type-table td.cell.eff-half{color:#5e2a22}
@@ -547,6 +547,10 @@ body.light .usearch-box{box-shadow:0 16px 64px rgba(0,0,0,0.15)}
 .type-table tr.tc-hi td.cell,.type-table td.cell.tc-hi{box-shadow:inset 0 0 0 9999px rgba(255,255,255,0.07)}
 .type-table tr.tc-hi td.row-header .tc-pill,.type-table th.col-header.tc-hi .tc-pill{outline:2px solid var(--text);outline-offset:-1px}
 /* Solid fills - the glyph still carries the value, so colour reinforces rather than encodes. */
+.tc-ax-top{font-size:13px;font-weight:800;letter-spacing:.8px;color:#F08030;text-align:center;margin:4px 0 4px 60px}
+.tc-ax-wrap{display:flex;align-items:stretch;gap:6px}
+.tc-ax-left{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:800;letter-spacing:.8px;color:#6890F0;text-align:center;white-space:nowrap}
+.tc-cn{font-size:9px;font-weight:800}.tc-cn-d{color:#F08030}.tc-cn-o{color:#6890F0}
 .type-table td.cell.eff-2{background:var(--eff-up-solid);color:#eef2f7;border-color:var(--eff-up-solid)}
 .type-table td.cell.eff-half{background:var(--eff-dn-solid);color:#f7eeee;border-color:var(--eff-dn-solid)}
 /* Immunity is categorically different from 'less effective' - the rarest and most decision-relevant
@@ -615,7 +619,9 @@ body.light .usearch-box{box-shadow:0 16px 64px rgba(0,0,0,0.15)}
 .natures-table .nature-name{font-weight:700;color:#e0e0e8;text-transform:capitalize}
 /* Same validated diverging pair as the type chart. The arrow carries the direction, so meaning
    survives greyscale, printing and colour vision deficiency - colour only reinforces it. */
-.natures-table .stat-up{color:var(--eff-up);font-weight:700}
+/* A nature's raised stat is red and its lowered stat blue, as in the games and PokeRogue (5.69: "in pokerogue my
+   adamant breloom has red for increase stat blue for decrease. we do the opposite"). */
+.natures-table .stat-up{color:var(--eff-dn);font-weight:700}
 /* Nature matrix: raised stat down the side, lowered stat across the top, the nature in the cell.
    Deliberately plain - an aligned grid and one accent colour. No pills, no cards, no icons. */
 /* Team analysis matrices. Rows are the eighteen types, columns are your team, so a hole is a
@@ -1015,6 +1021,21 @@ body.light .hidden-pill{background:#6d3488;border-color:#6d3488;color:#fff}
 .regs-counts{font-size:12px;color:var(--text4);font-family:'JetBrains Mono',monospace}
 .regs-counts b{margin-left:6px}
 .regs-counts .regs-up{color:var(--eff-up)}
+.rg-card{border:1px solid var(--border);border-left:3px solid #6890F0;border-radius:12px;padding:12px 16px;margin:0 0 16px;background:rgba(255,255,255,0.02)}
+.rg-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rg-title{font-size:18px;font-weight:800}
+.rg-count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text4)}
+.rg-count .regs-up{color:#4caf50}.rg-count .regs-down{color:#e05555}
+.rg-sec{margin:10px 0 4px}
+.rg-sec-t{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.rg-sec-t.rg-up{color:#4caf50}.rg-sec-t.rg-dn{color:#e05555}.rg-sec-t.rg-mv{color:#F08030}.rg-sec-t.rg-ab{color:#A890F0}
+.rg-mons{display:flex;flex-wrap:wrap;gap:5px}
+.rg-mons a.tr-mon{text-decoration:none}
+.rg-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--border2);border-radius:8px;padding:2px 9px 2px 4px}
+.rg-item.up{border-color:#4caf5066;background:#4caf5010}.rg-item.dn{border-color:#e0555566;background:#e0555510}
+.rg-list{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--text2)}
+.rg-plus{color:#4caf50;font-weight:700;margin-right:6px}.rg-minus{color:#e05555;font-weight:700;margin-right:6px}
+.rg-none{font-size:12px;color:var(--text5)}
 .regs-counts .regs-down{color:var(--eff-dn)}
 .regs-row{display:flex;gap:16px;margin-bottom:10px;align-items:flex-start}
 .regs-label{width:96px;flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding-top:3px}
@@ -1075,10 +1096,10 @@ body.light .team-matrix td.cell.tm-quad{box-shadow:inset 0 0 0 2px rgba(0,0,0,0.
 .nature-matrix{border-collapse:collapse;font-size:13px;margin:6px auto 0}
 .nature-matrix th,.nature-matrix td{border:1px solid var(--border2);padding:0}
 .nature-matrix th.corner{width:96px;padding:5px 8px;text-align:left;font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1.5}
-.nature-matrix .nm-dn{color:var(--eff-dn)}
-.nature-matrix .nm-up{color:var(--eff-up)}
-.nature-matrix th.nm-col{padding:6px 12px;font-size:11px;font-weight:800;color:var(--eff-dn);text-align:center;letter-spacing:.03em;white-space:nowrap}
-.nature-matrix td.nm-row{padding:6px 12px;font-size:11px;font-weight:800;color:var(--eff-up);white-space:nowrap;text-align:right}
+.nature-matrix .nm-dn{color:var(--eff-up)}
+.nature-matrix .nm-up{color:var(--eff-dn)}
+.nature-matrix th.nm-col{padding:6px 12px;font-size:11px;font-weight:800;color:var(--eff-up);text-align:center;letter-spacing:.03em;white-space:nowrap}
+.nature-matrix td.nm-row{padding:6px 12px;font-size:11px;font-weight:800;color:var(--eff-dn);white-space:nowrap;text-align:right}
 .nature-matrix td.nm-cell{padding:7px 14px;text-align:center;color:var(--text);font-weight:600;white-space:nowrap;cursor:default}
 .nature-matrix td.nm-cell.nm-neutral{color:var(--text5);background:rgba(255,255,255,0.03)}
 .nature-matrix tr.nm-hi td.nm-cell,.nature-matrix td.nm-cell.nm-hi{background:rgba(255,255,255,0.06)}
@@ -1098,7 +1119,7 @@ body.light .nature-matrix tr.nm-hi td.nm-cell,body.light .nature-matrix td.nm-ce
 .calc-moves-table .cm-bar>div{height:100%;border-radius:3px;background:var(--eff-up)}
 .calc-moves-table .cm-ko{display:block;font-size:10px;color:var(--text4);margin-top:3px}
 #calc-set-banner{font-size:12px;color:var(--text2);background:transparent;border:1px solid var(--border2);border-radius:8px;padding:7px 10px;margin-bottom:10px}
-.natures-table .stat-down{color:var(--eff-dn);font-weight:700}
+.natures-table .stat-down{color:var(--eff-up);font-weight:700}
 .natures-table .dir{font-size:11px;opacity:.9;margin-right:3px}
 /* Zebra rows: the eye tracks across three columns without drifting a line. */
 .natures-table tbody tr:nth-child(odd){background:rgba(255,255,255,0.022)}
@@ -1257,6 +1278,7 @@ button,select,input{touch-action:manipulation}
 <button class="tab-btn" onclick="switchTab('tms')" id="tab-tms">Moves</button>
 <button class="tab-btn" onclick="switchTab('abilities')" id="tab-abilities">Abilities</button>
 <button class="tab-btn" onclick="switchTab('items')" id="tab-items">Items</button>
+<button class="tab-btn" onclick="switchTab('regs')" id="tab-regs">Regulations</button>
 <button class="tab-btn" onclick="switchTab('guide')" id="tab-guide">Guide</button>
 <button class="tab-btn" onclick="switchTab('trainers')" id="tab-trainers">Trainers</button>
 <button class="tab-btn" onclick="switchTab('ai')" id="tab-ai">AI</button>
@@ -1313,6 +1335,7 @@ button,select,input{touch-action:manipulation}
 <div id="ai-tab" style="display:none"><div id="ai-container"></div></div>
 <div id="guide-tab" style="display:none"><div id="guide-container"></div></div>
 <div id="run-tab" style="display:none"><div id="run-container"></div></div>
+<div id="regs-tab" style="display:none"><div id="regs-container"></div></div>
 <div id="tms-tab" style="display:none">
 <div class="hack-panel" id="hack-tms-panel" style="display:none"></div>
 <p style="font-size:14px;color:#8a8a9a;margin-bottom:12px"><span id="moves-intro-text">Find Pok&#233;mon that can learn specific moves. Search any move &#x2013; TMs, HMs, level-up, egg, or tutor moves.</span></p>
@@ -1346,7 +1369,6 @@ button,select,input{touch-action:manipulation}
 <div style="display:flex;gap:6px;margin-bottom:16px">
 <button class="tab-btn active" id="other-sub-priority" onclick="switchOtherSub('priority')">Move Priority</button>
 <button class="tab-btn" id="other-sub-split" onclick="switchOtherSub('split')">Phys / Spec Split</button>
-<button class="tab-btn" id="other-sub-regs" onclick="switchOtherSub('regs')">Regulation Changes</button>
 <button class="tab-btn" id="other-sub-speed" onclick="switchOtherSub('speed')">Speed Tiers</button>
 <button class="tab-btn" id="other-sub-bulk" onclick="switchOtherSub('bulk')">Bulk</button>
 <button class="tab-btn" id="other-sub-evs" onclick="switchOtherSub('evs')">EV Training</button>
@@ -1357,9 +1379,6 @@ button,select,input{touch-action:manipulation}
 </div>
 <div id="other-split-sub" style="display:none">
 <div id="split-container"></div>
-</div>
-<div id="other-regs-sub" style="display:none">
-<div id="regs-container"></div>
 </div>
 <div id="other-speed-sub" style="display:none">
 <div id="speed-container"></div>
@@ -2264,7 +2283,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.68';
+const APP_VERSION='5.69';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -2438,7 +2457,7 @@ function onGameChange(){
    Abilities and Items have each hack's own data from 5.56 (renderHackTab). */
 /* Every tab, once (5.64). The list was written out four times - switchTab, restoreHash and the ability
    page each looped over their own copy - so adding a tab meant finding all four. */
-const ALL_TABS=['pokedex','types','abilities','items','tms','guide','trainers','ai','locations','run','evs','natures','other','team','calc'];
+const ALL_TABS=['pokedex','types','abilities','items','regs','tms','guide','trainers','ai','locations','run','evs','natures','other','team','calc'];
 const TAB_RELEVANCE={
   locations:{champions:false},
   evs:{champions:false,hack:false},
@@ -2446,6 +2465,7 @@ const TAB_RELEVANCE={
   abilities:{minGen:3},
   trainers:{hackOnly:true},
   guide:{hackOnly:true},
+  regs:{championsOnly:true},
   run:{hackOnly:true},
   ai:{champions:false,aiEngine:true},
   team:{hack:false},
@@ -2457,6 +2477,7 @@ function isTabRelevant(tab){
   if(rule.champions===false&&isChampionsMode)return false;
   if(rule.hack===false&&typeof isRomHack!=='undefined'&&isRomHack)return false;
   if(rule.hackOnly&&!(typeof isRomHack!=='undefined'&&isRomHack))return false;
+  if(rule.championsOnly&&!isChampionsMode)return false;
   if(rule.aiEngine&&!(typeof isRomHack!=='undefined'&&isRomHack)&&selectedGenNum!==3&&selectedGenNum!==4)return false;   // decompiled AI exists for Gen III and IV only
   if(rule.minGen&&!isChampionsMode&&selectedGenNum<rule.minGen)return false;
   return true;
@@ -6161,7 +6182,7 @@ function switchTab(tab){
   });
   // Hide search bar for reference tabs that don't need it
   // A hack's Moves and Abilities views have their own search box; the universal one drives the base-game views.
-  const noSearchTabs=['types','natures','evs','other','team','calc','trainers','ai','guide','run'].concat(isRomHack?['tms','abilities','locations']:[]);
+  const noSearchTabs=['types','natures','evs','other','team','calc','trainers','ai','guide','run','regs'].concat(isRomHack?['tms','abilities','locations']:[]);
   const sb=document.getElementById('universal-search-bar');
   sb.style.display=noSearchTabs.includes(tab)?'none':'';
   // Show/hide pokedex-only filters and update universal search placeholder
@@ -6188,6 +6209,7 @@ function switchTab(tab){
   if(tab==='trainers')renderTrainersTab();
   if(tab==='ai')renderAITab();
   if(tab==='guide')renderGuideTab();
+  if(tab==='regs')renderRegulationChanges();
   if(tab==='run')renderRunTab();
   if(tab==='pokedex')applyFilters();
   if(!_restoring)saveHash();
@@ -6206,7 +6228,7 @@ function switchOtherSub(sub){
   currentOtherSub=sub;
   /* EV Training moved in here from the top-level nav. It is a build-planning tool like Speed Tiers
      and Bulk, not a way of browsing the dex, and the top row had grown to eleven tabs. */
-  ['priority','split','regs','speed','bulk','evs'].forEach(function(k){
+  ['priority','split','speed','bulk','evs'].forEach(function(k){
     // EV Training kept its original panel id when it moved in from the top-level nav; renaming
     // the element would have touched the tab-visibility arrays in three other places.
     const panel=document.getElementById(k==='evs'?'evs-tab':'other-'+k+'-sub');
@@ -6216,7 +6238,6 @@ function switchOtherSub(sub){
   });
   if(sub==='priority')renderPriorityTab();
   if(sub==='split')renderSplit();
-  if(sub==='regs')renderRegulationChanges();
   if(sub==='speed')renderSpeedTiers();
   if(sub==='bulk')renderBulk();
   if(sub==='evs')renderEVTable();
@@ -6538,255 +6559,68 @@ function regulationMoveDiff(fromKey,toKey){
   return {shared:both.size,gained:gained.sort(byName),lost:lost.sort(byName)};
 }
 
-/* ── Regulation changes, written as an article ──────────────────────────────────
-   The old view was a chip wall: ADDED 22, then twenty-two "#0045 Vileplume" tokens, then thirty
-   item pills. Every fact was on screen and none of them was a sentence, so reading it told you
-   what changed and never what it meant.
-
-   Every clause below is still derived - counts, types, stat outliers, which stones arrived with
-   which species - and nothing is written by hand. What changed is that the derivation now produces
-   prose. Where the data needed for a clause has not loaded, that clause is omitted rather than
-   guessed at, so the article gets longer as the roster arrives instead of stating something it
-   cannot support. */
-const NUMWORD=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven',
-  'twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-const NUMTENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
-function numWord(n){
-  if(n<NUMWORD.length)return NUMWORD[n];
-  if(n<100){const t=NUMTENS[Math.floor(n/10)],u=n%10;return u?t+'-'+NUMWORD[u]:t}
-  return String(n);   // past ninety-nine the digits read better than the words
+/* The Regulations tab (5.69): "lets make the regulation changes its own tab and make it much easier to
+   read with simple bullet points and less text", "write up which mons were added, which items, and changes
+   to moves, abilities, items", "for each regulation". One card per regulation, newest first: Pokémon in
+   and out as sprites, items in and out with their pictures, learnset changes one bullet per Pokémon, and
+   move and ability changes one bullet per change. Every line is derived from the same data as before
+   (regulationDiffs, REG_ITEM_CHANGES, regulationMoveDiff, REG_MOVE_CHANGES, REG_ABILITY_CHANGES); the
+   article prose is gone. */
+function regShort(label){return String(label).replace(/^Regulation\s*/,'')}
+function regMonChips(ids){
+  return '<div class="rg-mons">'+ids.map(function(id){
+    const img=spriteFor(id);
+    return '<a class="tr-mon" style="'+monTint(id)+'" href="'+pokemonHref(id)+'" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+id+')">'+
+      (img?'<img src="'+img+'" alt="" loading="lazy">':'')+regRosterName(id)+'</a>'}).join('')+'</div>';
 }
-/* Roster names arrive lowercase and hyphenated ("pyroar-male"), which is right for a chip and wrong
-   in a sentence. formDisplayName handles the forme suffixes the app knows about; this also strips
-   the gender suffix, which is not a forme anyone says out loud. */
-function proseName(n){
-  const clean=String(n).replace(/[\s-](male|female)$/i,'');   // arrives space-separated, not only hyphenated
-  return clean.replace(/(^|[\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()});
+function regItemChips(names,cls){
+  return '<div class="rg-mons">'+names.map(function(n){
+    const slug=String(n).toLowerCase().replace(/é/g,'e').replace(/['.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    return '<span class="rg-item '+cls+'">'+itemSpriteHtml(slug,24)+'<span>'+n+'</span></span>'}).join('')+'</div>';
 }
-function sentenceCase(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-/* Oxford comma on purpose: "Blaziken, Metagross and Annihilape" is a list of three, but
-   "Vileplume, Qwilfish and Sceptile" read alongside a stat clause needs the separation. */
-function joinList(a){
-  if(!a.length)return'';
-  if(a.length===1)return a[0];
-  if(a.length===2)return a[0]+' and '+a[1];
-  return a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-}
-
-/* A Mega Stone names its species: Blazikenite -> Blaziken, Metagrossite -> Metagross. Matching the
-   stone back to an arriving species is what turns "+ Blazikenite" into "Blaziken arrives with its
-   Mega Stone", which is the sentence a teambuilder actually wants. Prefix matching rather than a
-   table: the stones are named after their species by construction, and a table would be one more
-   hand-maintained mapping to go stale. */
-function stoneOwner(itemName,names){
-  const flat=String(itemName).toLowerCase().replace(/[^a-z]/g,'');
-  if(!/ite$|itex$|itey$|itez$/.test(flat))return null;
-  let best=null;
-  names.forEach(function(n){
-    const f=String(n).toLowerCase().replace(/[^a-z]/g,'');
-    if(f.length>3&&flat.indexOf(f.slice(0,Math.min(f.length,5)))===0){
-      if(!best||f.length>best.length)best=n;
-    }
-  });
-  return best;
-}
-
-function regulationArticle(d){
-  const added=d.added,removed=d.removed,net=d.size-d.prevSize;
-  const names=added.map(regRosterName);
-  const loaded=added.filter(function(id){return dexRec(id)});
-  const paras=[];
-
-  /* 1. What happened, in one sentence. */
-  let open;
-  if(added.length&&!removed.length){
-    open=sentenceCase(numWord(added.length))+' Pokémon joined and none left, taking '+d.to.label
-      +' from '+d.prevSize+' to '+d.size+'.';
-  }else if(added.length&&removed.length){
-    open=sentenceCase(numWord(added.length))+' Pokémon joined and '+numWord(removed.length)
-      +' left, a net '+(net>0?'gain':'loss')+' of '+Math.abs(net)+'.';
-  }else if(removed.length){
-    open=sentenceCase(numWord(removed.length))+' Pokémon left and none joined, cutting the roster to '+d.size+'.';
-  }else{
-    open='The roster is identical in both regulations — all '+d.size+' Pokémon carry over unchanged.';
-  }
-  paras.push(open);
-
-  /* 2. What the additions are made of. Types first, because "heavily physical" or "three new Steels"
-        is the shape of the answer someone building a team is after. */
-  if(loaded.length>=Math.max(3,added.length*0.6)){
-    const typeCount={};
-    loaded.forEach(function(id){
-      (dexRec(id).types||[]).forEach(function(t){typeCount[t.type.name]=(typeCount[t.type.name]||0)+1});
-    });
-    const ranked=Object.entries(typeCount).sort(function(a,b){return b[1]-a[1]});
-    const top=ranked.filter(function(x){return x[1]>=2}).slice(0,3);
-    if(top.length){
-      paras.push('By typing, the arrivals lean '+joinList(top.map(function(x){
-        return '<b>'+x[0]+'</b> ('+x[1]+')'}))+'.');
-    }
-    /* Stat outliers, because a speed tier or a wall is the reason a Pokemon changes a format. */
-    const withStats=loaded.map(function(id){
-      const st=getStatsForGen(dexRec(id));
-      const g=function(n){return (st.find(function(x){return x.stat.name===n})||{}).base_stat||0};
-      return {id:id,name:proseName(regRosterName(id)),spe:g('speed'),bst:st.reduce(function(a,x){return a+x.base_stat},0)};
-    });
-    const fastest=withStats.slice().sort(function(a,b){return b.spe-a.spe})[0];
-    const biggest=withStats.slice().sort(function(a,b){return b.bst-a.bst})[0];
-    if(fastest&&biggest){
-      paras.push('The fastest of them is <b>'+fastest.name+'</b> at '+fastest.spe+' base Speed'
-        +(biggest.id===fastest.id?', which is also the highest base stat total at '+biggest.bst+'.'
-          :'; the highest base stat total belongs to <b>'+biggest.name+'</b> at '+biggest.bst+'.'));
-    }
-  }else if(added.length){
-    paras.push('<span class="regs-loading">Stat and typing detail for the arrivals is still loading.</span>');
-  }
-
-  /* 3. Items, and specifically which of them are Mega Stones for the species that just arrived. */
-  const idiff=REG_ITEM_CHANGES[d.from.key+'->'+d.to.key];
-  if(idiff&&(idiff.added.length||idiff.removed.length)){
-    /* A Mega Stone is looked for among the species that just arrived FIRST, then among everything in
-       the regulation. M-C added Absolite Z, Garchompite Z and Lucarionite Z - stones for Pokemon that
-       were already in M-B - and with only the arrivals to match against, all three were called "held
-       items", which is the one thing a Mega Stone is not. */
-    const stones=[],stonesHere=[],general=[];
-    const everyone=[...d.to.ids()].map(regRosterName);
-    idiff.added.forEach(function(n){
-      const owner=stoneOwner(n,names);
-      if(owner){stones.push(owner);return}
-      const resident=stoneOwner(n,everyone);
-      /* The STONE's name, not the owner's: a species can gain two at once (Raichunite X and Y), and
-         naming owners printed "Raichu and Raichu". The stone names also carry the useful part - the
-         Z in Garchompite Z is what says this is Z-A's Mega, not the one M-B already had. */
-      if(resident){stonesHere.push(n);return}
-      general.push(n);
-    });
-    let s=numWord(idiff.added.length)+' item'+(idiff.added.length===1?'':'s')+' became legal';
-    s=sentenceCase(s)+(idiff.removed.length?' and '+numWord(idiff.removed.length)+' were withdrawn.':'.');
-    if(stones.length){
-      s+=' '+sentenceCase(numWord(stones.length))+' of them '+(stones.length===1?'is a Mega Stone':'are Mega Stones')
-        +' arriving with '+(stones.length===1?'its species':'their species')+' — '+joinList(stones.map(function(n){return '<b>'+proseName(n)+'</b>'}))+'.';
-    }
-    if(stonesHere.length){
-      s+=' '+sentenceCase(numWord(stonesHere.length))+(stones.length?' more':'')+' '+(stonesHere.length===1?'is a new Mega Stone':'are new Mega Stones')
-        +' for Pokémon already in the regulation — '+joinList(stonesHere.map(function(n){return '<b>'+n+'</b>'}))+'.';
-    }
-    if(general.length){
-      /* joinList already ends with "and", so appending " and N more" produced "...Icy Rock and Iron
-         Ball and 11 more". The overflow is a separate clause, not another list item. */
-      const shown=general.slice(0,6).map(function(n){return '<b>'+n+'</b>'});
-      s+=' The rest are held items — '+joinList(shown)
-        +(general.length>shown.length?', plus '+numWord(general.length-shown.length)+' more':'')+'.';
-    }
-    paras.push(s);
-  }else if(idiff){
-    paras.push('No item changed. The same items are legal in both regulations.');
-  }
-
-  /* 4. Moves. Reported even when nothing changed, because "nothing changed" is the answer people
-        are actually after and silence is not the same statement. */
-  const md=regulationMoveDiff(d.from.key,d.to.key);
-  if(!md){
-    paras.push('<span class="regs-loading">Move legality is still loading.</span>');
-  }else if(!md.gained.length&&!md.lost.length){
-    paras.push('No move legality changed. All '+md.shared+' Pokémon present in both regulations learn '
-      +'exactly the same moves — the extra entries in the export all belong to the Pokémon above.');
-  }else{
-    const bits=[];
-    if(md.gained.length)bits.push(numWord(md.gained.length)+' move'+(md.gained.length===1?'':'s')+' gained');
-    if(md.lost.length)bits.push(numWord(md.lost.length)+' lost');
-    /* Grouped by Pokemon and using the move's real name. This printed "Archaludon now learns slash,
-       Archaludon loses metalburst and Archaludon loses mirrorcoat" - the export's flattened keys, and
-       one species named three times for one change. */
-    const bySp={},order=[];
-    const put=function(x,k){if(!bySp[x.species]){bySp[x.species]={g:[],l:[]};order.push(x.species)}bySp[x.species][k].push(x.name||x.move)};
-    md.gained.forEach(function(x){put(x,'g')});md.lost.forEach(function(x){put(x,'l')});
-    const shown=order.slice(0,4).map(function(sp){
-      const e=bySp[sp],parts=[];
-      if(e.g.length)parts.push('learns '+joinList(e.g));
-      if(e.l.length)parts.push('loses '+joinList(e.l));
-      return '<b>'+sp+'</b> '+parts.join(' but ');
-    });
-    paras.push(sentenceCase(joinList(bits))+': '+joinList(shown)
-      +(order.length>shown.length?', plus changes to '+numWord(order.length-shown.length)+' more Pokémon':'')+'.');
-  }
-
-  /* 5. What moves DO, not just who learns them. Regulation M-C cut Strength Sap and Wish from 10 PP
-        to 5, and nothing on this page could say so: it compared rosters, items and learnsets, and a
-        PP change is none of those. Moves that change the same field by the same amount are grouped,
-        so this reads "Strength Sap and Wish drop from 10 PP to 5" rather than two sentences. */
-  const vchg=(typeof REG_MOVE_CHANGES!=='undefined'&&REG_MOVE_CHANGES[d.from.key+'->'+d.to.key])||[];
-  if(vchg.length){
-    const unit={pp:' PP',basePower:' power',accuracy:'% accuracy',type:''};
-    const groups={};
-    vchg.forEach(function(c){const g=c.field+'|'+c.from+'|'+c.to;(groups[g]=groups[g]||[]).push(c)});
-    const lines=Object.keys(groups).map(function(g){
-      const cs=groups[g], c=cs[0], u=unit[c.field]||'';
-      const who=joinList(cs.map(function(x){return '<b>'+x.move+'</b>'}));
-      if(c.field==='type')return who+' '+(cs.length===1?'becomes':'become')+' '+c.to+'-type instead of '+c.from;
-      const down=typeof c.to==='number'&&typeof c.from==='number'&&c.to<c.from;
-      const verb=down?(cs.length===1?'drops':'drop'):(cs.length===1?'rises':'rise');
-      /* PP is stored as Showdown defines it, and Champions shows it converted (champInGamePP): Wish's
-         defined 10 -> 5 is 12 -> 8 on screen in the game. The page says what the player sees. */
-      const shown=function(v){return c.field==='pp'?champInGamePP(c.move,v):v};
-      return who+' '+verb+' from '+shown(c.from)+u+' to '+shown(c.to)+(c.field==='pp'?'':u);
-    });
-    paras.push(sentenceCase(joinList(lines))+'.');
-  }
-  return paras;
-}
-
+function regSection(title,cls,body){return '<div class="rg-sec"><div class="rg-sec-t '+cls+'">'+title+'</div>'+body+'</div>'}
 function renderRegulationChanges(){
   const el=document.getElementById('regs-container');
   if(!el)return;
   const diffs=regulationDiffs();
-  // The move comparison needs the learnset export; ask once and re-render when it lands.
+  // The learnset comparison needs the learnset export; ask once and re-render when it lands.
   if(!champLS)ensureChampLS().then(function(){renderRegulationChanges()}).catch(function(){});
-  let h='<p class="regs-intro">What changed between Pokémon Champions regulations, written out. '
-   +'Every sentence is derived — the roster and move legality from the data the Pokédex filters by, the items from '
-   +'Showdown, which carries each regulation as its own mod. Nothing here is written by hand; the prose is generated '
-   +'from the diff like everything else.</p>';
-  if(!diffs.length){
-    el.innerHTML=h+'<p class="regs-none">Only one regulation is on record, so there is nothing to compare yet.</p>';
-    return;
-  }
+  let h='<div class="hack-panel-head"><span class="section-label" style="margin:0">Regulation changes</span><span class="hack-meta">What each new regulation added and took away</span></div>';
+  if(!diffs.length){el.innerHTML=h+'<div class="hack-note">Only one regulation is on record.</div>';return}
   diffs.forEach(function(d){
-    const net=d.size-d.prevSize;
-    h+='<div class="regs-block">';
-    h+='<div class="regs-head"><span class="regs-title">'+d.from.label+' → '+d.to.label+'</span>'
-      +'<span class="regs-counts">'+d.prevSize+' → '+d.size+' Pokémon'
-      +(net?' <b class="'+(net>0?'regs-up':'regs-down')+'">'+(net>0?'+':'')+net+'</b>':'')+'</span></div>';
-    /* The article carries the meaning; the lists below it are the reference you check afterwards.
-       That order matters - the chip wall used to BE the answer, and a reader had to assemble the
-       sentence themselves from twenty-two dex numbers. */
-    h+='<div class="regs-article">'+regulationArticle(d).map(function(t){return '<p>'+t+'</p>'}).join('')+'</div>';
-    [['Added',d.added,'regs-added'],['Removed',d.removed,'regs-removed']].forEach(function(row){
-      const label=row[0],ids=row[1],cls=row[2];
-      h+='<div class="regs-row"><div class="regs-label '+cls+'">'+label+' <span>'+ids.length+'</span></div>';
-      h+= ids.length
-        ? '<div class="regs-names">'+ids.map(function(id){
-            return '<a class="regs-name" href="'+pokemonHref(id)+'" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+id+')">'
-              +'<span class="regs-num">#'+String(id).padStart(4,'0')+'</span>'+regRosterName(id)+'</a>'}).join('')+'</div>'
-        : '<div class="regs-empty">none</div>';
-      h+='</div>';
+    const net=d.size-d.prevSize,key=d.from.key+'->'+d.to.key;
+    h+='<div class="rg-card"><div class="rg-head"><span class="rg-title">'+regShort(d.from.label)+' \u2192 '+regShort(d.to.label)+'</span>'+
+      '<span class="rg-count">'+d.prevSize+' \u2192 '+d.size+' Pokémon'+(net?' <b class="'+(net>0?'regs-up':'regs-down')+'">'+(net>0?'+':'')+net+'</b>':'')+'</span></div>';
+    const bul=[];
+    if(!d.added.length&&!d.removed.length)bul.push('Same Pokémon');
+    let body='';
+    if(d.added.length)body+=regSection('+'+d.added.length+' Pokémon','rg-up',regMonChips(d.added));
+    if(d.removed.length)body+=regSection('\u2212'+d.removed.length+' Pokémon','rg-dn',regMonChips(d.removed));
+    const idiff=REG_ITEM_CHANGES[key];
+    if(idiff&&idiff.added.length)body+=regSection('+'+idiff.added.length+' items','rg-up',regItemChips(idiff.added,'up'));
+    if(idiff&&idiff.removed.length)body+=regSection('\u2212'+idiff.removed.length+' items','rg-dn',regItemChips(idiff.removed,'dn'));
+    /* Moves: what a move does (power, accuracy, PP, type), then who learns what. */
+    const unit={pp:' PP',basePower:' power',accuracy:'% accuracy',type:''};
+    const vchg=(typeof REG_MOVE_CHANGES!=='undefined'&&REG_MOVE_CHANGES[key])||[];
+    const groups={};
+    vchg.forEach(function(c){const g=c.field+'|'+c.from+'|'+c.to;(groups[g]=groups[g]||[]).push(c)});
+    const mv=Object.keys(groups).map(function(g){
+      const cs=groups[g],c=cs[0],u=unit[c.field]||'';
+      const shown=function(v){return c.field==='pp'?champInGamePP(c.move,v):v};
+      return '<li><b>'+cs.map(function(x){return x.move}).join(', ')+'</b> '+(c.field==='type'?c.from+' \u2192 '+c.to:shown(c.from)+' \u2192 '+shown(c.to)+u)+'</li>';
     });
-    /* Moves. Reported even when nothing changed, because "nothing changed" is the answer people are
-       actually after, and silence is not the same statement. */
-
-    /* Items, derived from Showdown, which carries the two regulations as separate mods. The M-A mod
-       inherits from M-B and overrides only what differs, so its item list IS the change list. This
-       row used to say "not tracked", which was true of the app and not of the world. */
-    /* The full item list stays, below the article, as the thing you check a specific name against.
-       The article says what the change MEANS; this says exactly what it was. */
-    const idiff=REG_ITEM_CHANGES[d.from.key+'->'+d.to.key];
-    if(idiff&&(idiff.added.length||idiff.removed.length)){
-      h+='<div class="regs-row"><div class="regs-label regs-items">Items</div>';
-      h+='<div class="regs-names">'
-        +idiff.added.map(function(n){return '<span class="regs-move regs-move-up">+ '+n+'</span>'}).join('')
-        +idiff.removed.map(function(n){return '<span class="regs-move regs-move-down">− '+n+'</span>'}).join('')
-        +'</div></div>';
+    const md=regulationMoveDiff(d.from.key,d.to.key);
+    if(md){
+      const bySp={},order=[];
+      const put=function(x,k){if(!bySp[x.species]){bySp[x.species]={g:[],l:[]};order.push(x.species)}bySp[x.species][k].push(x.name||x.move)};
+      md.gained.forEach(function(x){put(x,'g')});md.lost.forEach(function(x){put(x,'l')});
+      order.forEach(function(sp){const e=bySp[sp];mv.push('<li><b>'+sp+'</b> '+e.g.map(function(n){return '<span class="rg-plus">+ '+n+'</span>'}).concat(e.l.map(function(n){return '<span class="rg-minus">\u2212 '+n+'</span>'})).join(' ')+'</li>')});
     }
-    h+='</div>';
+    body+=regSection('Moves','rg-mv',mv.length?'<ul class="rg-list">'+mv.join('')+'</ul>':'<div class="rg-none">'+(md?'No changes':'Loading\u2026')+'</div>');
+    /* Abilities: what an ability does. Read from Showdown's mods by build/generate-champions.js. */
+    const ach=(typeof REG_ABILITY_CHANGES!=='undefined'&&REG_ABILITY_CHANGES[key])||[];
+    body+=regSection('Abilities','rg-ab',ach.length?'<ul class="rg-list">'+ach.map(function(a){return '<li><b>'+a.name+'</b> '+a.change+'</li>'}).join('')+'</ul>':'<div class="rg-none">No changes</div>');
+    h+=(bul.length?'<ul class="rg-list">'+bul.map(function(b){return '<li>'+b+'</li>'}).join('')+'</ul>':'')+body+'</div>';
   });
   el.innerHTML=h;
 }
@@ -6823,7 +6657,7 @@ function saveHash(){
   updateTitle();
 }
 function updateTitle(){
-  const tabNames={pokedex:'Pok\u00e9dex',trainers:'Trainers',ai:'AI',guide:'Guide',run:'Run',tms:'Moves',abilities:'Abilities',items:'Items',locations:'Locations',types:'Type Chart',natures:'Natures',team:'Team Builder',evs:'EV Training',other:'Other',calc:'Damage Calc'};
+  const tabNames={pokedex:'Pok\u00e9dex',trainers:'Trainers',ai:'AI',guide:'Guide',run:'Run',regs:'Regulations',tms:'Moves',abilities:'Abilities',items:'Items',locations:'Locations',types:'Type Chart',natures:'Natures',team:'Team Builder',evs:'EV Training',other:'Other',calc:'Damage Calc'};
   let t='HoopaDex';
   const tabLabel=tabNames[currentTab]||'';
   if(currentTab==='pokedex'&&vm==='detail'&&adId&&dc[adId]){
@@ -6981,7 +6815,9 @@ function renderTC(){
        scanned. The crosshair already says WHICH cell you are on, so this only has to name it -
        and it can live in one fixed place where it never occludes anything. */
     +'<span id="tc-readout" style="margin-left:auto;font-weight:700;white-space:nowrap"></span></div>';
-  h+='<table class="type-table"><thead><tr><th class="corner"><span style="font-size:8px;font-weight:800;color:var(--text4)">DEF &#x2192;</span><br><span style="font-size:8px;font-weight:800;color:var(--text4)">ATK &#x2193;</span></th>';
+  /* The axes, named in words (5.69: "make the type chart label the axes offense and defense very clearly"). */
+  h+='<div class="tc-ax-top">DEFENSE: the type being hit &#x2192;</div><div class="tc-ax-wrap"><div class="tc-ax-left">OFFENSE: the attacking type &#x2193;</div>';
+  h+='<table class="type-table"><thead><tr><th class="corner"><span class="tc-cn tc-cn-d">DEF &#x2192;</span><br><span class="tc-cn tc-cn-o">OFF &#x2193;</span></th>';
   cd.types.forEach((t,ci)=>{h+='<th class="col-header" data-col="'+ci+'">'+pill(t)+'</th>'});
   h+='</tr></thead><tbody>';
   cd.types.forEach(a=>{
@@ -6995,7 +6831,7 @@ function renderTC(){
     });
     h+='</tr>';
   });
-  h+='</tbody></table>';
+  h+='</tbody></table></div>';
   h+=renderDualLookup(cd);
   h+=renderCoverage(cd);
   const cc=document.getElementById('chart-container');
@@ -8232,10 +8068,6 @@ function applyModeVisibility(){
   if(intro)intro.innerHTML=tmsExistHere()
     ? 'Find Pokémon that can learn specific moves. Search any move – TMs, HMs, level-up, egg, or tutor moves.'
     : 'Find Pokémon that can learn specific moves. Champions has no TMs — each Pokémon simply has a moveset it can learn, taught with VP.';
-  const regBtn=document.getElementById('other-sub-regs');
-  if(regBtn)regBtn.style.display=isChampionsMode?'':'none';
-  // If the hidden sub-tab was the one on screen, move somewhere that still applies.
-  if(!isChampionsMode&&currentOtherSub==='regs')switchOtherSub('priority');
 }
 
 function toggleTMList(){
@@ -11355,7 +11187,7 @@ async function openTeamEditModal(idx){
     // Nature effects display overlay
     const initEff=s.nature?natureEffects[s.nature]:'';
     let initEffHtml='';
-    if(initEff){const ep=initEff.split(' / ');initEffHtml='<span style="color:#78C850;font-weight:700">'+ep[0]+'</span> <span style="color:#555">/</span> <span style="color:#F85888;font-weight:700">'+ep[1]+'</span>';}
+    if(initEff){const ep=initEff.split(' / ');initEffHtml='<span style="color:var(--eff-dn);font-weight:700">'+ep[0]+'</span> <span style="color:#555">/</span> <span style="color:var(--eff-up);font-weight:700">'+ep[1]+'</span>';}
     h+='<span id="team-nature-effects" style="position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none">'+initEffHtml+'</span>';
     h+='<svg style="position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:0.4" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg>';
     h+='<div id="team-nature-dd" class="team-ac-dropdown" style="display:none">';
@@ -11364,7 +11196,7 @@ async function openTeamEditModal(idx){
       let label;
       if(eff){
         const parts=eff.split(' / ');
-        label=n+' <span style="color:#78C850;font-weight:700">'+parts[0]+'</span> <span style="color:#8a8a9a">/</span> <span style="color:#F85888;font-weight:700">'+parts[1]+'</span>';
+        label=n+' <span style="color:var(--eff-dn);font-weight:700">'+parts[0]+'</span> <span style="color:#8a8a9a">/</span> <span style="color:var(--eff-up);font-weight:700">'+parts[1]+'</span>';
       } else {
         label=n+' <span style="color:#6a6a7a">(Neutral)</span>';
       }
@@ -11534,7 +11366,7 @@ async function applySmogonPreset(slotIdx,key){
     const effEl=document.getElementById('team-nature-effects');
     if(effEl){
       const eff=ne[natName];
-      if(eff){const ep=eff.split(' / ');effEl.innerHTML='<span style="color:#78C850;font-weight:700">'+ep[0]+'</span> <span style="color:#555">/</span> <span style="color:#F85888;font-weight:700">'+ep[1]+'</span>';}
+      if(eff){const ep=eff.split(' / ');effEl.innerHTML='<span style="color:var(--eff-dn);font-weight:700">'+ep[0]+'</span> <span style="color:#555">/</span> <span style="color:var(--eff-up);font-weight:700">'+ep[1]+'</span>';}
       else effEl.innerHTML='<span style="color:#6a6a7a">(Neutral)</span>';
     }
   }
@@ -11588,7 +11420,7 @@ function selectNature(n){
   const effEl=document.getElementById('team-nature-effects');
   if(effEl){
     const eff=ne[n];
-    if(eff){const p=eff.split(' / ');effEl.innerHTML='<span style="color:#78C850;font-weight:700">'+p[0]+'</span> <span style="color:#555">/</span> <span style="color:#F85888;font-weight:700">'+p[1]+'</span>';}
+    if(eff){const p=eff.split(' / ');effEl.innerHTML='<span style="color:var(--eff-dn);font-weight:700">'+p[0]+'</span> <span style="color:#555">/</span> <span style="color:var(--eff-up);font-weight:700">'+p[1]+'</span>';}
     else effEl.innerHTML='<span style="color:#6a6a7a">(Neutral)</span>';
   }
 }

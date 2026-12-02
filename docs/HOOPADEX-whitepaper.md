@@ -2,7 +2,7 @@
 
 ### Why a dex that ignores time gives wrong answers, and how HoopaDex fixes it
 
-**Version 2.9 · Last updated 2026-12-02 · HoopaDex v5.68**
+**Version 2.9 · Last updated 2026-12-02 · HoopaDex v5.69**
 **Will Hooper · HoopaDex v2.9.3**
 
 > This is a living document. It is updated in the same pass as any change to the code.
@@ -459,7 +459,7 @@ is committed as `build/mutation-check.js` and runs in continuous integration, be
 check performed once by hand decays into a claim about the past — which is precisely what the
 previous version of this section had become.
 
-As of v5.68 the set is **216 mutations, all killed**, against 52 suites and 2,061 assertions. Two of
+As of v5.69 the set is **219 mutations, all killed**, against 52 suites and 2,069 assertions. Two of
 the mutations have earned their place by surviving on first run, and both findings were
 real rather than cosmetic:
 

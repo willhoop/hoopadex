@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.10 · Last updated 2026-12-02 · HoopaDex v5.68**
+**Version 2.11 · Last updated 2026-12-02 · HoopaDex v5.69**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,14 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.23 Regulations tab (5.69)
+
+`TAB_RELEVANCE.regs` is `{championsOnly: true}`. `renderRegulationChanges` draws one card for each pair
+from `regulationDiffs`. It reads `REG_ITEM_CHANGES`, `REG_MOVE_CHANGES`, `regulationMoveDiff` and, when
+it exists, `REG_ABILITY_CHANGES` (`{"<from>-><to>": [{name, change}]}`). Nature colours: a raised stat
+uses `--eff-dn` (red) and a lowered stat `--eff-up` (blue). The type chart's axis labels are
+`.tc-ax-top` and `.tc-ax-left`, outside the table, so `tcFit` still counts one header row.
 
 ## 4.22 Search across a generation change (5.68)
 

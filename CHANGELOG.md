@@ -12,6 +12,39 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.69] - 2026-12-02
+
+### Changed
+- **Regulation changes are their own tab, as short lists with pictures.** Asked for: *"lets make the
+  regulation changes its own tab and make it much easier to read with simple bullet points and less
+  text"*, *"write up which mons were added, which items, and changes to moves, abilities, items"*, *"for
+  each regulation"*. The Regulations tab (Champions only) has one card per regulation, newest first: the
+  Pokémon added and removed as sprites, the items added and removed with their pictures, move changes
+  ("Strength Sap, Wish 12 → 8 PP"), learnset changes one line per Pokémon ("Archaludon + Slash − Metal
+  Burst − Mirror Coat"), and ability changes. It left the Other tab. The paragraphs that described each
+  change, and the code that wrote them, are gone.
+- **A nature's raised stat is red and its lowered stat blue**, as in the games and PokéRogue. Reported:
+  *"in pokerogue my adamant breloom has red for increase stat blue for decrease. we do the opposite"*.
+  The Natures grid, the natures table and the Team Builder's nature picker all changed.
+- **The type chart names its axes**: "OFFENSE: the attacking type" down the side and "DEFENSE: the type
+  being hit" across the top. Asked for: *"label the axes offense and defense very clearly"*.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Notes
+- Ability changes are listed once a regulation records them; none of M-A to M-C do. Regulation M-D,
+  which Showdown now carries with ability changes, is the next release.
+
+### Tests
+- `test-regulations.js` +6, `test-viz-palette.js` +2; two older checks follow the new code. Mutations
+  M228–M230. **219 killed, 0 survived, 0 skipped.** 52 suites, 2,069 assertions, all passing.
+
+---
+
 ## [5.68] - 2026-12-02
 
 ### Fixed

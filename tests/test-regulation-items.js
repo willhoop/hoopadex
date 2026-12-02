@@ -79,7 +79,7 @@ if (fs.existsSync(CACHE)) {
 }
 
 // --- the page actually reports it ----------------------------------------------------------
-check(/REG_ITEM_CHANGES\[d\.from\.key\+'->'\+d\.to\.key\]/.test(src),
+check(/key=d\.from\.key\+'->'\+d\.to\.key/.test(src) && /REG_ITEM_CHANGES\[key\]/.test(src),
   'the page looks the diff up by transition rather than hardcoding one');
 check(!/Not tracked\. No item legality data/.test(src),
   'the "not tracked" apology is gone, because it is tracked now');

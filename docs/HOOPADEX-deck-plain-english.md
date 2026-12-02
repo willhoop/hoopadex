@@ -2,7 +2,7 @@
 
 ### A Pokédex that knows what year it is
 
-**Version 2.9 · Last updated 2026-12-02 · HoopaDex v5.68**
+**Version 2.9 · Last updated 2026-12-02 · HoopaDex v5.69**
 **Will Hooper**
 
 > Plain words only. The math and the citations live in the
@@ -454,7 +454,7 @@ are fixed.
 
 ## Slide 12 — What we don't claim
 
-Fifty-two test suites and 2,061 assertions now cover the data, the damage formula, the derived
+Fifty-two test suites and 2,069 assertions now cover the data, the damage formula, the derived
 mechanics, and the files we did not write ourselves.
 
 **That number used to be the wrong thing to be proud of.** This slide previously said every test

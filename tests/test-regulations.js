@@ -100,5 +100,27 @@ check(d[1].from.key === 'reg-ma' && d[1].to.key === 'reg-mb', 'the older transit
 check(JSON.stringify(d[1].added) === sorted(realRegs.REG_MB_NEW),
   'and its additions still equal REG_MB_NEW — adding a regulation must not rewrite an older one', d[1].added);
 
+/* The Regulations tab (5.69): "lets make the regulation changes its own tab and make it much easier to
+   read with simple bullet points and less text", "for each regulation". */
+{
+  const src = lines.join('\n');
+  const all = JSON.parse(src.match(/const ALL_TABS=(\[[^\]]*\]);/)[1].replace(/'/g, '"'));
+  check(all.includes('regs') && /regs:\{championsOnly:true\}/.test(src) && /if\(rule\.championsOnly&&!isChampionsMode\)return false;/.test(src),
+    'Regulations is a tab of its own, shown only for Champions');
+  check(!/id="other-sub-regs"/.test(src) && !/'priority','split','regs'/.test(src), 'and it is no longer under Other');
+  const fn = n => { const i = src.indexOf('function ' + n + '('); return src.slice(i, src.indexOf('\n}\n', i) + 3); };
+  const R = (0, eval)('(' + src.match(/function regShort\(label\)\{[^\n]*\}/)[0] + ')');
+  check(R('Regulation M-C') === 'M-C', 'a card is headed with the short names: M-B → M-C');
+  const body = fn('renderRegulationChanges');
+  check(!/regulationArticle|<p>'\+t\+'<\/p>/.test(body) && !/function regulationArticle\(/.test(src), 'the paragraphs are gone, and so is the code that wrote them');
+  check(/regSection\('Moves'/.test(body) && /regSection\('Abilities'/.test(body) && /regItemChips\(idiff\.added/.test(body) && /regMonChips\(d\.added\)/.test(body),
+    'each card lists Pokémon, items, moves and abilities');
+}
+/* The type chart's axes, in words (5.69): "label the axes offense and defense very clearly". */
+{
+  const src = lines.join('\n');
+  check(/DEFENSE: the type being hit/.test(src) && /OFFENSE: the attacking type/.test(src), 'the type chart names its axes: Offense down the side, Defense across the top');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

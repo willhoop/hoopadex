@@ -82,8 +82,13 @@ check(/\.type-table td\.cell\.eff-2\{background:var\(--eff-up-solid\)/.test(src)
   'type chart ×2 cell is built from --eff-up-solid', '');
 check(/\.type-table td\.cell\.eff-half\{background:var\(--eff-dn-solid\)/.test(src),
   'type chart ×½ cell is built from --eff-dn-solid', '');
-check(/\.natures-table \.stat-up\{color:var\(--eff-up\)/.test(src), 'natures raise is built from --eff-up', '');
-check(/\.natures-table \.stat-down\{color:var\(--eff-dn\)/.test(src), 'natures lower is built from --eff-dn', '');
+/* Since 5.69 a nature's raised stat is red and its lowered stat blue, as in the games and PokeRogue:
+   "in pokerogue my adamant breloom has red for increase stat blue for decrease. we do the opposite". */
+check(/\.natures-table \.stat-up\{color:var\(--eff-dn\)/.test(src), 'a nature\'s raised stat is red (--eff-dn)', '');
+check(/\.natures-table \.stat-down\{color:var\(--eff-up\)/.test(src), 'a nature\'s lowered stat is blue (--eff-up)', '');
+check(/\.nature-matrix td\.nm-row\{[^}]*color:var\(--eff-dn\)/.test(src) && /\.nature-matrix th\.nm-col\{[^}]*color:var\(--eff-up\)/.test(src),
+  'the nature grid: the "raises" rows are red, the "lowers" columns blue', '');
+check(!/#78C850;font-weight:700">'\+(ep|parts|p)\[0\]/.test(src), 'the Team Builder\'s nature labels no longer use green for the raised stat', '');
 
 // --- neutral cells must stay recessive -------------------------------------------------
 // Neutral cells recede but must still read as cells — with no fill at all the matrix stopped

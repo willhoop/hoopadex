@@ -136,8 +136,9 @@ check(RMC.length === 2 && RMC.every(c => c.field === 'pp' && c.from === 10 && c.
       RMC.map(c => c.move).sort().join() === 'Strength Sap,Wish',
   'the only move values M-C changed are Strength Sap and Wish, 10 PP to 5', JSON.stringify(RMC));
 check(valueOf('REG_MOVE_CHANGES')['reg-ma->reg-mb'].length === 0, 'and M-B changed none');
-check(/Strength Sap and Wish drop from 10 PP to 5|verb\+' from '\+c\.from\+u\+' to '/.test(src),
-  'the Regulation Changes page has a sentence for move values, which it never had');
+/* Since 5.69 a bullet: "Strength Sap, Wish 12 -> 8 PP". */
+check(/shown\(c\.from\)\+' \\u2192 '\+shown\(c\.to\)\+u/.test(src),
+  'the Regulations tab has a line for move values, which it never had');
 
 const decl = REC['reg-mc'].declaredLearnsetChanges;
 check(decl.length === 1 && decl[0].species === 'Archaludon' && decl[0].gained.join() === 'slash' &&

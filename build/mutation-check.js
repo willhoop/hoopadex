@@ -470,6 +470,13 @@ const MUTATIONS = [
     "  if(s.item){window._smartItems=[s.item];si.value=s.q||'';smartSelect(0)}", "  if(s.item){window._smartItems=[s.item];smartSelect(0)}", 1, 'test-dex-search.js'],
   ['M227', "The page never picks up what was remembered",
     "  await restoreHash();\n  resumeAfterGenSwitch();", "  await restoreHash();", 1, 'test-dex-search.js'],
+  /* Natures, Regulations, the type chart (5.69). */
+  ['M228', "A nature's raised stat goes back to blue",
+    ".natures-table .stat-up{color:var(--eff-dn);font-weight:700}", ".natures-table .stat-up{color:var(--eff-up);font-weight:700}", 1, 'test-viz-palette.js'],
+  ['M229', "The Regulations tab shows outside Champions",
+    "  if(rule.championsOnly&&!isChampionsMode)return false;\n", "", 1, 'test-regulations.js'],
+  ['M230', "The type chart loses its Defense label",
+    "DEFENSE: the type being hit", "the type being hit", 1, 'test-regulations.js'],
   ['M201', "A link to the AI tab opens the Pokédex instead",
     "'tms','guide','trainers','ai','locations','run'", "'tms','guide','trainers','locations','run'", 1, 'test-ai-docs.js'],
   /* Radical Red (5.60). */
