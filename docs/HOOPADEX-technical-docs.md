@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.14 · Last updated 2026-12-02 · HoopaDex v5.72**
+**Version 2.15 · Last updated 2026-12-02 · HoopaDex v5.73**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,17 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.27 Showdown's calculator, ability cards (5.73)
+
+- `renderCalcTab()` writes an iframe of `showdownCalcUrl()` into `#calc-tab`. Champions gives
+  `https://calc.pokemonshowdown.com/champions.html`. Other generations give `?gen=N`. A ROM hack gives
+  `hackCalcPanel()`. The tab keeps the frame while the address is the same.
+- HoopaDex has no calculator code of its own. `CalcMaps` and `calcEnsureMaps` stay: the move tags read the
+  bundled engine's move data. `calcRoster` stays: Speed Tiers, Bulk and the type chart use it.
+- Ability list: `holderIds` holds the legal holders of each ability. A card shows six of them and "+N".
+- Champions has no Sets section. Other generations read `data.pkmn.cc/sets/genN.json`.
+- `.form-pill` has a fixed size. `.dx2 .ability-tag` and `.dx2 .ability-tag.hidden` share one rule.
 
 ## 4.26 Plain cards, Moves menus, Champions ability text (5.72)
 

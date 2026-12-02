@@ -66,8 +66,9 @@ const MUTATIONS = [
     '  const h=hashPath();', "  const h=(location.hash||'').replace(/^#/,'');", 1, 'test-hash-routing.js'],
   ['M14', 'Bulk: the HP constant changes from 75 to 70',
     'return isHP ? base+75+sp', 'return isHP ? base+70+sp', 1, 'test-bulk-split.js'],
-  ['M15', 'Natures: Adamant raises Defence instead of Attack',
-    "Adamant:['attack','special-attack']", "Adamant:['defense','special-attack']", 1, 'test-calc-nature.js'],
+  /* M15, M80 and M120 guarded HoopaDex's own calculator, removed in 5.73; they now guard what replaced it. */
+  ['M15', "Champions opens Showdown's Generation IX calculator instead of its Champions one",
+    "  if(isChampionsMode)return 'https://calc.pokemonshowdown.com/champions.html';\n", "", 1, 'test-site-design.js'],
   ['M16', 'Team editor: EVs typed into Sp. Atk land on Sp. Def',
     "const EDIT_STAT_KEY={hp:'hp',atk:'attack',def:'defense',spa:'special-attack'",
     "const EDIT_STAT_KEY={hp:'hp',atk:'attack',def:'defense',spa:'special-defense'", 1, 'test-team-edit-stats.js'],
@@ -264,9 +265,8 @@ const MUTATIONS = [
   ['M119', "A question about another generation, asked from Champions, gets Champions' answer",
     "  if(genNum!==undefined&&genNum!==getDataGenNum())return undefined;\n",
     "", 1, 'test-champions-mc.js'],
-  ['M120', "The calculator's flag override replaces instead of merging, stripping contact from Dragon Claw",
-    "    const base=Object.assign({},((gen.moves&&gen.moves.get(id))||{}).flags||{});",
-    "    const base={};", 1, 'test-champions-mc.js'],
+  ['M120', "Generation IV opens Showdown's calculator in its default generation",
+    "return 'https://calc.pokemonshowdown.com/?gen='+getDataGenNum();", "return 'https://calc.pokemonshowdown.com/';", 1, 'test-site-design.js'],
   ['M121', "Changing regulation stops swapping the item list, so M-B shows M-C's stones",
     "  CHAMPIONS_ITEMS=new Set(CHAMPIONS_ITEMS_BY_REG[r.key].split(','));\n",
     "", 1, 'test-champions-mc.js'],
@@ -519,6 +519,8 @@ const MUTATIONS = [
     "CHAMP_MEGA_SET.has(_nm.toLowerCase())&&!ordinaryCount.get(a.name)?", "CHAMP_MEGA_SET.has(_nm.toLowerCase())?", 1, 'test-ability-counts.js'],
   ['M244', "Megas count as ordinary holders",
     "return !/-mega(-[xyz])?$|-primal$/.test(p.pokemon.name)", "return true", 1, 'test-ability-counts.js'],
+  ['M252', "An ability card counts its first six holders as more",
+    "(genCount>6?'<span class=\"ac-more\">+'+(genCount-6)", "(genCount>6?'<span class=\"ac-more\">+'+(genCount)", 1, 'test-site-design.js'],
   ['M201', "A link to the AI tab opens the Pokédex instead",
     "'tms','guide','trainers','ai','locations','run'", "'tms','guide','trainers','locations','run'", 1, 'test-ai-docs.js'],
   /* Radical Red (5.60). */
@@ -685,9 +687,10 @@ const MUTATIONS = [
     1, 'test-calc-engine.js'],
   ['M79', 'The engine cache stops being keyed by generation, so it never rebuilds',
     '  if(CalcMaps&&CalcMapsGen===want)return;', '  if(CalcMaps)return;', 1, 'test-calc-engine.js'],
-  ['M80', 'A missing engine is guessed around instead of reported',
-    "  if(typeof SmogonCalc==='undefined'){calcShowEngineMissing();return null}", '  // no guard',
-    1, 'test-calc-engine.js'],
+  ['M80', "Form cards grow with their names again",
+    "width:112px;height:104px;", "min-width:84px;", 1, 'test-site-design.js'],
+  ['M251', "The hidden ability looks different from the others again",
+    ".dx2 .ability-tag,.dx2 .ability-tag.hidden{", ".dx2 .ability-tag{", 1, 'test-site-design.js'],
   /* The past_values convention is the opposite of every other table here, and getting it wrong is
      invisible: it shifts a move's whole history by exactly one generation. */
   /* The search switching itself off. Reported as "it's not really showing the search results, that

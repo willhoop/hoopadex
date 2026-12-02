@@ -179,26 +179,9 @@ check(unexplained.length === 0,
   'every M-B learner is still an M-C learner, except the declared change and the named source differences',
   unexplained.slice(0, 8).join(', '));
 
-// --- the calculator and the tags use Champions' moves too ------------------------------------------------
-const cStart = lines.findIndex(l => l.startsWith('function champCalcOverrides('));
-const cEnd = lines.findIndex((l, i) => i > cStart && l === '}');
-const calcOv = eval('var isChampionsMode=true; var CHAMP_MOVE_OVERRIDES=' + JSON.stringify(OV) + ';' +
-  'function champRegKey(){return "reg-mc"} function champFlat(n){return String(n).toLowerCase().replace(/[^a-z0-9]/g,"")}\n' +
-  lines.slice(cStart, cEnd + 1).join('\n') + '\n;champCalcOverrides');
-const fakeGen = { moves: { get: id => ({ dragonclaw: { flags: { contact: 1 } }, snipeshot: { flags: {} } })[id] } };
-const dc = calcOv(fakeGen, 'Dragon Claw');
-check(dc && dc.flags && dc.flags.slicing === 1, 'the calculator is told Dragon Claw slices in Champions — Sharpness applies',
-  JSON.stringify(dc));
-/* The engine's `overrides` REPLACES the flags object. Handing over only {slicing:1} would strip
-   contact, and with it every Tough Claws boost and Rocky Helmet chip on the move. */
-check(dc && dc.flags.contact === 1, 'and still makes contact — the flags are merged, not replaced', JSON.stringify(dc));
-check((calcOv(fakeGen, 'Snipe Shot') || {}).basePower === 85, 'Snipe Shot reaches the calculator at 85 power');
-check(calcOv(fakeGen, 'Flamethrower') === undefined, 'a move Champions did not change gets no override at all');
-check(src.includes("new M.Move(gen,mvName,Object.assign({isCrit:document.getElementById('calc-crit').checked},champOv?{overrides:champOv}:{}))"),
-  'and the calculator\'s Move is built with them');
-check(src.includes('const probe=new M.Move(gen,mvName,champOv?{overrides:champOv}:{});'),
-  'including the probe that decides physical or special, so Snap Trap is read as Steel before the calc runs');
-
+// --- the move tags use Champions' moves too ----------------------------------------------------------
+/* Until 5.73 this also checked HoopaDex's own damage calculator. The Dmg Calc tab now shows Showdown's
+   Champions calculator, which applies Champions' move changes itself; see test-site-design.js. */
 const tStart = lines.findIndex(l => l.startsWith('function moveDescriptors(moveName){'));
 const tEnd = lines.findIndex((l, i) => i > tStart && l === '}');
 const desc = eval('var MOVE_TAG_NOTE={contact:1,slicing:1,punch:1,sound:1};' +

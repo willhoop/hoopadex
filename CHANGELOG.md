@@ -12,6 +12,48 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.73] - 2026-12-02
+
+### Changed
+- **The Dmg Calc tab shows Pokémon Showdown's calculator.** Asked for: *"lets just have damage calc link to
+  the showdown one, no need for our own"* and *"make sure the calculator shown is the correct one for the
+  chosen game/ generation/ regulation"*. Champions opens Showdown's Champions calculator; Generations I to
+  IX open it set to that generation; a ROM hack keeps its community's calculator. An "Open in a new tab"
+  link sits above it. Showdown's address has no regulation setting, so the Champions calculator covers
+  every regulation. HoopaDex's own calculator screen is removed, and with it the Team Builder's Calc
+  button: Showdown's calculator cannot be handed a set. The bundled engine stays for the move tags.
+- **Each ability card shows who has the ability.** Reported: *"idk what to do but this is painful to look
+  at"*. Up to six pictures of the Pokémon that have it, then "+N", in place of "Gen IV · 5 Pokémon". The
+  description is one or two lines.
+- **Ability and Hidden Ability chips look the same, and are larger.** Asked for: *"lets make the abiltiies
+  slightly bigger and have the hidden and normal abilities match"*.
+- **The sort menu drops "Sort:"** from each option. Asked for: *"remove the sort: from each option"*.
+- **Every form card is the same size.** Asked for: *"can we standaradize the box size for each form"*. A
+  long name wraps inside the card.
+
+### Removed
+- **Sets in Champions.** Reported: *"now the sets is all weird"*. There are no published Champions sets.
+  The Scarlet/Violet VGC file the page borrowed is a different game, and it was read one level too
+  shallow, so field names (moves, item, nature) showed as set names. Other generations keep Smogon sets.
+
+### Fixed
+- **The search suggestions were drawn under the page** on a Pokémon's page. Reported: *"the search drop
+  down is transparent"*. 5.72 made the search bar static there, and a static box ignores z-index.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `tests/test-calc-nature.js` is deleted with the calculator it tested; `test-calc-engine` and
+  `test-champions-mc` lose their calculator checks. `test-site-design` 43 → 55. M15, M80 and M120 now
+  guard the Showdown calculator and the form card size; M251–M252 are new. **241 killed, 0 survived,
+  0 skipped.** 53 suites, 2,023 assertions, all passing.
+
+---
+
 ## [5.72] - 2026-12-02
 
 ### Added

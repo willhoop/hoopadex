@@ -179,9 +179,11 @@ const app = fs.readFileSync(process.env.HOOPADEX_SRC || path.join(ROOT, 'app', '
 check(!/calcRunLocal|calcLocalRolls|calcLocalModifiers/.test(app),
   'the deleted local engine has not come back',
   (app.match(/calcLocal\w*/g) || []).slice(0, 3).join(', '));
-check(/if\(typeof SmogonCalc==='undefined'\)\{calcShowEngineMissing\(\);return null\}/.test(app),
-  'and a missing engine is reported rather than guessed around');
-check(/function calcShowEngineMissing/.test(app), 'with a message that names the missing file');
+/* 5.73: HoopaDex no longer has a calculator of its own - the Dmg Calc tab shows Showdown's. The bundled
+   engine stays because the move tags read its move data (calcEnsureMaps, below). */
+check(!/function calcRun|function calcRunSmogon|id="calc-atk-name"/.test(app), 'the old calculator screen is gone');
+check(/function calcEnsureMaps\(\)\{\n  if\(typeof SmogonCalc==='undefined'\)return;/.test(app),
+  'and a missing engine only leaves the move tags without its data; nothing guesses around it');
 
 /* ── 5. THE ENGINE RUNS IN THE GENERATION THE READER SELECTED ───────────────────────────────────
    `calcEnsureMaps` built its lookup against a hardcoded `Generations.get(9)` and cached the result,
@@ -191,7 +193,7 @@ check(/function calcShowEngineMissing/.test(app), 'with a message that names the
    It survived because the DELETED local engine was generation-aware: the two engines disagreed
    about which generation they were even in, and the fallback is the one that got audited. Removing
    the fallback is what surfaced it. */
-const ensure = app.slice(app.indexOf('function calcEnsureMaps()'), app.indexOf('function calcPopulateItemList'));
+const ensure = app.slice(app.indexOf('function calcEnsureMaps()'), app.indexOf('\n}\n', app.indexOf('function calcEnsureMaps()')) + 3);
 check(/SmogonCalc\.Generations\.get\(want\)/.test(ensure),
   'the engine is built for the selected generation, not a hardcoded one', ensure.slice(0, 200));
 check(!/Generations\.get\(9\)/.test(ensure), 'the hardcoded Generation IX is gone');

@@ -63,7 +63,8 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
   check(/\.tabs\{[^}]*justify-content:safe center/.test(src), 'the tab row never cuts off its first tab');
   check(/body\.scrolled \.header\{/.test(src) && /new ResizeObserver\(updateSearchTop\)\.observe\(hdr\)/.test(src),
     'the header tightens on scroll and the search bar follows its height');
-  check(/body\.detail-open #universal-search-bar\{position:static/.test(src), 'on a Pokémon\'s page the search bar scrolls away');
+  check(/body\.detail-open #universal-search-bar\{position:relative!important;top:auto!important/.test(src),
+  'on a Pokémon\'s page the search bar scrolls away, and stays above the page so its suggestions are not covered');
   check(src.indexOf('\u0090') < 0, 'no stray control character after the back arrow');
 }
 
@@ -163,6 +164,45 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
     'every other game keeps the original text');
   check(/const _d=abilityDescForGen\(a\.name,a\.desc\);/.test(src), 'the ability list uses the same text as the ability page');
 }
+
+// ---- Showdown's calculator (5.73) ---------------------------------------------------------------------------
+{
+  /* "lets just have damage calc link to the showdown one" and "make sure the calculator shown is the
+     correct one for the chosen game/ generation/ regulation". */
+  const U = (c, g) => (0, eval)('var isChampionsMode=' + c + ';function getDataGenNum(){return ' + g + '}' +
+    src.match(/const GEN_ROMAN=[^\n]*\n/)[0] + fn('showdownCalcUrl') + oneLine('showdownCalcLabel') + ';({showdownCalcUrl,showdownCalcLabel})');
+  check(U(true, 9).showdownCalcUrl() === 'https://calc.pokemonshowdown.com/champions.html', 'Champions opens Showdown\'s Champions calculator');
+  check(U(false, 4).showdownCalcUrl() === 'https://calc.pokemonshowdown.com/?gen=4' && U(false, 4).showdownCalcLabel() === 'Generation IV',
+    'Generation IV opens it set to Generation IV');
+  check(U(false, 9).showdownCalcUrl() === 'https://calc.pokemonshowdown.com/?gen=9', 'and Generation IX to IX');
+  const tab = fn('renderCalcTab');
+  check(/if\(isRomHack\)\{document\.getElementById\('calc-tab'\)\.innerHTML=hackCalcPanel\(\);return\}/.test(tab) && /<iframe class="sd-calc-frame" src="'\+url\+'"/.test(tab),
+    'a ROM hack keeps its own calculator; everything else shows Showdown\'s in the tab');
+  check(/Open in a new tab/.test(tab), 'with a link to open it in its own tab');
+  check(!/class="team-calc"/.test(src), 'the Team Builder has no Calc button, since Showdown\'s calculator cannot be handed a set');
+}
+
+// ---- form cards are one size (5.73) -------------------------------------------------------------------------
+check(/\n\.form-pill\{[^}]*width:112px;height:104px/.test(src), 'every form card is the same size');
+
+// ---- abilities: one look for both kinds (5.73) ---------------------------------------------------------------
+/* "lets make the abiltiies slightly bigger and have the hidden and normal abilities match". */
+check(/\n\.dx2 \.ability-tag,\.dx2 \.ability-tag\.hidden\{padding:6px 14px;font-size:15px;/.test(src),
+  'Ability and Hidden Ability chips share one rule, at 15px');
+
+// ---- the Abilities list shows who has each ability (5.73) ---------------------------------------------------
+/* 'idk what to do but this is painful to look at'. Six pictures at most, then +N: with eleven holders, +5. */
+check(src.includes(`_ids.slice(0,6).map(function(id){return '<img src="'+spriteFor(id)`) &&
+  src.includes(`(genCount>6?'<span class="ac-more">+'+(genCount-6)+'</span>'`),
+  'each ability card shows up to six of its holders, then how many more');
+check(src.includes('holderIds.set(a.name,hs.map('), 'from the same legal-holder list the count comes from');
+
+// ---- the sort menu's options are bare words (5.73): 'remove the sort: from each option' ---------------------
+check(!src.includes('>Sort: ') && src.includes('<option value="dex">Dex no.</option>'), 'the sort menu says Dex no., Speed ... with no Sort: in front');
+
+// ---- Champions has no borrowed sets (5.73) ----------------------------------------------------------------------
+check(/\(isRomHack\|\|isChampionsMode\?'':'<section class="dx-card" id="dx-sec-sets">/.test(src) && !/gen9vgc2024/.test(src),
+  'a Champions page has no Sets section; the Scarlet/Violet VGC file is not borrowed');
 
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------
 check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),
