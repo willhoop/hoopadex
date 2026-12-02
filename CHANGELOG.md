@@ -12,6 +12,50 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.75] - 2026-12-02
+
+### Added
+- **What Champions changed from Scarlet/Violet at launch**, as the last card on the Regulations page.
+  Asked about: *"are we sure there werent more move changes like to make it rain?"* Make It Rain's nerf
+  came at launch, and every other card compares one regulation with the one before, so no card could
+  show it. The card opens on four battle rules (paralysis, freeze, Rest, the timer) and six abilities new
+  in Champions; its full change log holds 45 move numbers, 13 move effects in words, 8 move tags and
+  Unseen Fist. The generator refuses to write it unless all 24 launch move changes Game8 lists are in
+  Showdown's data. Showdown's launch mod also overrides Anger Shell, Berserk, Healer, Natural Cure,
+  Regenerator and Run Away; no second source lists those, so they are recorded, not shown.
+- **Forms and Megas on each regulation card.** Asked for: *"werent all the tatsugiris added? lets show
+  the megas too in the additions"*. M-D's nine: Battle Bond Greninja, Mega Heatran, Latias and Latios,
+  Droopy and Stretchy Tatsugiri, and the three Mega Tatsugiri. M-C's twelve include Mega Salamence and
+  the Z Megas.
+- **An Other menu**, like Battle. Asked for: *"i feel like other should have a drop down like battle
+  does"*. It lists Move Priority, Phys / Spec Split, Speed Tiers, Bulk and EV Training, and opens each
+  directly.
+
+### Changed
+- **Items on the Regulations page open their own page.** Asked for: *"make the items clickable"*.
+- **An item shows one description.** Asked for: *"can we just have one solid effect/description?"*.
+  PokéAPI gives a rules summary and the game's flavour line, which says the same with less detail. The
+  summary is shown; the game's line only when there is no summary.
+- **"Dmg Calc" is "Damage Calculator".** Asked for: *"call it damage calculator not the abbreviation"*.
+
+### Fixed
+- **The page shook.** Reported: *"i clicked on regulations and it got all crazy and started shaking"*.
+  5.71's header tightened at one scroll position; tightening moved the page back under that position, so
+  the header grew again, and round. It now tightens past 80px and loosens under 20px.
+- **"true% accuracy"** for a move that never misses, on the launch card.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-regulations` +12, `test-site-design` +10. Mutations M258–M262; M255 made specific to the
+  regulation cards. **251 killed, 0 survived, 0 skipped.** 53 suites, 2,078 assertions, all passing.
+
+---
+
 ## [5.74] - 2026-12-02
 
 ### Added

@@ -38,16 +38,28 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
   const mkBtn = (active, hidden) => ({ style: { display: hidden ? 'none' : '' }, classList: { contains: c => c === 'active' && active } });
   const mkMenu = kids => {
     const btnCls = new Set();
-    return { style: { display: '' }, btnCls,
+    return { style: { display: '' }, btnCls, dataset: {},
       querySelectorAll: () => kids,
       querySelector: () => ({ classList: { toggle: (c, on) => { on ? btnCls.add(c) : btnCls.delete(c); } } }) };
   };
   const menus = [mkMenu([mkBtn(false), mkBtn(true), mkBtn(false)]), mkMenu([mkBtn(false), mkBtn(false)]), mkMenu([mkBtn(false, true), mkBtn(false, true)])];
-  const T = (0, eval)('var document={querySelectorAll:function(){return __menus}};function fitHeaderTabs(){}' + fn('syncTabMenus') + ';({syncTabMenus})');
-  global.__menus = menus;
+  /* Other (5.75) is a menu tied to its own tab: it shows exactly when #tab-other shows. Its pages are
+     always listed, so without the tie a ROM hack (which has no Other) would still show the menu. */
+  const otherMenu = mkMenu([mkBtn(false), mkBtn(false)]); otherMenu.dataset.tab = 'other';
+  const tabOther = { style: { display: 'none' } };
+  menus.push(otherMenu);
+  const T = (0, eval)('var document={querySelectorAll:function(){return __menus},getElementById:function(i){return i==="tab-other"?__tabOther:null}};function fitHeaderTabs(){}' + fn('syncTabMenus') + ';({syncTabMenus})');
+  global.__menus = menus; global.__tabOther = tabOther;
   T.syncTabMenus();
   check(menus[0].btnCls.has('active') && !menus[1].btnCls.has('active'), 'the Battle button is lit only while one of its pages is open');
   check(menus[0].style.display === '' && menus[2].style.display === 'none', 'and hidden when none of its pages applies here');
+  check(otherMenu.style.display === 'none', 'the Other menu hides when the Other tab does (a ROM hack)');
+  tabOther.style.display = ''; T.syncTabMenus();
+  check(otherMenu.style.display === '', 'and shows when it does');
+  check(['priority', 'split', 'speed', 'bulk', 'evs'].every(k => src.includes(`data-sub="${k}" onclick="openOtherSub('${k}')"`)) &&
+    src.includes('function openOtherSub(sub){closeTabMenus();switchTab(\'other\');switchOtherSub(sub)}'),
+    'the Other menu lists its five pages, each opening that page');
+  check(src.includes('id="tab-calc">Damage Calculator</button>'), 'the calculator tab is spelled out: Damage Calculator');
   const tabs = src.slice(src.indexOf('<div class="tabs">'), src.indexOf('<div class="gen-selector">'));
   const battle = tabs.slice(tabs.indexOf('id="tab-menu-battle"'), tabs.indexOf('switchTab(\'other\')'));
   check(['types', 'natures', 'team', 'calc'].every(t => battle.includes('id="tab-' + t + '"')), 'Type Chart, Natures, Team Builder and Damage Calc sit under Battle');
@@ -207,6 +219,21 @@ check(/\(isRomHack\|\|isChampionsMode\?'':'<section class="dx-card" id="dx-sec-s
 // ---- 5.74: fresh learnsets with each release, and Champions' Flash Fire --------------------------------------
 check(/fetch\('champions-learnsets\.json\?v='\+APP_VERSION\)/.test(src), 'the learnset file is fetched with the app version, so a release never pairs with last release\'s data');
 check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':'[^']*Substitute/.test(src), 'Champions shows the December 2 text for Flash Fire and Stalwart');
+
+// ---- 5.75 ------------------------------------------------------------------------------------------------------
+{
+  /* "i clicked on regulations and it got all crazy and started shaking". Two thresholds: tighten past 80,
+     loosen under 20, otherwise keep the state. Worked through by hand: from loose, 50 stays loose and 81
+     tightens; from tight, 50 stays tight and 19 loosens. A header change of ~16px cannot cross a 60px gap. */
+  const H = (0, eval)(oneLine('scrolledHeader') + ';scrolledHeader');
+  check(H(false, 50) === false && H(false, 81) === true, 'the header tightens only past 80px');
+  check(H(true, 50) === true && H(true, 19) === false, 'and loosens only under 20px, so the page cannot shake between them');
+  check(/classList\.toggle\('scrolled',scrolledHeader\(document\.body\.classList\.contains\('scrolled'\),window\.scrollY\)\)/.test(src),
+    'the scroll handler uses the two thresholds');
+  /* "can we just have one solid effect/description". */
+  check(/const itemText=detail\.effect\|\|itemGameText;/.test(src) && !/section-label" style="margin-bottom:6px">Description</.test(src),
+    'an item shows one description: its effect, or the game\'s line when it has none');
+}
 
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------
 check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),

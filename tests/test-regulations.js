@@ -135,5 +135,30 @@ check(d.length === 3, 'four regulations on record make three transitions', d.len
   check(ab && JSON.parse(ab)['reg-mc->reg-md'].map(a => a.name).join() === 'Flash Fire,Stalwart', 'M-D: Flash Fire and Stalwart, as the patch notes list them');
 }
 
+// --- 5.75: forms and Megas, clickable items, the launch card --------------------------------------------------
+{
+  /* "werent all the tatsugiris added? lets show the megas too in the additions". */
+  const forms = JSON.parse((realSrc.match(/const REG_FORMS_ADDED=(\{[^\n]*\});/) || [])[1] || '{}');
+  check(['Tatsugiri-Droopy', 'Tatsugiri-Stretchy', 'Tatsugiri-Curly-Mega', 'Heatran-Mega', 'Greninja-Bond'].every(f => (forms['reg-mc->reg-md'] || []).includes(f)),
+    'M-D lists its forms and Megas: every Tatsugiri, Mega Heatran, Battle Bond Greninja', (forms['reg-mc->reg-md'] || []).join());
+  const R = (0, eval)('var formsIndex=[{id:10340,name:"tatsugiri-droopy"},{id:10116,name:"greninja-battle-bond"},{id:10186,name:"indeedee-female"},{id:10200,name:"squawkabilly-blue-plumage"}];' +
+    realSrc.match(/const REG_FORM_ALIAS=[^\n]*\n/)[0] + realSrc.slice(realSrc.indexOf('function regFormRecord('), realSrc.indexOf('\n}\n', realSrc.indexOf('function regFormRecord(')) + 3) + ';regFormRecord');
+  check(R('Tatsugiri-Droopy').id === 10340 && R('Greninja-Bond').id === 10116 && R('Indeedee-F').id === 10186 && R('Squawkabilly-Blue').id === 10200,
+    'a Showdown form name finds its Pokédex form, including the ones spelled differently');
+  check(R('Nonexistent-Form') === null, 'and an unknown one finds nothing rather than a wrong Pokémon');
+  /* "make the items clickable". */
+  check(/<a class="rg-item '\+cls\+'" href="#items" onclick="event\.preventDefault\(\);goToItem\(\\''\+slug\+'\\'\)">/.test(realSrc), 'each item opens its own page');
+  /* The launch card: what Champions changed from Scarlet/Violet, which no regulation card can show. */
+  const L = JSON.parse((realSrc.match(/const CHAMP_LAUNCH_CHANGES=(\{[^\n]*\});/) || [])[1] || '{}');
+  const mi = (L.moves || []).find(c => c.move === 'Make It Rain' && c.field === 'accuracy');
+  check(mi && mi.from === 100 && mi.to === 95, 'Make It Rain: 100 to 95% accuracy, at launch');
+  check((L.effects || []).includes('makeitrain'), 'and its Sp. Atk drop is listed as an effect change');
+  check((L.abilitiesNew || []).join() === 'Dragonize,Eelevate,Fire Mane,Mega Sol,Piercing Drill,Spicy Spray', 'six abilities new in Champions');
+  check((L.abilitiesChanged || []).map(a => a.name).join() === 'Unseen Fist', 'one changed ability Game8 confirms: Unseen Fist');
+  check((L.rules || []).length === 4 && /12\.5%/.test(L.rules[0]), 'four battle rules, paralysis first: 12.5%');
+  check(/h\+=regLaunchCard\(\);\n  el\.innerHTML=h;/.test(realSrc), 'the launch card closes the Regulations page');
+  check(/\(c\.field==='accuracy'&&v===true\)\?'never misses'/.test(realSrc), 'a move that never misses says so, not "true% accuracy"');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

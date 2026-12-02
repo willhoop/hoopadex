@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.74 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.75 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -314,7 +314,9 @@ body.scrolled .logo-text{font-size:19px}
 .tab-btn:hover,.tab-menu-btn:hover{color:var(--text);background:var(--hover2)}
 .tab-btn.active,.tab-menu-btn.active{background:rgba(240,128,48,0.14);color:#F8A060;border-color:transparent}
 .tab-menu{flex-shrink:0}
-.tab-menu-btn{display:inline-flex;align-items:center;gap:5px}
+.tab-menu-btn,.tab-menu>[data-menu-btn]{display:inline-flex;align-items:center;gap:5px}
+.tab-menu>[data-menu-btn] svg{opacity:.7;transition:transform .15s}
+.tab-menu.open>[data-menu-btn] svg{transform:rotate(180deg)}
 .tab-menu-btn svg{opacity:.7;transition:transform .15s}
 .tab-menu.open .tab-menu-btn svg{transform:rotate(180deg)}
 /* position:fixed because .tabs scrolls sideways, and a scrolling box clips anything absolutely
@@ -1382,9 +1384,15 @@ button,select,input{touch-action:manipulation}
 <button class="tab-btn" onclick="switchTab('types')" id="tab-types">Type Chart</button>
 <button class="tab-btn" onclick="switchTab('natures')" id="tab-natures">Natures</button>
 <button class="tab-btn" onclick="switchTab('team')" id="tab-team">Team Builder</button>
-<button class="tab-btn" onclick="switchTab('calc')" id="tab-calc">Dmg Calc</button>
+<button class="tab-btn" onclick="switchTab('calc')" id="tab-calc">Damage Calculator</button>
 </div></div>
-<button class="tab-btn" onclick="switchTab('other')" id="tab-other">Other</button>
+<div class="tab-menu" id="tab-menu-other" data-tab="other"><button class="tab-btn" data-menu-btn="1" onclick="toggleTabMenu(event,'other')" id="tab-other" aria-haspopup="true" aria-expanded="false">Other<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="tab-menu-list" id="tab-menu-other-list">
+<button class="tab-btn" data-sub="priority" onclick="openOtherSub('priority')">Move Priority</button>
+<button class="tab-btn" data-sub="split" onclick="openOtherSub('split')">Phys / Spec Split</button>
+<button class="tab-btn" data-sub="speed" onclick="openOtherSub('speed')">Speed Tiers</button>
+<button class="tab-btn" data-sub="bulk" onclick="openOtherSub('bulk')">Bulk</button>
+<button class="tab-btn" data-sub="evs" onclick="openOtherSub('evs')">EV Training</button>
+</div></div>
 <button class="tab-btn" onclick="openUSearch()" id="tab-search" title="Search" style="padding:8px 14px;line-height:1;display:flex;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
 </div>
   <div class="gen-selector">
@@ -2374,7 +2382,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.74';
+const APP_VERSION='5.75';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -2577,6 +2585,10 @@ function isTabRelevant(tab){
    when one of them is open, and hidden when none of them applies here. */
 function syncTabMenus(){
   document.querySelectorAll('.tab-menu').forEach(function(m){
+    /* Other (5.75: "i feel like other should have a drop down like battle does") is a tab of its own whose
+       button opens a menu of its pages. Its button carries the tab's id, so switchTab and the tab
+       visibility rules work on it unchanged; the menu simply follows it. */
+    if(m.dataset.tab){const own=document.getElementById('tab-'+m.dataset.tab);m.style.display=own&&own.style.display==='none'?'none':'';return}
     const kids=[].slice.call(m.querySelectorAll('.tab-btn'));
     const btn=m.querySelector('.tab-menu-btn');
     if(btn)btn.classList.toggle('active',kids.some(function(b){return b.classList.contains('active')}));
@@ -2592,8 +2604,14 @@ function fitHeaderTabs(){
   top.classList.remove('tabs-own-row');
   if(tabs.scrollWidth>tabs.clientWidth+2)top.classList.add('tabs-own-row');
 }
+/* Whether the header is in its tightened state (5.75). One threshold made the page shake: "i clicked on
+   regulations and it got all crazy and started shaking". Tightening the header shortens the page above
+   the content, the browser moves the scroll position to keep the content still, that crosses back under
+   the threshold, the header grows again - and round. Two thresholds 60px apart, wider than the header
+   ever changes, break the loop: tighten past 80, loosen under 20, otherwise stay as it is. */
+function scrolledHeader(was,y){return was?y>20:y>80}
 function closeTabMenus(){
-  document.querySelectorAll('.tab-menu.open').forEach(function(m){m.classList.remove('open');const b=m.querySelector('.tab-menu-btn');if(b)b.setAttribute('aria-expanded','false')});
+  document.querySelectorAll('.tab-menu.open').forEach(function(m){m.classList.remove('open');const b=m.querySelector('.tab-menu-btn,[data-menu-btn]');if(b)b.setAttribute('aria-expanded','false')});
 }
 function toggleTabMenu(ev,name){
   if(ev)ev.stopPropagation();
@@ -2602,18 +2620,18 @@ function toggleTabMenu(ev,name){
   const opening=!m.classList.contains('open');
   closeTabMenus();
   if(!opening)return;
-  const b=m.querySelector('.tab-menu-btn'),list=m.querySelector('.tab-menu-list'),r=b.getBoundingClientRect();
+  const b=m.querySelector('.tab-menu-btn,[data-menu-btn]'),list=m.querySelector('.tab-menu-list'),r=b.getBoundingClientRect();
   list.style.top=(r.bottom+6)+'px';
   list.style.left=Math.max(8,Math.min(r.left,window.innerWidth-196))+'px';
   m.classList.add('open');
   b.setAttribute('aria-expanded','true');
 }
 if(typeof document!=='undefined'&&typeof window!=='undefined'){
-document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.tab-menu-btn'))closeTabMenus()});
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.tab-menu-btn,[data-menu-btn]'))closeTabMenus()});
 window.addEventListener('scroll',function(){
   closeTabMenus();
-  const on=window.scrollY>24;
-  if(document.body&&document.body.classList.contains('scrolled')!==on)document.body.classList.toggle('scrolled',on);
+  if(!document.body)return;
+  document.body.classList.toggle('scrolled',scrolledHeader(document.body.classList.contains('scrolled'),window.scrollY));
 },{passive:true});
 window.addEventListener('resize',function(){fitHeaderTabs()});
 }
@@ -3712,6 +3730,13 @@ const REG_MOVE_EFFECT_CHANGES={"reg-mc->reg-md":[{"move":"Rock Slide","change":"
 /* Abilities a regulation changed, in words, from the official patch notes. Showdown records an ability
    change as code; the generator checks each of these against it. */
 const REG_ABILITY_CHANGES={"reg-ma->reg-mb":[],"reg-mb->reg-mc":[],"reg-mc->reg-md":[{"name":"Flash Fire","change":"The Fire boost now stays after the Pokémon Mega Evolves."},{"name":"Stalwart","change":"Its moves now also ignore the target’s Substitute."}]};
+/* What Champions changed from Scarlet/Violet at launch, for the Regulations page. Move numbers, tags and the
+   moves whose effect changed come from Showdown (the words for an effect are CHAMP_MOVE_TEXT); the battle rules
+   and the one ability change come from Game8 (LAUNCH_NOTES in the generator), checked against Showdown. */
+const CHAMP_LAUNCH_CHANGES={"moves":[{"move":"Anchor Shot","field":"basePower","from":80,"to":90},{"move":"Apple Acid","field":"basePower","from":80,"to":90},{"move":"Astral Barrage","field":"basePower","from":120,"to":110},{"move":"Baneful Bunker","field":"pp","from":10,"to":5},{"move":"Beak Blast","field":"basePower","from":100,"to":120},{"move":"Beak Blast","field":"pp","from":15,"to":5},{"move":"Blood Moon","field":"basePower","from":140,"to":130},{"move":"Bolt Beak","field":"basePower","from":85,"to":80},{"move":"Bone Rush","field":"basePower","from":25,"to":30},{"move":"Clangorous Soul","field":"accuracy","from":100,"to":true},{"move":"Crabhammer","field":"accuracy","from":90,"to":95},{"move":"Dragon Hammer","field":"basePower","from":90,"to":100},{"move":"Fire Lash","field":"basePower","from":80,"to":90},{"move":"First Impression","field":"basePower","from":90,"to":100},{"move":"Fishious Rend","field":"basePower","from":85,"to":80},{"move":"Gear Grind","field":"basePower","from":50,"to":60},{"move":"Gear Grind","field":"accuracy","from":85,"to":90},{"move":"Grav Apple","field":"basePower","from":80,"to":90},{"move":"Growth","field":"type","from":"Normal","to":"Grass"},{"move":"Hyper Drill","field":"basePower","from":100,"to":120},{"move":"Infernal Parade","field":"basePower","from":60,"to":65},{"move":"King's Shield","field":"pp","from":10,"to":5},{"move":"Make It Rain","field":"accuracy","from":100,"to":95},{"move":"Meteor Assault","field":"basePower","from":150,"to":170},{"move":"Mountain Gale","field":"basePower","from":100,"to":120},{"move":"Night Daze","field":"basePower","from":85,"to":90},{"move":"Night Slash","field":"pp","from":15,"to":20},{"move":"Nihil Light","field":"pp","from":10,"to":5},{"move":"Obstruct","field":"pp","from":10,"to":5},{"move":"Protect","field":"pp","from":10,"to":5},{"move":"Psyshield Bash","field":"basePower","from":70,"to":90},{"move":"Purify","field":"pp","from":20,"to":5},{"move":"Revelation Dance","field":"basePower","from":90,"to":100},{"move":"Sandstorm","field":"pp","from":10,"to":5},{"move":"Shell Trap","field":"pp","from":5,"to":10},{"move":"Slash","field":"basePower","from":70,"to":80},{"move":"Snap Trap","field":"type","from":"Grass","to":"Steel"},{"move":"Snipe Shot","field":"basePower","from":80,"to":85},{"move":"Snowscape","field":"pp","from":10,"to":5},{"move":"Spiky Shield","field":"pp","from":10,"to":5},{"move":"Spin Out","field":"pp","from":5,"to":10},{"move":"Spirit Shackle","field":"basePower","from":80,"to":90},{"move":"Syrup Bomb","field":"accuracy","from":85,"to":90},{"move":"Triple Dive","field":"basePower","from":30,"to":35},{"move":"Trop Kick","field":"basePower","from":70,"to":85}],"tags":[{"move":"Crush Claw","add":["slicing"],"remove":[]},{"move":"Dire Claw","add":["slicing"],"remove":[]},{"move":"Double Shock","add":["punch"],"remove":[]},{"move":"Dragon Cheer","add":["sound"],"remove":[]},{"move":"Dragon Claw","add":["slicing"],"remove":[]},{"move":"Howl","add":["bypasssub"],"remove":[]},{"move":"Metal Claw","add":["slicing"],"remove":[]},{"move":"Shadow Claw","add":["slicing"],"remove":[]}],"effects":["belch","direclaw","disable","encore","freezedry","ironhead","makeitrain","milkdrink","moonblast","saltcure","stuffcheeks","toxicthread"],"abilitiesNew":["Dragonize","Eelevate","Fire Mane","Mega Sol","Piercing Drill","Spicy Spray"],"abilitiesChanged":[{"name":"Unseen Fist","change":"Contact moves still hit through Protect and similar moves, but deal only 1/4 damage."}],"rules":["Paralysis: a paralysed Pokémon cannot move 12.5% of the time, down from 25%.","Freeze: a frozen Pokémon always thaws by its third turn.","Rest: the user sleeps for 3 turns, up from 2.","Timer: a battle that runs out of time is a draw; remaining Pokémon and HP no longer decide it."]};
+/* Forms and Megas each regulation added, by Showdown name: a new Mega of an existing species, or another
+   form of a new one (all three Tatsugiri), which the species roster alone does not show. */
+const REG_FORMS_ADDED={"reg-mb->reg-mc":["Absol-Mega-Z","Baxcalibur-Mega","Garchomp-Mega-Z","Golisopod-Mega","Indeedee-F","Lucario-Mega-Z","Persian-Alola","Salamence-Mega","Squawkabilly-Blue","Squawkabilly-White","Squawkabilly-Yellow","Toxtricity-Low-Key"],"reg-mc->reg-md":["Greninja-Bond","Heatran-Mega","Latias-Mega","Latios-Mega","Tatsugiri-Curly-Mega","Tatsugiri-Droopy","Tatsugiri-Droopy-Mega","Tatsugiri-Stretchy","Tatsugiri-Stretchy-Mega"]};
 /* Base stats for every entry legal in any Champions regulation, keyed by Showdown id, as
    [hp,atk,def,spa,spd,spe]. Speed Tiers and Bulk read only these six numbers, and used to fetch each
    Pokemon's full PokeAPI record to get them - 100 to 360 KB apiece, about 70 MB for 351 entries. */
@@ -6444,6 +6469,8 @@ function switchTab(tab){
 }
 
 let currentOtherSub='priority';
+/* A page picked from the Other menu: open the tab, then the page. */
+function openOtherSub(sub){closeTabMenus();switchTab('other');switchOtherSub(sub)}
 function switchOtherSub(sub){
   currentOtherSub=sub;
   /* EV Training moved in here from the top-level nav. It is a build-planning tool like Speed Tiers
@@ -6456,6 +6483,7 @@ function switchOtherSub(sub){
     const btn=document.getElementById('other-sub-'+k);
     if(btn)btn.className='tab-btn'+(sub===k?' active':'');
   });
+  document.querySelectorAll('#tab-menu-other [data-sub]').forEach(function(b){b.classList.toggle('active',b.dataset.sub===sub)});
   if(sub==='priority')renderPriorityTab();
   if(sub==='split')renderSplit();
   if(sub==='speed')renderSpeedTiers();
@@ -6795,10 +6823,28 @@ function regMonChips(ids){
     return '<a class="tr-mon" style="'+monTint(id)+'" href="'+pokemonHref(id)+'" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+id+')">'+
       (img?'<img src="'+img+'" alt="" loading="lazy">':'')+regRosterName(id)+'</a>'}).join('')+'</div>';
 }
+/* Each item opens its page (5.75: "make the items clickable"). */
 function regItemChips(names,cls){
   return '<div class="rg-mons">'+names.map(function(n){
     const slug=String(n).toLowerCase().replace(/é/g,'e').replace(/['.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    return '<span class="rg-item '+cls+'">'+itemSpriteHtml(slug,24)+'<span>'+n+'</span></span>'}).join('')+'</div>';
+    return '<a class="rg-item '+cls+'" href="#items" onclick="event.preventDefault();goToItem(\''+slug+'\')">'+itemSpriteHtml(slug,24)+'<span>'+n+'</span></a>'}).join('')+'</div>';
+}
+/* A Showdown form name ("Tatsugiri-Droopy-Mega", "Greninja-Bond") as this app's form record. Most are the
+   same words in lower case; a few are spelled out in full here. */
+const REG_FORM_ALIAS={'greninja-bond':'greninja-battle-bond','indeedee-f':'indeedee-female'};
+function regFormRecord(name){
+  const slug=String(name).toLowerCase().replace(/\s+/g,'-');
+  const want=REG_FORM_ALIAS[slug]||slug;
+  return formsIndex.find(function(f){return f.name===want})||formsIndex.find(function(f){return f.name.indexOf(want+'-')===0})||null;
+}
+/* Forms and Megas a regulation added (5.75: "werent all the tatsugiris added? lets show the megas too in
+   the additions"). The species chips above cannot show a new Mega of a species already in the game. */
+function regFormChips(names){
+  return '<div class="rg-mons">'+names.map(function(n){
+    const f=regFormRecord(n);
+    if(!f)return '<span class="tr-mon">'+n.replace(/-/g,' ')+'</span>';
+    return '<a class="tr-mon" href="'+pokemonHref(f.id)+'" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+f.id+')">'+
+      '<img src="'+artworkFor(f.id)+'" alt="" loading="lazy" onerror="'+imgFallback(SPRITE_ROOT+f.id+'.png')+'">'+formDisplayName(f.name)+'</a>'}).join('')+'</div>';
 }
 function regSection(title,cls,body){return '<div class="rg-sec"><div class="rg-sec-t '+cls+'">'+title+'</div>'+body+'</div>'}
 function renderRegulationChanges(){
@@ -6818,6 +6864,8 @@ function renderRegulationChanges(){
     let body='';
     if(d.added.length)body+=regSection('+'+d.added.length+' Pokémon','rg-up',regMonChips(d.added));
     if(d.removed.length)body+=regSection('\u2212'+d.removed.length+' Pokémon','rg-dn',regMonChips(d.removed));
+    const forms=(typeof REG_FORMS_ADDED!=='undefined'&&REG_FORMS_ADDED[key])||[];
+    if(forms.length)body+=regSection('+'+forms.length+' forms and Megas','rg-up',regFormChips(forms));
     const idiff=REG_ITEM_CHANGES[key];
     if(idiff&&idiff.added.length)body+=regSection('+'+idiff.added.length+' items','rg-up',regItemChips(idiff.added,'up'));
     if(idiff&&idiff.removed.length)body+=regSection('\u2212'+idiff.removed.length+' items','rg-dn',regItemChips(idiff.removed,'dn'));
@@ -6855,7 +6903,42 @@ function renderRegulationChanges(){
       (more?'<details class="rg-more"><summary>Full change log <span>'+tally+'</span></summary>'+more+'</details>'
            :'<div class="rg-none">'+(md?'No changes to moves or abilities':'Loading\u2026')+'</div>')+'</div>';
   });
+  h+=regLaunchCard();
   el.innerHTML=h;
+}
+/* What Champions changed from Scarlet/Violet at launch (5.75). Make It Rain's nerf was here all along and
+   no regulation card could show it, because every card compares one regulation with the one before.
+   CHAMP_LAUNCH_CHANGES is generated and checked against Game8; the words for a move's new effect are the
+   same CHAMP_MOVE_TEXT the move pages use. */
+function regLaunchCard(){
+  if(typeof CHAMP_LAUNCH_CHANGES==='undefined')return '';
+  const L=CHAMP_LAUNCH_CHANGES;
+  let top=regSection('Battle rules','rg-mv','<ul class="rg-list">'+L.rules.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul>');
+  if(L.abilitiesNew.length)top+=regSection('+'+L.abilitiesNew.length+' new abilities','rg-up','<div class="rg-mons">'+L.abilitiesNew.map(function(n){
+    const slug=n.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    return '<a class="rg-item" href="#abilities" onclick="event.preventDefault();goToAbility(\''+slug+'\')"><span>'+n+'</span></a>'}).join('')+'</div>');
+  const unit={pp:' PP',basePower:' power',accuracy:'% accuracy',type:''};
+  const groups={},order=[];
+  L.moves.forEach(function(c){const g=c.field+'|'+c.from+'|'+c.to;if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(c)});
+  const fieldRank={basePower:0,accuracy:1,type:2,pp:3};
+  order.sort(function(a,b){return fieldRank[a.split('|')[0]]-fieldRank[b.split('|')[0]]});
+  const mv=order.map(function(g){
+    const cs=groups[g],c=cs[0],u=unit[c.field]||'';
+    /* Showdown writes "never misses" as accuracy `true`; it printed as "true% accuracy". */
+    const shown=function(v){return c.field==='pp'?champInGamePP(c.move,v)+u:(c.field==='accuracy'&&v===true)?'never misses':v+u};
+    return '<li><b>'+cs.map(function(x){return x.move}).join(', ')+'</b> '+(c.field==='type'?c.from+' \u2192 '+c.to:shown(c.from)+' \u2192 '+shown(c.to))+'</li>';
+  });
+  const fx=L.effects.map(function(k){const t=CHAMP_MOVE_TEXT[k]||(CHAMP_MOVE_TEXT_EXTRA[k]||'');const m=(champLS&&champLS[k]&&champLS[k].name)||k;return '<li><b>'+m+'</b> '+t+'</li>'})
+    .concat(Object.keys(CHAMP_MOVE_TEXT_EXTRA).map(function(k){return '<li><b>'+((champLS&&champLS[k]&&champLS[k].name)||k)+'</b> '+CHAMP_MOVE_TEXT_EXTRA[k]+'</li>'}));
+  const TAG={slicing:'Slicing',punch:'Punching',sound:'Sound',bypasssub:'Goes through Substitute',contact:'Contact'};
+  const tags=L.tags.map(function(t){return '<li><b>'+t.move+'</b> '+t.add.map(function(f){return '<span class="rg-plus">+ '+(TAG[f]||f)+'</span>'}).concat(t.remove.map(function(f){return '<span class="rg-minus">\u2212 '+(TAG[f]||f)+'</span>'})).join(' ')+'</li>'});
+  let more='';
+  if(mv.length)more+=regSection('Moves','rg-mv','<ul class="rg-list">'+mv.join('')+'</ul>');
+  if(fx.length)more+=regSection('What moves do','rg-mv','<ul class="rg-list">'+fx.join('')+'</ul>');
+  if(tags.length)more+=regSection('Move tags','rg-mv','<ul class="rg-list">'+tags.join('')+'</ul>');
+  if(L.abilitiesChanged.length)more+=regSection('Abilities','rg-ab','<ul class="rg-list">'+L.abilitiesChanged.map(function(a){return '<li><b>'+a.name+'</b> '+a.change+'</li>'}).join('')+'</ul>');
+  return '<div class="rg-card rg-launch"><div class="rg-head"><span class="rg-title">Scarlet/Violet \u2192 Champions</span><span class="rg-count">at launch</span></div>'+top+
+    '<details class="rg-more"><summary>Full change log <span>'+L.moves.length+' move numbers \u00b7 '+fx.length+' effects \u00b7 '+tags.length+' tags \u00b7 '+L.abilitiesChanged.length+' ability</span></summary>'+more+'</details></div>';
 }
 
 function pokemonHref(id){return '#pokedex/p'+id+'/g'+selectedGenNum}
@@ -6890,7 +6973,7 @@ function saveHash(){
   updateTitle();
 }
 function updateTitle(){
-  const tabNames={pokedex:'Pok\u00e9dex',trainers:'Trainers',ai:'AI',guide:'Guide',run:'Run',regs:'Regulations',tms:'Moves',abilities:'Abilities',items:'Items',locations:'Locations',types:'Type Chart',natures:natureWord(true),team:'Team Builder',evs:'EV Training',other:'Other',calc:'Damage Calc'};
+  const tabNames={pokedex:'Pok\u00e9dex',trainers:'Trainers',ai:'AI',guide:'Guide',run:'Run',regs:'Regulations',tms:'Moves',abilities:'Abilities',items:'Items',locations:'Locations',types:'Type Chart',natures:natureWord(true),team:'Team Builder',evs:'EV Training',other:'Other',calc:'Damage Calculator'};
   let t='HoopaDex';
   const tabLabel=tabNames[currentTab]||'';
   if(currentTab==='pokedex'&&vm==='detail'&&adId&&dc[adId]){
@@ -12443,15 +12526,15 @@ async function showItemDetail(name){
     h+='<div style="padding:8px 12px;border-radius:8px;background:transparent;border:1px solid var(--border2);color:#F85888;font-size:12px;margin-bottom:16px;font-weight:600">Not available in Gen '+genNum+'</div>';
   }
   
-  if(detail.effect){
-    h+='<div style="margin-bottom:16px"><div class="section-label" style="margin-bottom:6px">Effect</div>';
-    h+='<div style="font-size:14px;color:var(--text);line-height:1.6">'+detail.effect+'</div></div>';
-  }
-  
+  /* ONE description (5.75): "can we just have one solid effect/description? it seems redundant". PokéAPI
+     gives two - the rules summary ("Increases Speed by 50%, but restricts the holder to only one move") and
+     the game's own flavour line, which says the same with less detail. The rules summary is shown; the
+     game's line only for an item that has no summary. */
   const itemGameText=genFlavorText(detail.flavorEntries,genNum)||detail.flavor;
-  if(itemGameText){
-    h+='<div style="margin-bottom:16px"><div class="section-label" style="margin-bottom:6px">Description</div>';
-    h+='<div style="font-size:13px;color:var(--text3);line-height:1.5;font-style:italic">'+itemGameText+'</div></div>';
+  const itemText=detail.effect||itemGameText;
+  if(itemText){
+    h+='<div style="margin-bottom:16px"><div class="section-label" style="margin-bottom:6px">Effect</div>';
+    h+='<div style="font-size:15px;color:var(--text);line-height:1.6">'+itemText+'</div></div>';
   }
 
   // What it does to a class of moves, and which moves those are. Derived; see the IX table.

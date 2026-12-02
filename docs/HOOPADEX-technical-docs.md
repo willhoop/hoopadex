@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.16 · Last updated 2026-12-02 · HoopaDex v5.74**
+**Version 2.17 · Last updated 2026-12-02 · HoopaDex v5.75**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,16 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.29 Launch card, forms, Other menu (5.75)
+
+- `LAUNCH_NOTES` in the generator holds Game8's launch changes. The generator checks each one against
+  Showdown's launch data and writes `CHAMP_LAUNCH_CHANGES`. `regLaunchCard()` draws it.
+- `REG_FORMS_ADDED` lists the forms and Megas each regulation added, by Showdown name.
+  `regFormRecord(name)` finds the Pokédex form. Add a row to `REG_FORM_ALIAS` when the names differ.
+- Other menu: `#tab-menu-other` has `data-tab="other"`. `syncTabMenus` shows it when `#tab-other` shows.
+  `openOtherSub(sub)` opens a page.
+- `scrolledHeader(was, y)` sets the header state with two thresholds. Do not use one threshold.
 
 ## 4.28 Regulation M-D and the Champions generator (5.74)
 

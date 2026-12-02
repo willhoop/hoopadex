@@ -104,6 +104,28 @@ const modKey = r => r.mod + '@' + (r.ref === 'head' ? 'head' : r.ref.slice(0, 7)
    Source: the December 2, 2026 maintenance notes as listed by PokeOS, "Pokemon Champions Balance Patch
    on December 2: Every Move, Learnset and Ability Change", read 2026-12-02; they agree with Bulbapedia
    and Game8. */
+/* WHAT CHAMPIONS CHANGED FROM SCARLET/VIOLET AT LAUNCH - the second source for the launch section.
+   Game8, "List of Changes" (Pokemon Champions), read 2026-12-02. It lists the notable move changes, not
+   every one (it leaves out PP), so the check runs one way: every move it lists must show the same change
+   in Showdown's data. The battle rules are not in Showdown's move or ability tables, so they are quoted
+   from Game8 alone. Of the abilities Showdown's launch mod overrides, Game8 confirms one change (Unseen
+   Fist); the others are recorded in data/champions-regulations.json, not shown as changes. */
+const LAUNCH_NOTES = {
+  moves: {
+    appleacid: { bp: 90 }, beakblast: { bp: 120 }, bonerush: { bp: 30 }, firelash: { bp: 90 }, firstimpression: { bp: 100 },
+    gravapple: { bp: 90 }, infernalparade: { bp: 65 }, nightdaze: { bp: 90 }, mountaingale: { bp: 120 }, psyshieldbash: { bp: 90 },
+    spiritshackle: { bp: 90 }, tropkick: { bp: 85 }, crabhammer: { acc: 95 }, syrupbomb: { acc: 90 }, growth: { type: 'Grass' },
+    snaptrap: { type: 'Steel' }, dragonclaw: { tag: 'slicing' }, shadowclaw: { tag: 'slicing' }, toxicthread: { effect: true },
+    direclaw: { effect: true }, freezedry: { effect: true }, moonblast: { effect: true }, ironhead: { effect: true }, saltcure: { effect: true },
+  },
+  abilities: { unseenfist: 'Contact moves still hit through Protect and similar moves, but deal only 1/4 damage.' },
+  rules: [
+    'Paralysis: a paralysed Pok\u00e9mon cannot move 12.5% of the time, down from 25%.',
+    'Freeze: a frozen Pok\u00e9mon always thaws by its third turn.',
+    'Rest: the user sleeps for 3 turns, up from 2.',
+    'Timer: a battle that runs out of time is a draw; remaining Pok\u00e9mon and HP no longer decide it.',
+  ],
+};
 const PATCH_NOTES = {
   'reg-mc->reg-md': {
     accuracy: { screech: [85, 100], rockslide: [90, 95], steelwing: [90, 100], metalsound: [85, 100], frostbreath: [90, 100] },
@@ -609,6 +631,36 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
     ch.lost.forEach(m => { corrections.learnsets.push(ch.species + ' -' + m); undeclaredLearnKeys.push(row.num + '|' + m); });
   }
 
+  /* Trust anchor 5: every launch change Game8 lists is in Showdown's launch-era data (M-B's view). */
+  const ovLaunch = moveOverrides(extract, 'reg-mb');
+  const launchMissing = [];
+  for (const [k, want] of Object.entries(LAUNCH_NOTES.moves)) {
+    const o = ovLaunch[k] || {}, nm = (extract.moves[k] || {}).name || k;
+    if (want.bp !== undefined && o.bp !== want.bp) launchMissing.push(nm + ' power ' + want.bp);
+    if (want.acc !== undefined && o.acc !== want.acc) launchMissing.push(nm + ' accuracy ' + want.acc);
+    if (want.type !== undefined && o.type !== want.type) launchMissing.push(nm + ' type ' + want.type);
+    if (want.tag && !(o.flagsAdd || []).includes(want.tag)) launchMissing.push(nm + ' ' + want.tag);
+    if (want.effect && !o.behaviour) launchMissing.push(nm + ' effect');
+  }
+  const abLaunch = abilityOverrides(extract, 'reg-mb');
+  for (const k of Object.keys(LAUNCH_NOTES.abilities)) if (!abLaunch[k] || !abLaunch[k].code) launchMissing.push(k + ' ability');
+  if (launchMissing.length) throw new Error('REFUSING TO WRITE: Game8 lists these launch changes and Showdown\'s data does not show them:\n  ' + launchMissing.join('\n  '));
+  console.log('verified: all ' + Object.keys(LAUNCH_NOTES.moves).length + ' launch move changes Game8 lists are in Showdown\'s data');
+  const FIELDS = { bp: 'basePower', pp: 'pp', acc: 'accuracy', type: 'type' };
+  const launch = { moves: [], tags: [], effects: [], abilitiesNew: [], abilitiesChanged: [], rules: LAUNCH_NOTES.rules };
+  for (const k of Object.keys(ovLaunch).sort()) {
+    const o = ovLaunch[k], sv = extract.moves[k]; if (!sv) continue;
+    for (const f of Object.keys(FIELDS)) if (o[f] !== undefined) launch.moves.push({ move: sv.name, field: FIELDS[f], from: sv[FIELDS[f]], to: o[f] });
+    if (o.flagsAdd || o.flagsRemove) launch.tags.push({ move: sv.name, add: o.flagsAdd || [], remove: o.flagsRemove || [] });
+    if (o.behaviour) launch.effects.push(k);
+  }
+  for (const [k, v] of Object.entries(abLaunch).sort()) {
+    const nm = (extract.abilities[k] || {}).name || k;
+    if (v.available) launch.abilitiesNew.push(nm);
+    else if (LAUNCH_NOTES.abilities[k]) launch.abilitiesChanged.push({ name: nm, change: LAUNCH_NOTES.abilities[k] });
+  }
+  const launchUnconfirmed = Object.entries(abLaunch).filter(([k, v]) => !v.available && !LAUNCH_NOTES.abilities[k]).map(([k]) => (extract.abilities[k] || {}).name || k).sort();
+
   const order = ['reg-ma', 'reg-mb', 'reg-mc', 'reg-md'];
   for (const rec of Object.values(EX)) {
     rec.learnedBy.forEach(e => e.legalIn.sort((a, b) => order.indexOf(a) - order.indexOf(b)));
@@ -668,6 +720,8 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
   record.verification.rosterMC = { rebuiltFrom: MC_REF, identical: true };
   record.verification.mdAddsMcBanlist = { banlist: extract.mcBanlist, identical: true };
   record.showdownRefs = extract.refs;
+  record.launch = { source: 'Game8, List of Changes (Pokemon Champions), read 2026-12-02', checked: LAUNCH_NOTES.moves,
+    abilityOverridesNotConfirmed: { why: 'Showdown\'s launch mod overrides these abilities, but no second source lists a change. Not shown as changes.', abilities: launchUnconfirmed } };
   record['reg-md'] = {
     size: rMD.size,
     window: REGS[0].window,
@@ -729,6 +783,13 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
     '   change as code; the generator checks each of these against it. */\n' +
     'const REG_ABILITY_CHANGES=' + JSON.stringify({ 'reg-ma->reg-mb': [], 'reg-mb->reg-mc': [],
       'reg-mc->reg-md': Object.entries(notes.abilities).map(([k, t]) => ({ name: (extract.abilities[k] || {}).name || k, change: t })) }) + ';\n' +
+    '/* What Champions changed from Scarlet/Violet at launch, for the Regulations page. Move numbers, tags and the\n' +
+    '   moves whose effect changed come from Showdown (the words for an effect are CHAMP_MOVE_TEXT); the battle rules\n' +
+    '   and the one ability change come from Game8 (LAUNCH_NOTES in the generator), checked against Showdown. */\n' +
+    'const CHAMP_LAUNCH_CHANGES=' + JSON.stringify(launch) + ';\n' +
+    '/* Forms and Megas each regulation added, by Showdown name: a new Mega of an existing species, or another\n' +
+    '   form of a new one (all three Tatsugiri), which the species roster alone does not show. */\n' +
+    'const REG_FORMS_ADDED=' + JSON.stringify({ 'reg-mb->reg-mc': record['reg-mc'].formesAdded, 'reg-mc->reg-md': record['reg-md'].formesAdded }) + ';\n' +
     '/* Base stats for every entry legal in any Champions regulation, keyed by Showdown id, as\n' +
     '   [hp,atk,def,spa,spd,spe]. Speed Tiers and Bulk read only these six numbers, and used to fetch each\n' +
     '   Pokemon\'s full PokeAPI record to get them - 100 to 360 KB apiece, about 70 MB for 351 entries. */\n' +

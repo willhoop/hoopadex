@@ -289,6 +289,94 @@
   "reg-mb": "aa6d5f0856d24679be8f5df167d1b528c2dcbd71",
   "formats": "3d2b7c4d040a68d4c7790ba594699fa02ccbf070"
  },
+ "launch": {
+  "source": "Game8, List of Changes (Pokemon Champions), read 2026-12-02",
+  "checked": {
+   "appleacid": {
+    "bp": 90
+   },
+   "beakblast": {
+    "bp": 120
+   },
+   "bonerush": {
+    "bp": 30
+   },
+   "firelash": {
+    "bp": 90
+   },
+   "firstimpression": {
+    "bp": 100
+   },
+   "gravapple": {
+    "bp": 90
+   },
+   "infernalparade": {
+    "bp": 65
+   },
+   "nightdaze": {
+    "bp": 90
+   },
+   "mountaingale": {
+    "bp": 120
+   },
+   "psyshieldbash": {
+    "bp": 90
+   },
+   "spiritshackle": {
+    "bp": 90
+   },
+   "tropkick": {
+    "bp": 85
+   },
+   "crabhammer": {
+    "acc": 95
+   },
+   "syrupbomb": {
+    "acc": 90
+   },
+   "growth": {
+    "type": "Grass"
+   },
+   "snaptrap": {
+    "type": "Steel"
+   },
+   "dragonclaw": {
+    "tag": "slicing"
+   },
+   "shadowclaw": {
+    "tag": "slicing"
+   },
+   "toxicthread": {
+    "effect": true
+   },
+   "direclaw": {
+    "effect": true
+   },
+   "freezedry": {
+    "effect": true
+   },
+   "moonblast": {
+    "effect": true
+   },
+   "ironhead": {
+    "effect": true
+   },
+   "saltcure": {
+    "effect": true
+   }
+  },
+  "abilityOverridesNotConfirmed": {
+   "why": "Showdown's launch mod overrides these abilities, but no second source lists a change. Not shown as changes.",
+   "abilities": [
+    "Anger Shell",
+    "Berserk",
+    "Healer",
+    "Natural Cure",
+    "Regenerator",
+    "Run Away"
+   ]
+  }
+ },
  "reg-md": {
   "size": 254,
   "window": "Dec 2, 2026 - Mar 3, 2027",
