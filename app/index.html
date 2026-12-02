@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.75 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.76 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -338,6 +338,25 @@ body.scrolled .logo-text{font-size:19px}
    olive, Normal as brown) and a dual type showed only its first type. The type pills already say the
    type, so the card behind them is the same for every Pokemon. The type colour shows only on hover. */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+.dex-view-toggle{display:flex;border:1px solid var(--border2);border-radius:12px;overflow:hidden;flex:0 0 auto}
+.dex-view-toggle button{font-family:inherit;font-size:13px;font-weight:700;padding:0 14px;border:none;background:transparent;color:var(--text4);cursor:pointer}
+.dex-view-toggle button.active{background:var(--hover2);color:var(--text)}
+.dt-wrap{overflow-x:auto;border:1px solid var(--border2);border-radius:14px}
+.dex-table{width:100%;border-collapse:collapse;font-size:13px}
+.dex-table th{position:sticky;top:0;background:var(--bg3);text-align:left;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);padding:9px 10px;border-bottom:1px solid var(--border2);white-space:nowrap}
+.dex-table th.dt-sort{cursor:pointer}.dex-table th.dt-sort:hover{color:var(--text)}
+.dex-table th.dt-on{color:var(--text)}
+.dex-table th.dt-statcol{text-align:right}
+.dex-table td{padding:4px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.dex-table tbody tr{cursor:pointer}.dex-table tbody tr:hover{background:var(--hover2)}
+.dt-num{color:var(--text5);font-family:'JetBrains Mono',monospace;font-size:12px;width:44px}
+.dt-name{font-weight:800;color:var(--text);white-space:nowrap;text-transform:capitalize}
+.dt-name img{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.dt-types{white-space:nowrap}.dt-types .type-badge{margin-right:3px}
+.dt-abil{color:var(--text3);font-size:12px;text-transform:capitalize;min-width:140px}.dt-abil i{color:var(--text4)}
+.dt-stat{text-align:right;font-family:'JetBrains Mono',monospace;color:var(--text2);width:40px}
+.dt-stat.dt-on{color:var(--text);font-weight:800}
+.dt-bst{color:var(--text)}
 /* container-type lets the type pills below size themselves to THIS card, not the window. */
 .card{--c:#888;border-radius:14px;padding:10px 10px 12px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;overflow:hidden;container-type:inline-size;
   background:var(--card-bg);border:1px solid var(--border2)}
@@ -1427,6 +1446,7 @@ button,select,input{touch-action:manipulation}
 </div>
 <select class="filter-select pokedex-only-filter" id="type-filter" onchange="onFilterChange()"><option value="">All Types</option></select>
 <select class="filter-select pokedex-only-filter" id="dex-sort" onchange="onDexSortChange()" title="Sort by"><option value="dex">Dex no.</option><option value="new">Recently added</option><option value="name">Name</option><option value="bst">BST</option><option value="hp">HP</option><option value="attack">Attack</option><option value="defense">Defense</option><option value="spa">Sp. Atk</option><option value="spd">Sp. Def</option><option value="speed">Speed</option></select>
+<div class="pokedex-only-filter dex-view-toggle" id="dex-view-toggle" role="group" aria-label="Show as"><button type="button" data-v="grid" onclick="setDexView('grid')">Cards</button><button type="button" data-v="table" onclick="setDexView('table')">Table</button></div>
 <select class="filter-select pokedex-only-filter" id="gen-filter" onchange="onFilterChange()">
 <option value="">All Gens</option><option value="1">Gen 1</option><option value="2">Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option><option value="6">Gen 6</option><option value="7">Gen 7</option><option value="8">Gen 8</option><option value="9">Gen 9</option>
 </select></div>
@@ -1737,7 +1757,9 @@ function liteRecord(row){
     types:row[2].map(function(t,i){return {slot:i+1,type:{name:t}}}),
     stats:row[3].map(function(b,i){return {base_stat:b,effort:+String(row[6]||'000000')[i],stat:{name:names[i]}}}),
     sprites:{front_default:std(row[5],SPRITE_ROOT+id+'.png'),
-             other:{'official-artwork':{front_default:std(row[4],SPRITE_ROOT+'other/official-artwork/'+id+'.png')}}}};
+             other:{'official-artwork':{front_default:std(row[4],SPRITE_ROOT+'other/official-artwork/'+id+'.png')}}},
+    /* [slot 1, slot 2, hidden], '' where a slot is empty - read by the table view (5.76). */
+    abilities:(row[8]||[]).map(function(a,i){return a?{ability:{name:a},is_hidden:i===2,slot:i+1}:null}).filter(Boolean)};
 }
 /* Resolves true if the snapshot loaded. Opened from disk, or on a failed fetch, it resolves false and
    every caller carries on with the per-Pokemon downloads it used before, so nothing depends on it. */
@@ -2382,7 +2404,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.75';
+const APP_VERSION='5.76';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -3906,8 +3928,8 @@ function dexSortComparator(){
     case 'spa':    return (a,b)=>stat(b,'special-attack')-stat(a,'special-attack');
     case 'spd':    return (a,b)=>stat(b,'special-defense')-stat(a,'special-defense');
     case 'speed':  return (a,b)=>stat(b,'speed')-stat(a,'speed');
-    case 'new':    return (a,b)=>(newestRegRank(a.id)-newestRegRank(b.id))||(a.id-b.id);
-    default:       return (a,b)=>a.id-b.id;
+    case 'new':    return (a,b)=>(newestRegRank(dexBaseOf(a))-newestRegRank(dexBaseOf(b)))||(dexOrderKey(a)-dexOrderKey(b));
+    default:       return (a,b)=>dexOrderKey(a)-dexOrderKey(b);
   }
 }
 // 0 = added in the current regulation, 1 = present before it. Derived from the registry.
@@ -3923,19 +3945,33 @@ function onDexSortChange(){
   applyFilters();
 }
 
+/* Megas and Primal forms as entries of their own (5.76): "we need to add megas as their own especially
+   for the sorting stuff". Each is listed straight after its base form, as Showdown's teambuilder lists
+   them, so sorting by Speed or BST puts Mega Alakazam where it belongs. formAllowed decides which exist
+   here - in Champions that means the base species is legal and its stone is too. Not in a ROM hack:
+   a hack's species list is its own. */
+function dexIsMegaName(n){return /-mega(-[a-z]+)?$|-primal$/.test(n)}
+function dexMegaEntries(genNum,genMax){
+  if(typeof isRomHack!=='undefined'&&isRomHack)return [];
+  return formsIndex.filter(function(f){return dexIsMegaName(f.name)&&formAllowed(f.name,f.id,genNum,genMax)});
+}
+/* The species an entry belongs to: itself, or a Mega's base form. */
+function dexBaseOf(p){return p.id>10000?(baseSpeciesId(p.name)||p.id):p.id}
+/* Dex order: by species number, a Mega right after its base (and Mega X before Mega Y). */
+function dexOrderKey(p){return p.id>10000?dexBaseOf(p)+0.5+p.id/1e7:p.id}
 function applyFilters(){
   const s=document.getElementById('search-input').value.toLowerCase().trim();
   const g=document.getElementById('gen-filter').value;
   const t=document.getElementById('type-filter').value;
   const genMax=getGenMaxId();
-  let f=master.filter(p=>p.id<=genMax);
+  let f=master.filter(p=>p.id<=genMax).concat(dexMegaEntries(getDataGenNum(),genMax));
   // These are independent, not alternatives. The old `else if` meant selecting a generation while
   // in Champions mode silently did nothing - the control was live and had no effect. The Champions
   // roster is deliberately cross-generational, so "which Gen 2 Pokemon are legal here" is a real
   // question and the filter now answers it.
-  if(isChampionsMode)f=f.filter(p=>CHAMPIONS_IDS.has(p.id));
+  if(isChampionsMode)f=f.filter(p=>CHAMPIONS_IDS.has(dexBaseOf(p)));
   if(isRomHack&&HACK)f=f.filter(p=>!!HACK.species[p.id]);   // the hack's species, no more and no fewer
-  if(g){const[a,b]=GR[g];f=f.filter(p=>p.id>=a&&p.id<=b)}
+  if(g){const[a,b]=GR[g];f=f.filter(p=>{const n=dexBaseOf(p);return n>=a&&n<=b})}
   if(s){const sH=s.replace(/ /g,'-');const sFlat=s.replace(/[\s-]/g,'');f=f.filter(p=>p.name.includes(sH)||p.name.replace(/-/g,'').includes(sFlat)||String(p.id)===s||String(p.id).padStart(4,'0').includes(s)||(s.length>=3&&fuzzyScore(sFlat,p.name)>0.4))}
   if(t)f=f.filter(p=>{const d=dexRec(p.id);return d?d.types.some(x=>x.type.name===t):false});
   // Every resolved criterion is ANDed. A criterion still loading (ids undefined) does not filter
@@ -3943,7 +3979,9 @@ function applyFilters(){
   dexFilters.forEach(fl=>{
     if(fl.ids===undefined)return;
     if(fl.ids===null){f=[];return}
-    f=f.filter(p=>fl.ids.has(p.id));
+    /* A Mega shares its base form's moves (PokeAPI lists them under the base), but has its own type
+       and ability - Mega Charizard Y has Drought, not Blaze - so only a move filter looks at the base. */
+    f=f.filter(p=>fl.ids.has(p.id)||(fl.kind==='move'&&p.id>10000&&fl.ids.has(dexBaseOf(p))));
   });
   f=f.slice().sort(dexSortComparator());
   cf=f;vp=0;renderList();
@@ -4505,10 +4543,57 @@ function cardSortValue(id){
 function cardHTML(e){
   const d=dexRec(e.id);
   if(d){const _genNum=getDataGenNum(),_filteredTypes=filterTypesForGen(d.types.map(t=>t.type.name),_genNum,d.id),mt=_filteredTypes[0]||'normal',c=TC[mt],img=periodArt(d),types=_filteredTypes.map(t=>typeBadge(t,true)).join('');
-  return '<div class="card" style="--c:'+c+'" onclick="showDetail('+e.id+')"><div class="card-id">#'+String(e.id).padStart(4,'0')+'</div>'+cardSortValue(e.id)+'<div class="card-img"><img src="'+img+'" alt="'+e.name+'" loading="lazy"></div><div class="card-name">'+pokeName(e.name)+'</div><div class="card-types">'+types+'</div></div>'}
+  const form=e.id>10000;
+  return '<div class="card" style="--c:'+c+'" onclick="showDetail('+e.id+')"><div class="card-id">#'+String(form?dexBaseOf(e):e.id).padStart(4,'0')+'</div>'+cardSortValue(e.id)+'<div class="card-img"><img src="'+img+'" alt="'+e.name+'" loading="lazy"'+(form?' onerror="'+imgFallback(artworkFor(e.id))+'"':'')+'></div><div class="card-name">'+(form?formDisplayName(e.name):pokeName(e.name))+'</div><div class="card-types">'+types+'</div></div>'}
   return '<div class="card-placeholder" onclick="showDetail('+e.id+')"><div style="position:absolute;top:8px;right:12px;font-size:11px;color:var(--text4);font-weight:700;font-family:\'JetBrains Mono\',monospace">#'+String(e.id).padStart(4,'0')+'</div><div style="width:96px;height:96px;margin:0 auto 8px;background:rgba(255,255,255,0.03);border-radius:12px"></div><div class="card-name">'+pokeName(e.name)+'</div></div>'
 }
 
+/* Cards or a table (5.76): "being able to sort and see all the stats is pretty good like showdown does
+   it". The table shows types, abilities and all six stats with their total; a column header sorts by it,
+   through the same dexSort the menu uses. The choice is remembered on this device. */
+let dexView='grid';
+try{if(localStorage.getItem('hoopadex.dexView')==='table')dexView='table'}catch(e){}
+const DEX_TABLE_COLS=[['dex','#'],['name','Pok\u00e9mon'],['','Types'],['','Abilities'],['hp','HP'],['attack','Atk'],['defense','Def'],['spa','SpA'],['spd','SpD'],['speed','Spe'],['bst','BST']];
+const DEX_TABLE_STAT={hp:'hp',attack:'attack',defense:'defense',spa:'special-attack',spd:'special-defense',speed:'speed'};
+function setDexView(v){
+  dexView=v==='table'?'table':'grid';
+  try{localStorage.setItem('hoopadex.dexView',dexView)}catch(e){}
+  syncDexViewButtons();renderList();
+}
+function syncDexViewButtons(){
+  document.querySelectorAll('#dex-view-toggle button').forEach(function(b){b.classList.toggle('active',b.dataset.v===dexView)});
+}
+function setDexSort(k){
+  dexSort=k;
+  const sel=document.getElementById('dex-sort');if(sel)sel.value=k;
+  applyFilters();
+}
+function dexTableRow(e){
+  const d=dexRec(e.id),form=e.id>10000,num=form?dexBaseOf(e):e.id;
+  const name=form?formDisplayName(e.name):pokeName(e.name);
+  const head='<td class="dt-num">'+num+'</td><td class="dt-name"><img src="'+spriteFor(e.id)+'" alt="" loading="lazy"'+(form?' onerror="'+imgFallback(artworkFor(e.id))+'"':'')+'>'+name+'</td>';
+  if(!d)return '<tr onclick="showDetail('+e.id+')">'+head+'<td colspan="9"></td></tr>';
+  const genNum=getDataGenNum();
+  const types=filterTypesForGen(d.types.map(function(t){return t.type.name}),genNum,d.id).map(function(t){return typeBadge(t,true)}).join('');
+  const abil=(d.abilities||[]).filter(function(a){return !(a.is_hidden&&genNum<5)}).map(function(a){
+    const n=a.ability.name.replace(/-/g,' ');return a.is_hidden?'<i>'+n+'</i>':n}).join(' \u00b7 ');
+  const stats=getStatsForGen(d),get=function(k){const st=stats.find(function(x){return x.stat.name===k});return st?st.base_stat:''};
+  const bst=stats.reduce(function(a,x){return a+x.base_stat},0);
+  return '<tr onclick="showDetail('+e.id+')">'+head+'<td class="dt-types">'+types+'</td><td class="dt-abil">'+abil+'</td>'+
+    ['hp','attack','defense','spa','spd','speed'].map(function(k){return '<td class="dt-stat'+(dexSort===k?' dt-on':'')+'">'+get(DEX_TABLE_STAT[k])+'</td>'}).join('')+
+    '<td class="dt-stat dt-bst'+(dexSort==='bst'?' dt-on':'')+'">'+bst+'</td></tr>';
+}
+function dexTableHTML(vis){
+  return '<div class="dt-wrap"><table class="dex-table"><thead><tr>'+DEX_TABLE_COLS.map(function(c){
+    return c[0]?'<th class="dt-sort'+(dexSort===c[0]?' dt-on':'')+(['dex','name'].indexOf(c[0])<0?' dt-statcol':'')+'" onclick="setDexSort(\''+c[0]+'\')">'+c[1]+'</th>':'<th>'+c[1]+'</th>'}).join('')+
+    '</tr></thead><tbody>'+vis.map(dexTableRow).join('')+'</tbody></table></div>';
+}
+/* The one place the list is drawn, as cards or as the table. */
+function renderDexItems(vis){
+  const grid=document.getElementById('pokemon-grid');
+  grid.classList.toggle('grid',dexView!=='table');
+  grid.innerHTML=dexView==='table'?dexTableHTML(vis):vis.map(cardHTML).join('');
+}
 function renderList(){
   if(vm!=='detail'){
     document.getElementById('detail-view').style.display='none';
@@ -4517,7 +4602,7 @@ function renderList(){
   }
   renderPins();
   const vis=cf.slice(0,(vp+1)*PS),more=vis.length<cf.length;
-  document.getElementById('pokemon-grid').innerHTML=vis.map(cardHTML).join('');
+  renderDexItems(vis);syncDexViewButtons();
   const s=document.getElementById('search-input').value.trim(),g=document.getElementById('gen-filter').value,t=document.getElementById('type-filter').value,rc=document.getElementById('result-count');
   // textContent does not decode HTML entities, so '&#233;' rendered literally as "208 Pok&#233;mon found".
   // Use the character itself. Also show the count when a search criterion is active, not just
@@ -4535,14 +4620,14 @@ async function loadBatch(ids,refilter){
     const batch=ids.slice(i,i+20);
     const res=await Promise.all(batch.map(id=>dc[id]?Promise.resolve(null):fetch('https://pokeapi.co/api/v2/pokemon/'+id).then(r=>r.ok?r.json():null).catch(()=>null)));
     res.forEach(p=>{if(p)dc[p.id]=p});
-    if(!refilter&&vm==='list'){const vis=cf.slice(0,(vp+1)*PS);document.getElementById('pokemon-grid').innerHTML=vis.map(cardHTML).join('')}
+    if(!refilter&&vm==='list'){const vis=cf.slice(0,(vp+1)*PS);renderDexItems(vis)}
   }
   if(refilter)applyFilters();
 }
 
 function loadMoreVisible(){
   vp++;const vis=cf.slice(0,(vp+1)*PS);
-  document.getElementById('pokemon-grid').innerHTML=vis.map(cardHTML).join('');
+  renderDexItems(vis);
   document.getElementById('load-more-btn').style.display=vis.length<cf.length?'':'none';
   const need=vis.filter(p=>!dexRec(p.id)).map(p=>p.id);
   if(need.length>0)loadBatch(need,false);
@@ -5680,14 +5765,19 @@ function getFormGenRange(name){
 function formGenRangeUncached(name){
   const n=name.toLowerCase();
   const MEGAS_GEN6_CHECK=new Set(['venusaur','charizard','blastoise','alakazam','gengar','kangaskhan','pinsir','gyarados','aerodactyl','mewtwo','ampharos','scizor','heracross','houndoom','tyranitar','blaziken','gardevoir','mawile','aggron','medicham','manectric','banette','absol','garchomp','lucario','abomasnow','beedrill','pidgeot','slowbro','steelix','sceptile','swampert','sableye','sharpedo','camerupt','altaria','glalie','salamence','metagross','latias','latios','rayquaza','lopunny','gallade','audino','diancie']);
+  /* 5.76, found when Megas joined the Pokédex list: "g>=9" meant Champions but also matched Scarlet/Violet,
+     which has no Megas; a Z-A "Mega Z" (Absol, Garchomp, Lucario) took its base Mega's Gen VI-VII window;
+     and the Primal forms had no window at all, so they showed in Generation IV. */
+  const champ=function(){return typeof isChampionsMode!=='undefined'&&isChampionsMode};
+  if(/-primal$/.test(n))return {available:g=>g>=6&&g<=7, label:'Gen VI–VII'};
   if(n.includes('-mega')){
     // Extract base name before -mega
     const base=n.split('-mega')[0];
-    if(MEGAS_GEN6_CHECK.has(base)){
-      return {available:g=>g>=6&&g<=7||g>=9, label:'Gen VI–VII & Z-A'};
+    if(MEGAS_GEN6_CHECK.has(base)&&!/-mega-z$/.test(n)){
+      return {available:g=>g>=6&&g<=7||(g>=9&&champ()), label:'Gen VI–VII & Z-A'};
     }
     // Z-A only megas
-    return {available:g=>g>=9, label:'Gen IX (Z-A)'};
+    return {available:g=>g>=9&&champ(), label:'Gen IX (Z-A)'};
   }
   if(n.includes('-gmax'))return {available:g=>g===8, label:'Gen VIII'};
   /* Totem is tested BEFORE the regional suffixes on purpose. Totem Pokemon are Generation VII

@@ -38,6 +38,9 @@ const regByShort = s => CHAMPIONS_REGS.find(r => r.short === s);
 function getStatsForGen(d) { return d.stats; }
 function applyFilters() {}
 function renderDexFilters() {}
+/* 5.76: Megas are entries of their own, ordered after their base. The two helpers are read from the page. */
+function baseSpeciesId(n) { return ({ 'charizard-mega-x': 6, 'charizard-mega-y': 6 })[n] || 0; }
+eval(['dexBaseOf', 'dexOrderKey'].map(n => src.match(new RegExp('function ' + n + '\\([^)]*\\)\\{[^\\n]*\\}\\n'))[0]).join(''));
 const document = { getElementById: () => null };
 
 // `let dexSort` inside the sliced code is scoped to the eval, so assigning the outer stub does
@@ -88,6 +91,14 @@ const mons = [mk(1, 'bulbasaur'), mk(2, 'fast'), mk(3, 'mid')];
 app.setSort('dex');
 check(JSON.stringify(mons.slice().sort(app.dexSortComparator()).map(p => p.id)) === '[1,2,3]',
   'default sort is dex number', mons.slice().sort(app.dexSortComparator()).map(p => p.id));
+/* Keys worked by hand: 5, 6, then 6.5 + 10034/1e7 and 6.5 + 10035/1e7, then 7. */
+{
+  const withMegas = [{ id: 7, name: 'squirtle' }, { id: 10035, name: 'charizard-mega-y' }, { id: 5, name: 'charmeleon' },
+    { id: 10034, name: 'charizard-mega-x' }, { id: 6, name: 'charizard' }];
+  const order = withMegas.slice().sort(app.dexSortComparator()).map(p => p.id).join();
+  check(order === '5,6,10034,10035,7', 'a Mega sits right after its base form in dex order, X before Y', order);
+  check(dexBaseOf({ id: 10034, name: 'charizard-mega-x' }) === 6 && dexBaseOf({ id: 6, name: 'charizard' }) === 6, 'and is counted as its base species');
+}
 app.setSort('speed');
 check(JSON.stringify(mons.slice().sort(app.dexSortComparator()).map(p => p.id)) === '[2,3,1]',
   'speed sorts descending', mons.slice().sort(app.dexSortComparator()).map(p => p.id));

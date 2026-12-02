@@ -145,7 +145,16 @@ check(!!g6mega && g6mega.available(6) === true, 'a Gen VI mega exists in Gen VI'
 check(!!g6mega && g6mega.available(5) === false, 'a Gen VI mega does not exist in Gen V');
 
 const zaMega = range('dragalge-mega');
-check(!!zaMega && zaMega.available(9) === true, 'a Z-A mega exists in Gen IX', zaMega && zaMega.label);
+/* 5.76: Generation IX is two things - Scarlet/Violet, which has no Megas, and Champions. */
+check(!!zaMega && zaMega.available(9) === false, 'a Z-A mega does not exist in Scarlet/Violet', zaMega && zaMega.label);
+setChampions(true);
+check(!!zaMega && zaMega.available(9) === true && g6mega.available(9) === true, 'but it, and a Gen VI mega, do exist in Champions', zaMega && zaMega.label);
+setChampions(false);
+check(g6mega.available(9) === false, 'a Gen VI mega does not exist in Scarlet/Violet either');
+const primal = range('groudon-primal');
+check(!!primal && primal.available(6) === true && primal.available(4) === false && primal.available(9) === false, 'Primal Groudon exists in Gen VI and VII only', primal && primal.label);
+const megaZ = range('absol-mega-z');
+check(!!megaZ && megaZ.available(6) === false, 'Mega Absol Z is a Z-A mega, not Gen VI like Mega Absol', megaZ && megaZ.label);
 check(!!zaMega && zaMega.available(6) === false, 'a Z-A mega does not exist in Gen VI — it is not a Gen VI mega',
   zaMega && zaMega.label);
 
@@ -180,7 +189,7 @@ check(allowed('charizard', 6, 1, GEN_MAX_1) === true, 'Charizard is allowed in G
 check(allowed('dragalge', 691, 1, GEN_MAX_1) === false, 'a Gen VI species is not allowed in Gen I');
 
 // A form is gated on BOTH its species and its own era. That pair is the whole point.
-check(allowed('dragalge-mega', 10299, 9, GEN_MAX_9) === true, 'Mega Dragalge is allowed in Gen IX');
+check(allowed('dragalge-mega', 10299, 9, GEN_MAX_9) === false, 'Mega Dragalge is not in Scarlet/Violet');
 check(allowed('dragalge-mega', 10299, 6, GEN_MAX_9) === false,
   'Mega Dragalge is NOT allowed in Gen VI — it is a Z-A mega');
 check(allowed('rattata-alola', 10091, 7, GEN_MAX_9) === true, 'Alolan Rattata is allowed in Gen VII');

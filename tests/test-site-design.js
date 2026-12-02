@@ -235,6 +235,31 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
     'an item shows one description: its effect, or the game\'s line when it has none');
 }
 
+// ---- 5.76: Megas in the Pokédex, and the table ------------------------------------------------------------------
+{
+  /* "we need to add megas as their own especially for the sorting stuff". */
+  const M = (0, eval)(oneLine('dexIsMegaName') + ';dexIsMegaName');
+  check(['charizard-mega-x', 'absol-mega-z', 'tatsugiri-curly-mega', 'groudon-primal', 'meganium-mega'].every(M), 'Megas, Mega Z forms and Primals count as Mega entries');
+  check(!['meganium', 'charizard-gmax', 'raichu-alola', 'mega-test'].some(M), 'and nothing else does - not Meganium, not a Gigantamax or regional form');
+  check(/let f=master\.filter\(p=>p\.id<=genMax\)\.concat\(dexMegaEntries\(getDataGenNum\(\),genMax\)\);/.test(src), 'the Pokédex list includes them');
+  check(/if\(isChampionsMode\)f=f\.filter\(p=>CHAMPIONS_IDS\.has\(dexBaseOf\(p\)\)\);/.test(src), 'a Mega is in Champions when its base species is');
+  /* "being able to sort and see all the stats is pretty good like showdown does it". A row for Charizard:
+     78 + 84 + 78 + 109 + 85 + 100 = 534. */
+  const env = 'var dexSort="speed";function getDataGenNum(){return 9}function filterTypesForGen(t){return t}function typeBadge(t){return "<b>"+t+"</b>"}' +
+    'function getStatsForGen(d){return d.stats}function spriteFor(id){return "s"+id}function formDisplayName(n){return n}function pokeName(n){return n}' +
+    'function imgFallback(u){return ""}function artworkFor(id){return "a"+id}function baseSpeciesId(n){return 6}' +
+    'function dexRec(id){return {id:6,types:[{type:{name:"fire"}},{type:{name:"flying"}}],abilities:[{ability:{name:"blaze"},is_hidden:false},{ability:{name:"solar-power"},is_hidden:true}],' +
+    'stats:[["hp",78],["attack",84],["defense",78],["special-attack",109],["special-defense",85],["speed",100]].map(function(x){return {stat:{name:x[0]},base_stat:x[1]}})}}' +
+    src.match(/const DEX_TABLE_STAT=[^\n]*\n/)[0] + oneLine('dexBaseOf') + fn('dexTableRow') + ';dexTableRow';
+  const row = (0, eval)(env)({ id: 6, name: 'charizard' });
+  const cells = row.match(/<td[^>]*>[^<]*<\/td>/g).map(c => c.replace(/<[^>]+>/g, ''));
+  check(cells.slice(-7).join() === '78,84,78,109,85,100,534', 'a table row shows all six stats and their total, 534 for Charizard', cells.slice(-7).join());
+  check(/<i>solar power<\/i>/.test(row) && /blaze/.test(row), 'abilities, the hidden one in italics');
+  check(/dt-stat dt-on">100</.test(row), 'and the column it is sorted by stands out');
+  check(/onclick="setDexSort\(\\''\+c\[0\]\+'\\'\)"/.test(src) && /function setDexSort\(k\)\{/.test(src), 'a column header sorts the list');
+  check(/try\{if\(localStorage\.getItem\('hoopadex\.dexView'\)==='table'\)dexView='table'\}catch\(e\)\{\}/.test(src), 'and the choice of cards or table is remembered, safely');
+}
+
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------
 check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),
   'Pokémon chips have no type-coloured outline, on every page');

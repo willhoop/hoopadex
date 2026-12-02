@@ -12,6 +12,40 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.76] - 2026-12-02
+
+### Added
+- **Megas in the Pokédex list.** Asked for: *"we need to add megas as their own especially for the sorting
+  stuff"*. Each Mega and Primal form is an entry of its own, straight after its base form, with its own
+  types and stats - so sorting by Speed or BST puts Mega Alakazam where it belongs. Champions M-D lists
+  254 Pokémon and 82 Megas; Generation VI lists 48 Megas and 2 Primals; Scarlet/Violet lists none.
+- **A table view.** Asked for: *"being able to sort and see all the stats is pretty good like showdown
+  does it"*. "Cards | Table" beside the sort menu. The table shows types, abilities (the hidden one in
+  italics) and all six stats with the total; a column header sorts by it. The choice is remembered on this
+  device.
+
+### Fixed
+- **Which games have Megas.** Found while adding them to the list. Megas counted as present in every
+  Generation IX game, so Scarlet/Violet would have listed them; Champions alone has them. The Z-A "Mega Z"
+  forms (Absol, Garchomp, Lucario) took the ordinary Megas' Generation VI-VII window. The Primal forms had
+  no window and showed in Generation IV. This also corrects the "not in this generation" note on a
+  Pokémon's form cards.
+- **The table's abilities.** The Pokédex snapshot always held each Pokémon's abilities; the record built
+  from it dropped them.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-site-design` +9, `test-dex-search` +2, `test-form-names` +4, `test-fast-load` +1;
+  `test-form-names` and `test-speed-tiers` now say Generation IX has Megas in Champions only. Mutations
+  M263-M268. **257 killed, 0 survived, 0 skipped.** 53 suites, 2,094 assertions, all passing.
+
+---
+
 ## [5.75] - 2026-12-02
 
 ### Added

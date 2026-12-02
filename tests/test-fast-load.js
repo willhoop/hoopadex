@@ -87,6 +87,10 @@ const noArt = rows.find(r => r[4] === 0);
 check(!noArt || liteRecord(noArt).sprites.other['official-artwork'].front_default === null,
   'and an entry PokeAPI has no artwork for gets none, so the card falls back rather than showing a broken image');
 check(zard._lite === true, 'a snapshot record is marked as partial');
+/* 5.76: the table view reads abilities. Charizard's row holds ["blaze", "", "solar-power"]: slot 1, no
+   slot 2, hidden Solar Power - so two abilities, the second hidden. */
+check(zard.abilities.map(a => a.ability.name + (a.is_hidden ? '(H)' : '')).join() === 'blaze,solar-power(H)',
+  'abilities come through too, the hidden one marked, an empty slot dropped', zard.abilities.map(a => a.ability.name).join());
 
 /* `dc` means "the full record is here" to the detail page, team builder and calculator. */
 const loader = fnSrc('async function loadDexIndex(', '\n}\n');

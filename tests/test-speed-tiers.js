@@ -75,10 +75,11 @@ check(/master\.filter\(ok\)\.concat\(formsIndex\.filter\(ok\)\)/.test(calcRoster
 // Champions is generation 9. If the mega window ever stops including 9, Speed Tiers silently
 // loses 78 rows again and this is the assertion that says so.
 const formGen = slice('function getFormGenRange(name)', 'async function renderDetail(');
-check(/g>=6&&g<=7\|\|g>=9/.test(formGen),
-  'Gen VI megas are available in Generation IX, which is what Champions selects');
-check(/return \{available:g=>g>=9, label:'Gen IX \(Z-A\)'\}/.test(formGen),
-  'and Z-A-only megas are Generation IX');
+/* 5.76: Generation IX in Champions only - Scarlet/Violet, also Generation IX, has no Megas. */
+check(/g>=6&&g<=7\|\|\(g>=9&&champ\(\)\)/.test(formGen),
+  'Gen VI megas are available in Generation IX when that is Champions');
+check(/return \{available:g=>g>=9&&champ\(\), label:'Gen IX \(Z-A\)'\}/.test(formGen),
+  'and Z-A-only megas are Champions only');
 
 // --- the count says what it is showing ----------------------------------------------------------
 check(/Mega and alternate forms/.test(speed),

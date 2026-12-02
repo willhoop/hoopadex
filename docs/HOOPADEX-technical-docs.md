@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.17 · Last updated 2026-12-02 · HoopaDex v5.75**
+**Version 2.18 · Last updated 2026-12-02 · HoopaDex v5.76**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,17 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.30 Megas in the Pokédex, the table view (5.76)
+
+- `applyFilters` adds `dexMegaEntries(genNum, genMax)`: forms whose name `dexIsMegaName` accepts and
+  `formAllowed` allows. `dexBaseOf(p)` gives an entry's species; filters by roster, generation and
+  move use it. `dexOrderKey(p)` puts a Mega after its base.
+- `formGenRangeUncached`: Megas are Generation VI-VII, and Generation IX only in Champions. Mega Z forms
+  are Champions only. Primals are Generation VI-VII.
+- Table: `dexView` is `grid` or `table`. `renderDexItems(vis)` draws either. `dexTableRow(e)` reads
+  `dexRec`; `setDexSort(k)` sorts from a column header.
+- `liteRecord` carries abilities from the snapshot row (index 8: slot 1, slot 2, hidden).
 
 ## 4.29 Launch card, forms, Other menu (5.75)
 
