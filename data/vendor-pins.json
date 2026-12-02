@@ -1,26 +1,26 @@
 {
-  "note": "Checksums for the binary-ish assets shipped alongside app/index.html. Verified by tests/test-vendor-pins.js on every run. If a pin fails, either the file was replaced deliberately — in which case update this file in the same pass and say what changed in the CHANGELOG — or it was replaced by accident, which is exactly what this exists to catch.",
-  "why": "An architecture review on 2026-08-03 found app/calc-engine.js was a ~480 KB vendored build of @smogon/calc with no version recorded anywhere, no lockfile, no upstream commit, no checksum and no test. It is the primary damage engine: whatever it says is what the reader is told. A file in that position that can be swapped without anything noticing is the same class of risk as a hand-maintained table.",
-  "limitation": "A checksum pins the artefact, not its provenance. It proves the file has not changed since 2026-08-03; it does NOT prove which upstream version it came from, and that is still unknown. See docs/ARCHITECTURE-REVIEW-2026-08-03.md finding F8.",
-  "files": [
-    {
-      "path": "app/calc-engine.js",
-      "bytes": 480730,
-      "sha256": "4da93e78b4878f6c4d9476862d4c1c7c47b7aab629b04435a8b0bc10f4ad8d71",
-      "what": "@smogon/calc, bundled. Exposes the global SmogonCalc.",
-      "upstream": "https://github.com/smogon/calc",
-      "version": "UNKNOWN — the bundle carries no version string.",
-      "dated": "Contains Ivy Cudgel and Hospitality, which arrived with the Teal Mask DLC in September 2023, so the build is later than that. That is the tightest bound available without diffing against candidate upstream builds."
-    },
-    {
-      "path": "app/champions-learnsets.json",
-      "bytes": 1696115,
-      "sha256": "1a495eaaf3dc77b1b1ddbbabbedee6da30093f991e7c8e5382f7b846de3e6c6b",
-      "what": "Pokémon Champions learnsets. The reg-ma and reg-mb rows were exported by CHOMP; the reg-mc rows are derived from Showdown's champions mod by build/generate-champions.js.",
-      "upstream": "CHOMP (willhoop/chomp), not yet a published repository",
-      "version": "reg-ma/reg-mb: UNKNOWN (the CHOMP export carries no stamp). reg-mc: Showdown commit recorded in data/showdown-champions-extract.json.",
-      "known_issue": "Some entries are tagged with a TM method, which drives a \"(TM)\" badge in the app. Champions has no TMs; each Pokémon learns its moveset with VP. The flag is an artefact of how the export was generated and belongs fixed in CHOMP at the source, not patched here.",
-      "changed": "5.47 (2026-09-19): Regulation M-C added. Every M-B learner still legal in M-C gains reg-mc; the 23 new species and their formes were added; 15 moves gained entries. Rerunning the generator reproduces this file byte for byte."
-    }
-  ]
+ "note": "Checksums for the binary-ish assets shipped alongside app/index.html. Verified by tests/test-vendor-pins.js on every run. If a pin fails, either the file was replaced deliberately — in which case update this file in the same pass and say what changed in the CHANGELOG — or it was replaced by accident, which is exactly what this exists to catch.",
+ "why": "An architecture review on 2026-08-03 found app/calc-engine.js was a ~480 KB vendored build of @smogon/calc with no version recorded anywhere, no lockfile, no upstream commit, no checksum and no test. It is the primary damage engine: whatever it says is what the reader is told. A file in that position that can be swapped without anything noticing is the same class of risk as a hand-maintained table.",
+ "limitation": "A checksum pins the artefact, not its provenance. It proves the file has not changed since 2026-08-03; it does NOT prove which upstream version it came from, and that is still unknown. See docs/ARCHITECTURE-REVIEW-2026-08-03.md finding F8.",
+ "files": [
+  {
+   "path": "app/calc-engine.js",
+   "bytes": 480730,
+   "sha256": "4da93e78b4878f6c4d9476862d4c1c7c47b7aab629b04435a8b0bc10f4ad8d71",
+   "what": "@smogon/calc, bundled. Exposes the global SmogonCalc.",
+   "upstream": "https://github.com/smogon/calc",
+   "version": "UNKNOWN — the bundle carries no version string.",
+   "dated": "Contains Ivy Cudgel and Hospitality, which arrived with the Teal Mask DLC in September 2023, so the build is later than that. That is the tightest bound available without diffing against candidate upstream builds."
+  },
+  {
+   "path": "app/champions-learnsets.json",
+   "bytes": 1958455,
+   "sha256": "98f19aeebd6758137380308cf795fe2ca460714678d0562cb8534c6f3854f350",
+   "what": "Pokémon Champions learnsets. The reg-ma and reg-mb rows were exported by CHOMP; the reg-mc and reg-md rows are derived from Showdown's champions mod by build/generate-champions.js.",
+   "upstream": "CHOMP (willhoop/chomp), not yet a published repository",
+   "version": "reg-ma/reg-mb: UNKNOWN (the CHOMP export carries no stamp). reg-mc and reg-md: the Showdown commits recorded under refs in data/showdown-champions-extract.json.",
+   "known_issue": "Some entries are tagged with a TM method, which drives a \"(TM)\" badge in the app. Champions has no TMs; each Pokémon learns its moveset with VP. The flag is an artefact of how the export was generated and belongs fixed in CHOMP at the source, not patched here.",
+   "changed": "5.47 (2026-09-19): Regulation M-C added. Every M-B learner still legal in M-C gains reg-mc; the 23 new species and their formes were added; 15 moves gained entries. Rerunning the generator reproduces this file byte for byte. 5.74 (2026-12-02): Regulation M-D added. Every M-C learner still legal in M-D gains reg-md; the 23 new species, their formes and the December 2 learnset additions were added. Rerunning the generator reproduces this file byte for byte."
+  }
+ ]
 }

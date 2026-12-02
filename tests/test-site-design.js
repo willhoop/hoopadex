@@ -204,6 +204,10 @@ check(!src.includes('>Sort: ') && src.includes('<option value="dex">Dex no.</opt
 check(/\(isRomHack\|\|isChampionsMode\?'':'<section class="dx-card" id="dx-sec-sets">/.test(src) && !/gen9vgc2024/.test(src),
   'a Champions page has no Sets section; the Scarlet/Violet VGC file is not borrowed');
 
+// ---- 5.74: fresh learnsets with each release, and Champions' Flash Fire --------------------------------------
+check(/fetch\('champions-learnsets\.json\?v='\+APP_VERSION\)/.test(src), 'the learnset file is fetched with the app version, so a release never pairs with last release\'s data');
+check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':'[^']*Substitute/.test(src), 'Champions shows the December 2 text for Flash Fire and Stalwart');
+
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------
 check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),
   'Pokémon chips have no type-coloured outline, on every page');

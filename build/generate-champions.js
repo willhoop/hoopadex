@@ -37,6 +37,18 @@
  * (80 base power, in the same mod), which settles that it is in the game. So M-B keeps its original
  * list untouched — rewriting a past regulation from a different source would change answers
  * nobody asked to change — and M-C follows Showdown, including Slash.
+ *
+ * REGULATION M-D (5.74) CHANGED THE ARRANGEMENT. Showdown did not split M-C off into its own mod when
+ * M-D arrived: both run on `champions`, the December balance patch was written straight into it, and
+ * M-C is now `champions` with a ban list in config/formats.ts. So each regulation here names the
+ * Showdown COMMIT it is read at. M-C and M-B stay at the commit HoopaDex already held (2026-09-13),
+ * so nothing already published can move; M-D is read at the commit current when it was added.
+ *
+ * Two checks stand behind M-D, and the generator refuses to write if either fails:
+ *   - M-C rebuilt from its pinned commit must equal the M-C already in the app (roster, items, usable
+ *     moves, move values) - the same trust anchor M-B has always had;
+ *   - M-D minus M-C must equal Showdown's own M-C ban list, read from config/formats.ts: the species
+ *     and items M-D adds are exactly the ones Showdown bans to recreate M-C.
  */
 const fs = require('fs');
 const path = require('path');
@@ -65,16 +77,54 @@ function writeOrCheck(file, content) {
   if (now === null || lf(now) !== lf(content)) drift.push(path.relative(ROOT, file));
 }
 const SD = 'https://raw.githubusercontent.com/smogon/pokemon-showdown/master/';
+const SD_AT = ref => 'https://raw.githubusercontent.com/smogon/pokemon-showdown/' + ref + '/';
+/* The commit M-C and M-B were read at - the snapshot HoopaDex held before M-D. */
+const MC_REF = 'aa6d5f0856d24679be8f5df167d1b528c2dcbd71';
 
 /* Newest first. `mod` is the Showdown directory; `inherits` is the regulation it overrides. */
 const REGS = [
-  /* `window` is the one hand-entered field: no Showdown file carries a date. Sources, read by the
-     weekly regulation watch on 2026-09-14: Serebii "September 9th 2026 - December 2nd 2026"; Victory
-     Road "from 9 September to 2 December 2026"; Pokémon.com "September 8, 2026, at 7:00 p.m. PDT to
-     Tuesday, December 1, 2026" (the same instant, in Pacific time). */
-  { key: 'reg-mc', label: 'Regulation M-C', mod: 'champions', window: 'Sept 9 - Dec 2, 2026' },
-  { key: 'reg-mb', label: 'Regulation M-B', mod: 'championsregmb', inherits: 'reg-mc' },
+  /* `window` is the one hand-entered field: no Showdown file carries a date. M-D: Bulbapedia and
+     Pokemon Zone, "December 2, 2026 02:00 UTC to March 3, 2027 01:59 UTC", read 2026-12-02. M-C: read by
+     the weekly regulation watch on 2026-09-14 - Serebii "September 9th 2026 - December 2nd 2026";
+     Victory Road "from 9 September to 2 December 2026". `ref: 'head'` is resolved to a commit on
+     --refresh and recorded in the snapshot, so a rerun reads exactly the same files. */
+  { key: 'reg-md', label: 'Regulation M-D', mod: 'champions', ref: 'head', window: 'Dec 2, 2026 - Mar 3, 2027' },
+  { key: 'reg-mc', label: 'Regulation M-C', mod: 'champions', ref: MC_REF, window: 'Sept 9 - Dec 2, 2026' },
+  { key: 'reg-mb', label: 'Regulation M-B', mod: 'championsregmb', ref: MC_REF, inherits: 'reg-mc' },
 ];
+const modKey = r => r.mod + '@' + (r.ref === 'head' ? 'head' : r.ref.slice(0, 7));
+
+/* THE OFFICIAL PATCH NOTES for each regulation change - the second source.
+   Showdown's two snapshots differ in more than the game changed: between 2026-09-13 and 2026-12-02 it
+   also fixed its own copy of the game (Last Resort, No Retreat, Curse, Emergency Exit...). Those fixes
+   make M-D's data more accurate, so M-D uses them; but they are not changes the regulation made, and
+   the Regulations page must not say they are. So what M-D CHANGED is this list, and the generator
+   refuses to write unless Showdown's data shows every line of it. Anything Showdown differs on that is
+   not here is recorded as a Showdown correction.
+   Source: the December 2, 2026 maintenance notes as listed by PokeOS, "Pokemon Champions Balance Patch
+   on December 2: Every Move, Learnset and Ability Change", read 2026-12-02; they agree with Bulbapedia
+   and Game8. */
+const PATCH_NOTES = {
+  'reg-mc->reg-md': {
+    accuracy: { screech: [85, 100], rockslide: [90, 95], steelwing: [90, 100], metalsound: [85, 100], frostbreath: [90, 100] },
+    effects: { rockslide: 'Flinch chance 30% \u2192 20%' },
+    learnsets: {
+      psychup: ['Alakazam', 'Starmie', 'Mr. Mime', 'Mawile', 'Altaria', 'Castform', 'Absol', 'Roserade', 'Weavile', 'Rotom', 'Rotom-Heat',
+        'Rotom-Wash', 'Rotom-Frost', 'Rotom-Fan', 'Rotom-Mow', 'Liepard', 'Musharna', 'Audino', 'Cofagrigus', 'Slurpuff', 'Drampa', 'Annihilape'],
+      playrough: ['Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon'],
+      roost: ['Beedrill', 'Hydreigon'],
+      slackoff: ['Emboar'],
+      wonderroom: ['Umbreon'],
+      tailwind: ['Emolga'],
+    },
+    abilities: {
+      flashfire: 'The Fire boost now stays after the Pok\u00e9mon Mega Evolves.',
+      stalwart: 'Its moves now also ignore the target\u2019s Substitute.',
+    },
+  },
+};
+const regOf = key => REGS.find(x => x.key === key);
+const modOf = (extract, key) => extract.mods[modKey(regOf(key))];
 
 const toID = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -127,6 +177,18 @@ function parseMoveOverrides(ts) {
   }
   return out;
 }
+/* What a regulation does to an ability. Showdown changes abilities in CODE, not text, so the record is
+   whether it is made available (isNonstandard: null) and the override's code, normalised, so two
+   regulations can be compared: if the code differs, the ability changed. */
+function parseAbilityOverrides(ts) {
+  const out = {};
+  for (const [id, b] of Object.entries(entries(ts || ''))) {
+    const ns = nonstandard(b);
+    const code = b.split('\n').map(l => l.trim()).filter(l => l && !/^isNonstandard:|^inherit: true,?$/.test(l)).join('\n');
+    out[id] = { available: ns === null, code };
+  }
+  return out;
+}
 function parseLearnsets(ts) {
   const out = {}, re = /^\t([a-z0-9]+): \{\n\t\tlearnset: \{([\s\S]*?)^\t\t\},/gm;
   let m;
@@ -140,20 +202,47 @@ async function refresh() {
                     source: SD + 'data/mods/', mods: {} };
   const commit = await get('https://api.github.com/repos/smogon/pokemon-showdown/commits?path=data/mods/champions&per_page=1')
     .then(j => { try { const c = JSON.parse(j)[0]; return { sha: c.sha, date: c.commit.committer.date }; } catch { return null; } });
+  if (!commit) throw new Error('could not resolve the current Showdown commit');
   extract.showdownCommit = commit;
-
+  extract.refs = {};
   for (const r of REGS) {
+    const ref = r.ref === 'head' ? commit.sha : r.ref;
+    extract.refs[r.key] = ref;
     const f = {};
-    for (const name of ['formats-data', 'items', 'moves', 'learnsets']) {
-      f[name] = await get(SD + 'data/mods/' + r.mod + '/' + name + '.ts');
+    for (const name of ['formats-data', 'items', 'moves', 'learnsets', 'abilities']) {
+      f[name] = await get(SD_AT(ref) + 'data/mods/' + r.mod + '/' + name + '.ts');
     }
-    if (!f['formats-data']) throw new Error(r.mod + '/formats-data.ts is missing — Showdown has restructured the Champions mods');
-    extract.mods[r.mod] = {
+    if (!f['formats-data']) throw new Error(r.mod + '/formats-data.ts is missing at ' + ref.slice(0, 7) + ' — Showdown has restructured the Champions mods');
+    extract.mods[modKey(r)] = {
       formats: Object.fromEntries(Object.entries(entries(f['formats-data'])).map(([k, b]) => [k, nonstandard(b) === undefined])),
       items: f.items ? Object.fromEntries(Object.entries(entries(f.items)).map(([k, b]) => [k, nonstandard(b)]).filter(([, v]) => v !== undefined)) : {},
       moves: f.moves ? parseMoveOverrides(f.moves) : {},
       learnsets: f.learnsets ? parseLearnsets(f.learnsets) : {},
+      abilities: parseAbilityOverrides(f.abilities),
     };
+  }
+  /* Showdown's own definition of M-C: the M-D mod minus this ban list. Read so the generator can check
+     that what it derives for M-D adds exactly these. */
+  /* Read at the formats file's own latest commit: Showdown wrote M-C's species bans there two hours after
+     the last change to the Champions mod ("Champions: Fix Reg M-C banlist", 2026-12-02). */
+  const fmtCommit = await get('https://api.github.com/repos/smogon/pokemon-showdown/commits?path=config/formats.ts&per_page=1')
+    .then(j => { try { return JSON.parse(j)[0].sha; } catch { return null; } });
+  if (!fmtCommit) throw new Error('could not resolve the formats commit');
+  extract.refs.formats = fmtCommit;
+  const formatsTs = await get(SD_AT(fmtCommit) + 'config/formats.ts');
+  const mcFormat = (formatsTs || '').match(/name: "\[Gen 9 Champions\] VGC 2026 Reg M-C",[\s\S]*?banlist: \[([\s\S]*?)\]/);
+  if (!mcFormat) throw new Error('could not find the VGC 2026 Reg M-C format in config/formats.ts');
+  extract.mcBanlist = [...mcFormat[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  /* Ability names and their Scarlet/Violet one-line text, for the abilities the mods touch. */
+  const abilTs = entries(await get(SD + 'data/abilities.ts'));
+  const abilText = await get(SD + 'data/text/abilities.ts');
+  const wantedAbil = new Set(Object.values(extract.mods).flatMap(m => Object.keys(m.abilities || {})));
+  extract.abilities = {};
+  for (const k of wantedAbil) {
+    const b = abilTs[k];
+    const t = (entries(abilText || '')[k] || '');
+    extract.abilities[k] = { name: (b && (b.match(/name: "([^"]+)"/) || [])[1]) || k,
+      shortDesc: (t.match(/shortDesc: "((?:[^"\\]|\\.)*)"/) || [])[1] || null };
   }
 
   // Base tables, trimmed to what the derivation touches, so the snapshot stays small.
@@ -221,13 +310,13 @@ async function refresh() {
 
 // --- deriving ---------------------------------------------------------------------------------------
 function modChain(extract, key) {
-  const chain = []; let r = REGS.find(x => x.key === key);
-  while (r) { chain.unshift(extract.mods[r.mod]); r = r.inherits && REGS.find(x => x.key === r.inherits); }
+  const chain = []; let r = regOf(key);
+  while (r) { chain.unshift(extract.mods[modKey(r)]); r = r.inherits && regOf(r.inherits); }
   return chain;   // oldest ancestor first; later entries override earlier ones
 }
 /* formats-data is a FULL table in every mod (not a diff), so the regulation's own file decides. */
 function legalEntries(extract, key) {
-  const f = extract.mods[REGS.find(x => x.key === key).mod].formats;
+  const f = modOf(extract, key).formats;
   return Object.keys(f).filter(k => f[k] && extract.dex[k] && extract.dex[k].num > 0);
 }
 function roster(extract, key) { return new Set(legalEntries(extract, key).map(k => extract.dex[k].num)); }
@@ -283,6 +372,26 @@ function makeRegMoveChanges(extract) {
     return out;
   };
 }
+/* The ability overrides in force in a regulation: its mod over everything it inherits. */
+function abilityOverrides(extract, key) {
+  const out = {};
+  for (const m of modChain(extract, key)) for (const [k, v] of Object.entries(m.abilities || {})) out[k] = v;
+  return out;
+}
+/* What changed for abilities between two regulations: an ability made available, a change to how one
+   works, or a change taken back. */
+function abilityChanges(extract, fromKey, toKey) {
+  const a = abilityOverrides(extract, fromKey), b = abilityOverrides(extract, toKey), out = [];
+  for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+    const nm = (extract.abilities[k] || {}).name || k;
+    const x = a[k], y = b[k];
+    if (y && y.available && !(x && x.available)) { out.push({ ability: nm, id: k, kind: 'available' }); continue; }
+    if (x && x.available && !(y && y.available)) { out.push({ ability: nm, id: k, kind: 'unavailable' }); continue; }
+    const cx = x ? x.code : '', cy = y ? y.code : '';
+    if (cx !== cy) out.push({ ability: nm, id: k, kind: cy ? 'changed' : 'reverted' });
+  }
+  return out;
+}
 function sidOf(extract, k) { const d = extract.dex[k]; return d.base ? toID(d.base) + '-' + toID(d.forme) : toID(d.name); }
 
 function readApp() {
@@ -294,8 +403,14 @@ function readApp() {
   const byReg = (name) => { const m = src.match(new RegExp('const ' + name + '=(\\{[^\\n]*\\});')); return m ? JSON.parse(m[1]) : null; };
   const itemsByReg = byReg('CHAMPIONS_ITEMS_BY_REG'), movesByReg = byReg('CHAMPIONS_MOVES_BY_REG');
   const hand = (name) => { const m = src.match(new RegExp('const ' + name + "=new Set\\('([^']*)'")); return m ? m[1].split(',') : null; };
+  const mcNew = src.match(/const REG_MC_NEW=\[([^\]]*)\]/);
+  const ovByReg = byReg('CHAMP_MOVE_OVERRIDES');
   return {
     src, rosterMB: new Set([...MA, ...NEW]),
+    rosterMC: mcNew ? new Set([...MA, ...NEW, ...eval('[' + mcNew[1] + ']')]) : null,
+    itemsMC: itemsByReg && itemsByReg['reg-mc'] ? new Set(itemsByReg['reg-mc'].split(',')) : null,
+    movesMC: movesByReg && movesByReg['reg-mc'] ? new Set(movesByReg['reg-mc'].split(',')) : null,
+    ovMC: ovByReg ? ovByReg['reg-mc'] : null,
     itemsMB: new Set(itemsByReg ? itemsByReg['reg-mb'].split(',') : hand('CHAMPIONS_ITEMS')),
     movesMB: new Set(movesByReg ? movesByReg['reg-mb'].split(',') : hand('CHAMPIONS_MOVES')),
   };
@@ -348,9 +463,9 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
 
   // --- the learnset export ---------------------------------------------------------------------------
   const EX = JSON.parse(fs.readFileSync(EXPORT, 'utf8'));
-  // Strip any reg-mc from a previous run so reruns are idempotent rather than cumulative.
+  // Strip any reg-mc and reg-md from a previous run so reruns are idempotent rather than cumulative.
   for (const rec of Object.values(EX)) {
-    rec.learnedBy.forEach(e => { e.legalIn = e.legalIn.filter(r => r !== 'reg-mc'); });
+    rec.learnedBy.forEach(e => { e.legalIn = e.legalIn.filter(r => r !== 'reg-mc' && r !== 'reg-md'); });
     rec.learnedBy = rec.learnedBy.filter(e => e.legalIn.length);
   }
   for (const k of Object.keys(EX)) if (!EX[k].learnedBy.length) delete EX[k];
@@ -390,7 +505,111 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
       if (!e.legalIn.includes('reg-mc')) e.legalIn.push('reg-mc');
     }
   }
-  const order = ['reg-ma', 'reg-mb', 'reg-mc'];
+  // --- M-D -------------------------------------------------------------------------------------------
+  /* Trust anchor 2: M-C, rebuilt from its pinned commit, must be what the app already holds. */
+  if (app.rosterMC) {
+    const bad = [];
+    if (!setEq(rMC, app.rosterMC)) bad.push('roster');
+    if (app.itemsMC && !setEq(iMC, app.itemsMC)) bad.push('items');
+    if (app.movesMC && !setEq(usableMC, app.movesMC)) bad.push('usable moves');
+    if (app.ovMC && JSON.stringify(app.ovMC) !== JSON.stringify(ovMC)) bad.push('move values');
+    if (bad.length) throw new Error('REFUSING TO WRITE: M-C rebuilt from ' + MC_REF.slice(0, 7) + ' no longer matches the app: ' + bad.join(', '));
+    console.log('verified: M-C rebuilt from its pinned commit matches the app (roster, items, usable moves, move values)');
+  }
+  const rMD = roster(extract, 'reg-md'), iMD = items(extract, 'reg-md');
+  const lostMD = minus(rMC, rMD);
+  if (lostMD.length) throw new Error('Regulation M-D REMOVES species (' + lostMD.join(',') + '): the app adds to the roster before; extend the generator.');
+  const addedMD = minus(rMD, rMC);
+  const itemsAddedMD = minus(iMD, iMC), itemsRemovedMD = minus(iMC, iMD);
+  /* Trust anchor 3: what M-D adds must be exactly Showdown's M-C ban list. */
+  {
+    const ban = (extract.mcBanlist || []).map(toID);
+    const banSpeciesNums = new Set(ban.filter(k => extract.dex[k]).map(k => extract.dex[k].num).filter(n => !rMC.has(n)));
+    const banItems = new Set(ban.filter(k => extract.items[k]));
+    const sp = setEq(new Set(addedMD), banSpeciesNums), it = setEq(new Set(itemsAddedMD), banItems);
+    if (!sp || !it) throw new Error('REFUSING TO WRITE: M-D minus M-C is not Showdown\'s M-C ban list.\n' +
+      '  species derived ' + addedMD.join(',') + ' vs banned ' + [...banSpeciesNums].sort((a, b) => a - b).join(',') + '\n' +
+      '  items derived ' + itemsAddedMD.join(',') + ' vs banned ' + [...banItems].sort().join(','));
+    console.log('verified: M-D adds exactly Showdown\'s M-C ban list (' + addedMD.length + ' species, ' + itemsAddedMD.length + ' items)');
+  }
+  const lsMD = learnsetsFor(extract, 'reg-md');
+  const legalMD = legalEntries(extract, 'reg-md');
+  const rowsMD = {}, carriedMD = [];
+  for (const k of legalMD) {
+    const sid = sidOf(extract, k), d = extract.dex[k];
+    if (lsMD[k]) rowsMD[sid] = { species: d.name, num: d.num, moves: new Set(lsMD[k]) };
+  }
+  for (const [sid, row] of Object.entries(rowsMC)) {
+    if (rowsMD[sid] || !rMD.has(row.num)) continue;
+    rowsMD[sid] = { species: row.species, num: row.num, moves: new Set(row.moves) };
+    carriedMD.push(row.species);
+  }
+  for (const [sid, row] of Object.entries(rowsMD)) {
+    for (const mv of row.moves) {
+      if (!EX[mv]) {
+        const info = extract.moves[mv];
+        if (!info) continue;
+        EX[mv] = { name: info.name, type: info.type, category: info.category, learnedBy: [] };
+      }
+      let e = EX[mv].learnedBy.find(x => x.sid === sid);
+      if (!e) { e = { species: row.species, num: row.num, sid, methods: ['TM'], legalIn: [] }; EX[mv].learnedBy.push(e); }
+      if (!e.legalIn.includes('reg-md')) e.legalIn.push('reg-md');
+    }
+  }
+  /* The same rule M-C used: everything usable before, plus what M-D's Pokemon learn. A move with no
+     learner in Showdown's M-D data is not taken out of the game on that evidence alone - Spore and
+     Soft-Boiled came from M-B's older list, which Showdown's learnsets never matched exactly. */
+  const usableMD = new Set([...usableMC, ...Object.values(rowsMD).flatMap(r => [...r.moves]).filter(m => extract.moves[m])]);
+  const ovMD = moveOverrides(extract, 'reg-md');
+  /* Learnset changes M-C -> M-D, for Pokemon in both. Both ends are Showdown's, so a difference is a
+     change between the two commits. */
+  const learnsetChangesMD = [];
+  for (const [sid, row] of Object.entries(rowsMD)) {
+    const before = rowsMC[sid]; if (!before) continue;
+    const gained = [...row.moves].filter(m => !before.moves.has(m)).sort(), lost = [...before.moves].filter(m => !row.moves.has(m)).sort();
+    if (gained.length || lost.length) learnsetChangesMD.push({ species: row.species, sid, gained, lost });
+  }
+
+  /* Trust anchor 4: every line of the official patch notes is in Showdown's data. */
+  const notes = PATCH_NOTES['reg-mc->reg-md'];
+  const sidByName = n => { const k = Object.keys(extract.dex).find(x => extract.dex[x].name === n); return k ? sidOf(extract, k) : null; };
+  const moveValChanges = regMoveChanges('reg-mc', 'reg-md');
+  const ovMCx = moveOverrides(extract, 'reg-mc');
+  const abChanges = abilityChanges(extract, 'reg-mc', 'reg-md');
+  const missing = [];
+  for (const [mv, [from, to]] of Object.entries(notes.accuracy)) {
+    const nm = (extract.moves[mv] || {}).name;
+    if (!moveValChanges.some(c => c.move === nm && c.field === 'accuracy' && c.from === from && c.to === to)) missing.push(nm + ' accuracy ' + from + '->' + to);
+  }
+  for (const mv of Object.keys(notes.effects)) {
+    const a = JSON.stringify((ovMCx[mv] || {}).behaviour || null), b = JSON.stringify((ovMD[mv] || {}).behaviour || null);
+    if (a === b) missing.push((extract.moves[mv] || {}).name + ' effect');
+  }
+  const declaredPairs = new Set();
+  for (const [mv, names] of Object.entries(notes.learnsets)) for (const n of names) {
+    const sid = sidByName(n);
+    if (!sid || !rowsMD[sid] || !rowsMD[sid].moves.has(mv) || (rowsMC[sid] && rowsMC[sid].moves.has(mv))) missing.push(n + ' gains ' + mv);
+    else declaredPairs.add(sid + '|' + mv);
+  }
+  for (const ab of Object.keys(notes.abilities)) if (!abChanges.some(c => c.id === ab && c.kind === 'changed')) missing.push(ab + ' rework');
+  if (missing.length) throw new Error('REFUSING TO WRITE: the official M-D patch notes say these changed, and Showdown\'s data does not show it:\n  ' + missing.join('\n  '));
+  console.log('verified: every line of the official M-D patch notes is in Showdown\'s data');
+  const declaredMoveVals = moveValChanges.filter(c => Object.keys(notes.accuracy).some(k => (extract.moves[k] || {}).name === c.move && c.field === 'accuracy'));
+  const corrections = {
+    moveValues: moveValChanges.filter(c => !declaredMoveVals.includes(c)),
+    moveEffects: [...new Set([...Object.keys(ovMCx), ...Object.keys(ovMD)])].filter(k => !notes.effects[k] &&
+      JSON.stringify((ovMCx[k] || {}).behaviour || null) !== JSON.stringify((ovMD[k] || {}).behaviour || null)).sort().map(k => (extract.moves[k] || {}).name || k),
+    abilities: abChanges.filter(c => !notes.abilities[c.id]).map(c => c.ability + ' (' + c.kind + ')'),
+    learnsets: [],
+  };
+  const undeclaredLearnKeys = [];
+  for (const ch of learnsetChangesMD) {
+    const row = rowsMD[ch.sid];
+    ch.gained.filter(m => !declaredPairs.has(ch.sid + '|' + m)).forEach(m => { corrections.learnsets.push(ch.species + ' +' + m); undeclaredLearnKeys.push(row.num + '|' + m); });
+    ch.lost.forEach(m => { corrections.learnsets.push(ch.species + ' -' + m); undeclaredLearnKeys.push(row.num + '|' + m); });
+  }
+
+  const order = ['reg-ma', 'reg-mb', 'reg-mc', 'reg-md'];
   for (const rec of Object.values(EX)) {
     rec.learnedBy.forEach(e => e.legalIn.sort((a, b) => order.indexOf(a) - order.indexOf(b)));
     rec.learnedBy.sort((a, b) => a.num - b.num || a.sid.localeCompare(b.sid));
@@ -403,7 +622,7 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
      Showdown did not DECLARE as a change (the only declared learnset change is the championsregmb
      override file) is the two sources disagreeing, not the regulation changing. These are recorded
      separately so they can never be reported as rule changes. */
-  const declared = new Set(Object.keys(extract.mods.championsregmb.learnsets));
+  const declared = new Set(Object.keys(modOf(extract, 'reg-mb').learnsets));
   const sourceDiff = { onlyShowdown: {}, onlyOldList: {} }, sourceDiffKeys = [];
   for (const [sid, row] of Object.entries(rowsMC)) {
     const before = rowsMB[sid]; if (!before) continue;
@@ -429,15 +648,16 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
       size: rMC.size,
       speciesAdded: addedSpecies.map(n => ({ id: n, name: nameOf(n) })),
       speciesRemoved: [],
-      formesAdded: legalMC.filter(k => extract.dex[k].base && !extract.mods.championsregmb.formats[k]).map(k => extract.dex[k].name).sort(),
+      formesAdded: legalMC.filter(k => extract.dex[k].base && !modOf(extract, 'reg-mb').formats[k]).map(k => extract.dex[k].name).sort(),
       itemsAdded: itemsAdded.map(k => (extract.items[k] || {}).name || k),
       itemsRemoved: itemsRemoved.map(k => (extract.items[k] || {}).name || k),
       movesNowUsable: movesAdded.map(k => (extract.moves[k] || {}).name || k),
       moveChangesFromMB: moveChangesMBtoMC.map(k => ({ move: (extract.moves[k] || {}).name || k, mb: ovMB[k] || null, mc: ovMC[k] || null })),
       learnsetRowsCarriedForward: carried,
+      abilityChangesFromMB: abilityChanges(extract, 'reg-mb', 'reg-mc'),
       declaredLearnsetChanges: [...declared].map(k => ({ species: (extract.dex[k] || {}).name || k,
-        gained: (lsMC[k] || []).filter(m => !(extract.mods.championsregmb.learnsets[k] || []).includes(m)),
-        lost: (extract.mods.championsregmb.learnsets[k] || []).filter(m => !(lsMC[k] || []).includes(m)) })),
+        gained: (lsMC[k] || []).filter(m => !(modOf(extract, 'reg-mb').learnsets[k] || []).includes(m)),
+        lost: (modOf(extract, 'reg-mb').learnsets[k] || []).filter(m => !(lsMC[k] || []).includes(m)) })),
       sourceDifferencesNotRuleChanges: {
         why: 'M-B learnsets came from an older list; M-C follows Showdown. These differ between the two SOURCES, not between the regulations.',
         onlyInShowdown: sourceDiff.onlyShowdown,
@@ -445,10 +665,29 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
       },
     },
   };
+  record.verification.rosterMC = { rebuiltFrom: MC_REF, identical: true };
+  record.verification.mdAddsMcBanlist = { banlist: extract.mcBanlist, identical: true };
+  record.showdownRefs = extract.refs;
+  record['reg-md'] = {
+    size: rMD.size,
+    window: REGS[0].window,
+    speciesAdded: addedMD.map(n => ({ id: n, name: nameOf(n) })),
+    formesAdded: legalMD.filter(k => extract.dex[k].base && !modOf(extract, 'reg-mc').formats[k]).map(k => extract.dex[k].name).sort(),
+    itemsAdded: itemsAddedMD.map(k => (extract.items[k] || {}).name || k),
+    itemsRemoved: itemsRemovedMD.map(k => (extract.items[k] || {}).name || k),
+    movesNowUsable: minus(usableMD, usableMC).map(k => (extract.moves[k] || {}).name || k),
+    movesNoLongerUsable: minus(usableMC, usableMD).map(k => (extract.moves[k] || {}).name || k),
+    patchNotes: PATCH_NOTES['reg-mc->reg-md'],
+    showdownCorrectionsNotRuleChanges: {
+      why: 'Showdown fixed its own copy of the game between the M-C and M-D snapshots. M-D uses these fixes, but the regulation did not make them.',
+      moveValues: corrections.moveValues, moveEffects: corrections.moveEffects, abilities: corrections.abilities, learnsets: corrections.learnsets,
+    },
+    learnsetRowsCarriedForward: carriedMD,
+  };
   writeOrCheck(OUT, JSON.stringify(record, null, 1) + '\n');
 
   function baseStatsTable() {
-    const keys = new Set([...legalEntries(extract, 'reg-mc'), ...legalEntries(extract, 'reg-mb')]);
+    const keys = new Set([...legalEntries(extract, 'reg-md'), ...legalEntries(extract, 'reg-mc'), ...legalEntries(extract, 'reg-mb')]);
     const out = {};
     for (const k of [...keys].sort()) {
       const d = extract.dex[k];
@@ -459,7 +698,7 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
   }
 
   function illegalForms(regKey) {
-    const f = extract.mods[REGS.find(r => r.key === regKey).mod].formats;
+    const f = modOf(extract, regKey).formats;
     const legalSpecies = new Set(legalEntries(extract, regKey).map(k => extract.dex[k].num));
     return Object.keys(f).filter(k => !f[k] && extract.dex[k] && legalSpecies.has(extract.dex[k].num)).sort();
   }
@@ -470,18 +709,26 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
     '/*BEGIN-CHAMPIONS-DERIVED*/\n' +
     '/* Everything between these markers is generated by build/generate-champions.js from Showdown\'s\n' +
     '   Champions mods. Do not edit by hand; rerun the generator. REG_MC_NEW is what M-C added to M-B. */\n' +
-    'const REG_MC_NEW=' + JSON.stringify(addedSpecies) + '; // Added in Regulation M-C (' + REGS[0].window + ')\n' +
+    'const REG_MC_NEW=' + JSON.stringify(addedSpecies) + '; // Added in Regulation M-C (' + regOf('reg-mc').window + ')\n' +
     'const CHAMPIONS_IDS_MC=new Set([...CHAMPIONS_IDS_MB,...REG_MC_NEW]);\n' +
-    'const CHAMPIONS_ITEMS_BY_REG=' + JSON.stringify({ 'reg-mc': q(iMC), 'reg-mb': q(iMB), 'reg-ma': q(iMA) }) + ';\n' +
-    'const CHAMPIONS_MOVES_BY_REG=' + JSON.stringify({ 'reg-mc': q(usableMC), 'reg-mb': q(app.movesMB), 'reg-ma': q(app.movesMB) }) + ';\n' +
-    'const CHAMP_MOVE_OVERRIDES=' + JSON.stringify({ 'reg-mc': ovMC, 'reg-mb': ovMB, 'reg-ma': ovMB }) + ';\n' +
+    'const REG_MD_NEW=' + JSON.stringify(addedMD) + '; // Added in Regulation M-D (' + regOf('reg-md').window + ')\n' +
+    'const CHAMPIONS_IDS_MD=new Set([...CHAMPIONS_IDS_MC,...REG_MD_NEW]);\n' +
+    'const CHAMPIONS_ITEMS_BY_REG=' + JSON.stringify({ 'reg-md': q(iMD), 'reg-mc': q(iMC), 'reg-mb': q(iMB), 'reg-ma': q(iMA) }) + ';\n' +
+    'const CHAMPIONS_MOVES_BY_REG=' + JSON.stringify({ 'reg-md': q(usableMD), 'reg-mc': q(usableMC), 'reg-mb': q(app.movesMB), 'reg-ma': q(app.movesMB) }) + ';\n' +
+    'const CHAMP_MOVE_OVERRIDES=' + JSON.stringify({ 'reg-md': ovMD, 'reg-mc': ovMC, 'reg-mb': ovMB, 'reg-ma': ovMB }) + ';\n' +
     '/* Learnset pairs ("dex|move") that differ between M-B and M-C because the two regulations\' learnsets\n' +
     '   came from DIFFERENT SOURCES, not because M-C changed them. The Regulation Changes page must not\n' +
     '   report these as rule changes. See data/champions-regulations.json for the named list. */\n' +
-    'const REG_LEARNSET_SOURCE_DIFFS=' + JSON.stringify({ 'reg-mb->reg-mc': [...new Set(sourceDiffKeys)].sort() }) + ';\n' +
+    'const REG_LEARNSET_SOURCE_DIFFS=' + JSON.stringify({ 'reg-mb->reg-mc': [...new Set(sourceDiffKeys)].sort(), 'reg-mc->reg-md': [...new Set(undeclaredLearnKeys)].sort() }) + ';\n' +
     '/* Move values that changed between regulations, with BOTH ends stated. The page cannot work the\n' +
     '   "before" out for itself: an override only exists where a value differs from Scarlet/Violet. */\n' +
-    'const REG_MOVE_CHANGES=' + JSON.stringify({ 'reg-ma->reg-mb': [], 'reg-mb->reg-mc': regMoveChanges('reg-mb', 'reg-mc') }) + ';\n' +
+    'const REG_MOVE_CHANGES=' + JSON.stringify({ 'reg-ma->reg-mb': [], 'reg-mb->reg-mc': regMoveChanges('reg-mb', 'reg-mc'), 'reg-mc->reg-md': declaredMoveVals }) + ';\n' +
+    '/* What a move does differently, in words, from the official patch notes (PATCH_NOTES in the generator). */\n' +
+    'const REG_MOVE_EFFECT_CHANGES=' + JSON.stringify({ 'reg-mc->reg-md': Object.entries(notes.effects).map(([k, t]) => ({ move: (extract.moves[k] || {}).name || k, change: t })) }) + ';\n' +
+    '/* Abilities a regulation changed, in words, from the official patch notes. Showdown records an ability\n' +
+    '   change as code; the generator checks each of these against it. */\n' +
+    'const REG_ABILITY_CHANGES=' + JSON.stringify({ 'reg-ma->reg-mb': [], 'reg-mb->reg-mc': [],
+      'reg-mc->reg-md': Object.entries(notes.abilities).map(([k, t]) => ({ name: (extract.abilities[k] || {}).name || k, change: t })) }) + ';\n' +
     '/* Base stats for every entry legal in any Champions regulation, keyed by Showdown id, as\n' +
     '   [hp,atk,def,spa,spd,spe]. Speed Tiers and Bulk read only these six numbers, and used to fetch each\n' +
     '   Pokemon\'s full PokeAPI record to get them - 100 to 360 KB apiece, about 70 MB for 351 entries. */\n' +
@@ -491,7 +738,7 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
     '   and Mr. Mime, Hisuian Qwilfish and so on. The roster names species, so without this every form of\n' +
     '   a legal species passed formAllowed. Only explicit rulings are listed; a form Showdown does not\n' +
     '   mention is left exactly as it was. */\n' +
-    'const CHAMPIONS_ILLEGAL_FORMS_BY_REG=' + JSON.stringify({ 'reg-mc': illegalForms('reg-mc'), 'reg-mb': illegalForms('reg-mb') }) + ';\n' +
+    'const CHAMPIONS_ILLEGAL_FORMS_BY_REG=' + JSON.stringify({ 'reg-md': illegalForms('reg-md'), 'reg-mc': illegalForms('reg-mc'), 'reg-mb': illegalForms('reg-mb') }) + ';\n' +
     '/*END-CHAMPIONS-DERIVED*/';
   let src = app.src;
   if (/\/\*BEGIN-CHAMPIONS-DERIVED\*\/[\s\S]*?\/\*END-CHAMPIONS-DERIVED\*\//.test(src)) {
@@ -506,7 +753,8 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
   const nm = k => JSON.stringify((extract.items[k] || {}).name || k);
   const itemLiteral = '{"reg-ma->reg-mb":{added:[' + maDiff.added.map(a => JSON.stringify(a.name)).join(',') +
     '],removed:[' + maDiff.removed.map(r => JSON.stringify(r.name)).join(',') + ']},' +
-    '"reg-mb->reg-mc":{added:[' + itemsAdded.map(nm).join(',') + '],removed:[' + itemsRemoved.map(nm).join(',') + ']}}';
+    '"reg-mb->reg-mc":{added:[' + itemsAdded.map(nm).join(',') + '],removed:[' + itemsRemoved.map(nm).join(',') + ']},' +
+    '"reg-mc->reg-md":{added:[' + itemsAddedMD.map(nm).join(',') + '],removed:[' + itemsRemovedMD.map(nm).join(',') + ']}}';
   if (!/^const REG_ITEM_CHANGES=\{.*?\};$/m.test(src)) throw new Error('REG_ITEM_CHANGES not found');
   src = src.replace(/^const REG_ITEM_CHANGES=\{.*?\};$/m, () => 'const REG_ITEM_CHANGES=' + itemLiteral + ';');
   writeOrCheck(APP, src);
@@ -524,4 +772,10 @@ const minus = (a, b) => [...a].filter(x => !b.has(x)).sort((x, y) => (typeof x =
     '), ' + usableMC.size + ' usable moves (+' + movesAdded.length + '), ' + Object.keys(ovMC).length + ' moves differ from Scarlet/Violet');
   console.log('M-B -> M-C move changes: ' + moveChangesMBtoMC.join(', '));
   console.log('learnset rows carried forward (no Showdown movepool): ' + (carried.join(', ') || 'none'));
+  console.log('Regulation M-D: ' + rMD.size + ' species (+' + addedMD.length + '), ' + iMD.size + ' items (+' + itemsAddedMD.length +
+    '), ' + usableMD.size + ' usable moves, ' + Object.keys(ovMD).length + ' moves differ from Scarlet/Violet');
+  console.log('M-C -> M-D (official): ' + declaredMoveVals.length + ' move value changes, ' + Object.keys(notes.effects).length + ' effect changes, ' +
+    Object.keys(notes.abilities).length + ' ability changes, ' + declaredPairs.size + ' new learnset pairs');
+  console.log('Showdown corrections, not rule changes: moves ' + corrections.moveEffects.join(', ') + '; abilities ' + corrections.abilities.join(', ') +
+    '; learnsets ' + corrections.learnsets.length + '; carried forward: ' + (carriedMD.join(', ') || 'none'));
 })().catch(e => { console.error(e.message); process.exit(1); });

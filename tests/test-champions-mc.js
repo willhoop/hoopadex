@@ -56,10 +56,16 @@ check(REC.verification.itemsMB.identical && REC.verification.itemsMB.derived ===
 // --- the registry --------------------------------------------------------------------------------------
 const regStart = lines.findIndex(l => l.startsWith('const CHAMPIONS_IDS_MA='));
 const regEnd = lines.findIndex((l, i) => i > regStart && l.startsWith('function regByKey('));
-const R = eval(lines.slice(regStart, regEnd).join('\n') + '\n;({CHAMPIONS_REGS,LATEST_REG,CHAMPIONS_IDS_MA,CHAMPIONS_IDS_MB,CHAMPIONS_IDS_MC,REG_MC_NEW,CHAMPIONS_ITEMS_BY_REG,CHAMPIONS_MOVES_BY_REG})');
-check(R.CHAMPIONS_REGS.map(r => r.key).join(',') === 'reg-mc,reg-mb,reg-ma', 'the regulations are M-C, M-B, M-A, newest first',
+const R = eval(lines.slice(regStart, regEnd).join('\n') + '\n;({CHAMPIONS_REGS,LATEST_REG,CHAMPIONS_IDS_MA,CHAMPIONS_IDS_MB,CHAMPIONS_IDS_MC,CHAMPIONS_IDS_MD,REG_MC_NEW,REG_MD_NEW,CHAMPIONS_ITEMS_BY_REG,CHAMPIONS_MOVES_BY_REG})');
+check(R.CHAMPIONS_REGS.map(r => r.key).join(',') === 'reg-md,reg-mc,reg-mb,reg-ma', 'the regulations are M-D, M-C, M-B, M-A, newest first',
   R.CHAMPIONS_REGS.map(r => r.key).join(','));
-check(R.LATEST_REG.key === 'reg-mc', 'so the app opens on M-C', R.LATEST_REG.key);
+check(R.LATEST_REG.key === 'reg-md', 'so the app opens on M-D', R.LATEST_REG.key);
+/* Regulation M-D (5.74): 231 + 23 = 254 species. The 23 are Showdown's M-C ban list less Battle Bond
+   Greninja, which is a form of a species M-C already had. */
+check(R.CHAMPIONS_IDS_MD.size === 254 && R.REG_MD_NEW.length === 23, 'M-D has 254 species, twenty-three of them new', R.CHAMPIONS_IDS_MD.size + '/' + R.REG_MD_NEW.length);
+[[485, 'Heatran'], [977, 'Dondozo'], [978, 'Tatsugiri'], [380, 'Latias'], [381, 'Latios'], [474, 'Porygon-Z'], [486, 'Regigigas']]
+  .forEach(([n, nm]) => check(R.CHAMPIONS_IDS_MD.has(n) && !R.CHAMPIONS_IDS_MC.has(n), nm + ' is new in M-D'));
+check([...R.CHAMPIONS_IDS_MC].every(n => R.CHAMPIONS_IDS_MD.has(n)), 'and nobody from M-C was removed');
 check(R.CHAMPIONS_IDS_MC.size === 231, 'M-C has 231 species', R.CHAMPIONS_IDS_MC.size);
 check(R.REG_MC_NEW.length === 23, 'twenty-three of them new', R.REG_MC_NEW.length);
 check([...R.CHAMPIONS_IDS_MB].every(n => R.CHAMPIONS_IDS_MC.has(n)), 'and nobody from M-B was removed');
@@ -72,6 +78,9 @@ check(R.CHAMPIONS_IDS_MB.size === 208 && R.CHAMPIONS_IDS_MA.size === 186,
 /* One set for all three regulations is what there used to be — a Serebii snapshot of M-B — so picking
    M-A showed M-B's 31 extra items as legal, and a single set now would put M-C's stones into M-B. */
 const items = k => new Set(R.CHAMPIONS_ITEMS_BY_REG[k].split(','));
+check(items('reg-md').size === 178, 'M-D has 178 items: 166 + 12', items('reg-md').size);
+['choiceband', 'choicespecs', 'assaultvest', 'heatranite', 'weaknesspolicy']
+  .forEach(k => check(items('reg-md').has(k) && !items('reg-mc').has(k), k + ' is legal in M-D and not in M-C'));
 check(items('reg-mc').size === 166 && items('reg-mb').size === 148 && items('reg-ma').size === 117,
   'items are per regulation: 166 in M-C, 148 in M-B, 117 in M-A',
   items('reg-mc').size + '/' + items('reg-mb').size + '/' + items('reg-ma').size);
@@ -150,8 +159,30 @@ const SRCDIFF = new Set(valueOf('REG_LEARNSET_SOURCE_DIFFS')['reg-mb->reg-mc']);
 check(SRCDIFF.has('186|pound') && SRCDIFF.has('6|slash'),
   'the source disagreements are listed by the generator — Politoed\'s Pound, Charizard\'s Slash', [...SRCDIFF].slice(0, 5));
 check(!SRCDIFF.has('1018|slash'), 'and Archaludon\'s declared Slash is NOT in that list — it is a real change');
-check(/!srcDiff\.has\(k\)\)gained\.push/.test(src) && /!srcDiff\.has\(k\)\)lost\.push/.test(src),
+check(/!srcDiff\.has\(v\.num\+'\|'\+v\.move\)\)gained\.push/.test(src) && /!srcDiff\.has\(v\.num\+'\|'\+v\.move\)\)lost\.push/.test(src),
   'and the page\'s move diff skips them on both sides');
+
+// --- Regulation M-D's learnset changes (5.74) ------------------------------------------------------------
+/* The official December 2 notes: Psych Up for 22 Pokemon counting each Rotom form, Play Rough for seven
+   Eeveelutions, Roost for Beedrill and Hydreigon, Slack Off for Emboar, Wonder Room for Umbreon, Tailwind
+   for Emolga - 22 + 7 + 2 + 1 + 1 + 1 = 34 pairs. */
+const inMC = new Set();
+for (const rec of Object.values(EX)) for (const e of rec.learnedBy) if (e.legalIn.includes('reg-mc')) inMC.add(e.sid);
+const gainedMD = [];
+for (const [move, rec] of Object.entries(EX)) for (const e of rec.learnedBy)
+  if (e.legalIn.includes('reg-md') && !e.legalIn.includes('reg-mc') && inMC.has(e.sid)) gainedMD.push(e.sid + '|' + move);
+const want = ['psychup', 'playrough', 'roost', 'slackoff', 'wonderroom', 'tailwind'];
+/* Showdown also gives Spiritomb Psych Up in M-D. The patch notes do not list it, so the generator records
+   it as a Showdown difference, not an M-D change; it is the one pair outside the 34. */
+check((REC['reg-md'].showdownCorrectionsNotRuleChanges.learnsets || []).join() === 'Spiritomb +psychup',
+  'the one learnset difference the notes do not list (Spiritomb, Psych Up) is recorded as a Showdown difference');
+const gainedWant = gainedMD.filter(p => want.includes(p.split('|')[1]) && p !== 'spiritomb|psychup');
+check(gainedWant.length === 34, 'M-D gives the 34 move-Pokémon pairs the patch notes list', gainedWant.length);
+check(['rotom', 'rotom-heat', 'rotom-wash', 'rotom-frost', 'rotom-fan', 'rotom-mow'].every(sid => gainedMD.includes(sid + '|psychup')),
+  'all six Rotom forms gain Psych Up', gainedMD.filter(p => /^rotom/.test(p)).join());
+check(/key=\(e\.sid\|\|e\.num\)\+'\|'\+move;/.test(src), 'and the page counts them by form, so six Rotom forms are six names, not one');
+check((REC['reg-md'].showdownCorrectionsNotRuleChanges.moveEffects || []).join() === 'Curse,No Retreat',
+  'Showdown\'s own fixes since September (Curse, No Retreat) are recorded as corrections, not as M-D changes');
 const S = REC['reg-mc'].sourceDifferencesNotRuleChanges;
 check(Object.keys(S.onlyInShowdown).join() === 'slash' && Object.keys(S.onlyInOldList).join() === 'pound',
   'the only source disagreements are Slash and Pound — anything new here needs looking at',

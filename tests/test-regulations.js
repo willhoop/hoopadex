@@ -82,7 +82,7 @@ check(d[0].added.length === 0 && d[0].removed.length === 0, 'and reports it as e
 const realSrc = lines.join('\n');
 const regStart = lines.findIndex(l => l.startsWith('const CHAMPIONS_IDS_MA='));
 const regEnd = lines.findIndex((l, i) => i > regStart && l.startsWith('const LATEST_REG='));
-const realRegs = eval(lines.slice(regStart, regEnd).join('\n') + '\n;({CHAMPIONS_REGS,REG_MB_NEW,REG_MC_NEW})');
+const realRegs = eval(lines.slice(regStart, regEnd).join('\n') + '\n;({CHAMPIONS_REGS,REG_MB_NEW,REG_MC_NEW,REG_MD_NEW})');
 CHAMPIONS_REGS = realRegs.CHAMPIONS_REGS;
 d = app.regulationDiffs();
 /* Newest first, one transition per adjacent pair. Each transition's additions must equal the list
@@ -90,15 +90,12 @@ d = app.regulationDiffs();
    transition, not only the latest. This used to be hard-wired to M-B; when M-C arrived it failed on
    the right answer — the test doing its job, in the wrong shape. */
 const sorted = a => JSON.stringify(a.slice().sort((x, y) => x - y));
-check(d.length === 2, 'three regulations on record make two transitions', d.length);
-check(d[0].from.key === 'reg-mb' && d[0].to.key === 'reg-mc', 'the newest transition is M-B to M-C',
-  d[0].from.key + ' -> ' + d[0].to.key);
-check(JSON.stringify(d[0].added) === sorted(realRegs.REG_MC_NEW),
-  'its additions equal REG_MC_NEW exactly — the page is computed, not transcribed', d[0].added);
-check(d[0].removed.length === 0, 'and M-C removed nobody', d[0].removed);
-check(d[1].from.key === 'reg-ma' && d[1].to.key === 'reg-mb', 'the older transition is still M-A to M-B');
-check(JSON.stringify(d[1].added) === sorted(realRegs.REG_MB_NEW),
-  'and its additions still equal REG_MB_NEW — adding a regulation must not rewrite an older one', d[1].added);
+check(d.length === 3, 'four regulations on record make three transitions', d.length);
+[['reg-mc', 'reg-md', 'REG_MD_NEW'], ['reg-mb', 'reg-mc', 'REG_MC_NEW'], ['reg-ma', 'reg-mb', 'REG_MB_NEW']].forEach(([f, t, list], i) => {
+  check(d[i] && d[i].from.key === f && d[i].to.key === t, 'transition ' + (i + 1) + ' is ' + f + ' to ' + t, d[i] && d[i].from.key + ' -> ' + d[i].to.key);
+  check(d[i] && JSON.stringify(d[i].added) === sorted(realRegs[list]), 'and its additions equal ' + list + ' exactly - the page is computed, not transcribed', d[i] && d[i].added);
+  check(d[i] && d[i].removed.length === 0, 'and it removed nobody', d[i] && d[i].removed);
+});
 
 /* The Regulations tab (5.69): "lets make the regulation changes its own tab and make it much easier to
    read with simple bullet points and less text", "for each regulation". */
@@ -120,6 +117,22 @@ check(JSON.stringify(d[1].added) === sorted(realRegs.REG_MB_NEW),
 {
   const src = lines.join('\n');
   check(/DEFENSE: the type being hit/.test(src) && /OFFENSE: the attacking type/.test(src), 'the type chart names its axes: Offense down the side, Defense across the top');
+}
+
+// --- the page's two levels (5.74) -------------------------------------------------------------------------
+/* "maybe have a high level section for items and mons added each regulation then have a hidden more
+   detailed log of move changes, pp changes, ability changes". */
+{
+  const page = realSrc.slice(realSrc.indexOf('function renderRegulationChanges('), realSrc.indexOf('\n}\n', realSrc.indexOf('function renderRegulationChanges(')));
+  check(/<details class="rg-more"><summary>Full change log/.test(page), 'moves, learnsets and abilities sit in a folded Full change log');
+  check(page.indexOf("regSection('+'+d.added.length+' Pokémon'") < page.indexOf('<details class="rg-more">') &&
+        page.indexOf("regSection('+'+idiff.added.length+' items'") < page.indexOf('<details class="rg-more">'),
+    'Pokémon and items added stay above it, always open');
+  check(/REG_MOVE_EFFECT_CHANGES\[key\]\)\|\|\[\]\)\.forEach\(function\(e\)\{mv\.push/.test(page), 'a change to what a move does is listed in words');
+  const fx = (realSrc.match(/const REG_MOVE_EFFECT_CHANGES=(\{[^\n]*\});/) || [])[1];
+  check(fx && JSON.parse(fx)['reg-mc->reg-md'].some(e => e.move === 'Rock Slide' && /30% \u2192 20%/.test(e.change)), 'M-D: Rock Slide flinch chance 30% to 20%');
+  const ab = (realSrc.match(/const REG_ABILITY_CHANGES=(\{[^\n]*\});/) || [])[1];
+  check(ab && JSON.parse(ab)['reg-mc->reg-md'].map(a => a.name).join() === 'Flash Fire,Stalwart', 'M-D: Flash Fire and Stalwart, as the patch notes list them');
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

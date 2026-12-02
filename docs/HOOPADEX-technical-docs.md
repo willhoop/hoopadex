@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.15 · Last updated 2026-12-02 · HoopaDex v5.73**
+**Version 2.16 · Last updated 2026-12-02 · HoopaDex v5.74**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,22 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.28 Regulation M-D and the Champions generator (5.74)
+
+- `REGS` in `build/generate-champions.js` names each regulation's Showdown mod and commit (`ref`). `head`
+  resolves to a commit on `--refresh`; the snapshot records it under `refs`.
+- The generator refuses to write unless four checks pass: M-B matches the app; M-C rebuilt from its commit
+  matches the app; M-D adds exactly Showdown's M-C ban list (`config/formats.ts`); every line of
+  `PATCH_NOTES` is in Showdown's data.
+- To add a regulation: add a `REGS` row and a `PATCH_NOTES` entry from the official notes. Run
+  `node build/generate-champions.js --refresh`, then `node build/generate-regulations.js`. Add the row to
+  `CHAMPIONS_REGS` in `app/index.html`. Re-pin `app/champions-learnsets.json` in `data/vendor-pins.json`.
+- A Showdown difference that the notes do not list goes to `showdownCorrectionsNotRuleChanges` in
+  `data/champions-regulations.json` and to `REG_LEARNSET_SOURCE_DIFFS`. The page does not show it.
+- The generator writes `REG_MOVE_EFFECT_CHANGES` and `REG_ABILITY_CHANGES` as words from `PATCH_NOTES`.
+- `regulationMoveDiff` keys pairs by form (`sid`), not by dex number.
+- `ensureChampLS` fetches `champions-learnsets.json?v=APP_VERSION`.
 
 ## 4.27 Showdown's calculator, ability cards (5.73)
 

@@ -9,9 +9,46 @@ page and the dex itself cannot disagree. Do not edit it by hand — add the regu
 
 | Regulation | Roster size |
 |---|---|
+| Regulation M-D | 254 |
 | Regulation M-C | 231 |
 | Regulation M-B | 208 |
 | Regulation M-A | 186 |
+
+---
+
+## Regulation M-C → Regulation M-D
+
+231 → 254 Pokémon (+23).
+
+### Added (23)
+
+- #0326 Grumpig
+- #0330 Flygon
+- #0335 Zangoose
+- #0336 Seviper
+- #0352 Kecleon
+- #0377 Regirock
+- #0378 Regice
+- #0379 Registeel
+- #0380 Latias
+- #0381 Latios
+- #0474 Porygon-Z
+- #0485 Heatran
+- #0486 Regigigas
+- #0615 Cryogonal
+- #0638 Cobalion
+- #0639 Terrakion
+- #0640 Virizion
+- #0894 Regieleki
+- #0895 Regidrago
+- #0945 Grafaiai
+- #0973 Flamigo
+- #0977 Dondozo
+- #0978 Tatsugiri
+
+### Removed (0)
+
+_None._
 
 ---
 

@@ -12,6 +12,64 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.74] - 2026-12-02
+
+### Added
+- **Regulation M-D** (December 2, 2026 to March 3, 2027), now the default. Reported: *"reg md is out did
+  it auto update"*. 254 Pokémon: 23 new species (Heatran, Latias, Latios, Regigigas, the other four
+  Regis, Dondozo, Tatsugiri, Porygon-Z, Cobalion, Terrakion, Virizion, Flygon, Grumpig, Zangoose,
+  Seviper, Kecleon, Cryogonal, Grafaiai, Flamigo) plus Battle Bond Greninja and Mega Heatran, Latias,
+  Latios and Tatsugiri. 178 items: 12 new, among them Choice Band, Choice Specs, Assault Vest and Weakness
+  Policy. Learnsets and move values follow Showdown's Champions mod.
+- **The December 2 balance patch**, which applies in every regulation. Screech, Metal Sound, Steel Wing
+  and Frost Breath are 100% accurate; Rock Slide is 95% accurate and flinches 20% of the time, not 30%.
+  Flash Fire's boost stays after Mega Evolution; Stalwart's moves ignore Substitute. Psych Up, Play
+  Rough, Roost, Slack Off, Wonder Room and Tailwind reach 33 Pokémon, counting each Rotom form: 34 new
+  move-Pokémon pairs, as Umbreon gains two. Source: the official maintenance notes as listed by PokéOS.
+
+### Changed
+- **The Regulations page shows Pokémon and items first, with the rest folded.** Asked for: *"a high level
+  section for items and mons added each regulation then have a hidden more detailed log of move changes,
+  pp changes, ability changes"*. Each card opens on what was added; "Full change log" holds moves, who
+  learns what (grouped by move) and abilities. Item chips are plain, like the Pokémon chips.
+- **How the Champions data is built.** Showdown did not give M-C its own mod this time: M-C and M-D both
+  run on `champions`, with M-C as a ban list. `build/generate-champions.js` now reads each regulation at
+  a pinned Showdown commit, and refuses to write unless four things hold: M-B matches the app; M-C
+  rebuilt from its commit matches the app; M-D adds exactly Showdown's M-C ban list; and every line of
+  the official patch notes is in Showdown's data.
+
+### Fixed
+- **A release could show last release's learnsets.** `champions-learnsets.json` was fetched with no
+  version, so a browser could pair a new page with the old file for up to ten minutes.
+- **Six Rotom forms counted as one.** The learnset comparison keyed on Pokédex number, which the forms
+  share; it now keys on the form.
+
+### Notes
+- **Not every difference between the two Showdown copies is an M-D change.** Between September and today
+  Showdown also fixed its own copy of the game: Curse, No Retreat, Aura Guard, Emergency Exit, Toxic Boost
+  and Wimp Out. M-D's data uses these fixes, but the Regulations page does not list them, because the
+  patch notes do not. One learnset difference is in the same position: Showdown gives Spiritomb Psych Up,
+  and the notes do not. All of these are recorded in `data/champions-regulations.json`.
+- **Moves Champions changed from Scarlet/Violet: 63 in M-C, 70 in M-D.** An earlier message in this
+  session said 185; that was a miscount of the same table across three regulations.
+- The weekly regulation watch was turned back on today. It had been off since 2026-09-28, which is why
+  M-D was not picked up automatically.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-champions-mc`, `test-regulations` and `test-hash-routing` now expect M-D as the newest
+  regulation; M-D's numbers are worked out by hand (231 + 23 = 254 species; 166 + 12 = 178 items; 22 + 7
+  + 2 + 1 + 1 + 1 = 34 learnset pairs). `data/vendor-pins.json` re-pins `champions-learnsets.json`.
+  Mutations M253–M257; M122 re-anchored. **246 killed, 0 survived, 0 skipped.** 53 suites, 2,059
+  assertions, all passing.
+
+---
+
 ## [5.73] - 2026-12-02
 
 ### Changed
