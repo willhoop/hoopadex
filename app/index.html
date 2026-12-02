@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.69 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.70 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -683,6 +683,14 @@ body.light .usearch-box{box-shadow:0 16px 64px rgba(0,0,0,0.15)}
 .dl-badges{display:flex;flex-wrap:wrap;gap:5px}
 .dl-none{font-size:12px;color:var(--text4);font-style:italic}
 .cov-lookup{margin-top:18px}
+.dual-lookup{border-left:4px solid #6890F0}
+.cov-lookup{border-left-color:#F08030}
+.tg-hidden{display:none!important}
+.tg-grid{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin:4px 0 2px}
+.tg-btn{font-family:inherit;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;min-width:86px;padding:7px 10px;border-radius:20px;cursor:pointer;
+  border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--text2);transition:all .12s}
+.tg-btn:hover{background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--text)}
+.tg-btn.on{background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 2px var(--text) inset;transform:scale(1.06)}
 .cov-verdict{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;margin-bottom:14px;max-width:80ch}
 .cov-gap{background:color-mix(in srgb,var(--eff-dn) 10%,transparent);border:1px solid color-mix(in srgb,var(--eff-dn) 35%,transparent);color:var(--text2)}
 .cov-clean{background:color-mix(in srgb,var(--eff-up) 10%,transparent);border:1px solid color-mix(in srgb,var(--eff-up) 35%,transparent);color:var(--text2)}
@@ -985,9 +993,13 @@ body.light .hidden-pill{background:#6d3488;border-color:#6d3488;color:#fff}
 .abil-tag.abil-new{background:var(--eff-up-solid);color:var(--pill-up-ink)}
 /* Form pills: one class with modifiers. They were three inline ternaries picking border,
    background and text colour independently, so each state read as a different component. */
-.form-pill{padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid var(--border2);background:transparent;color:var(--text4);text-transform:capitalize;font-family:inherit}
-.form-pill:hover{border-color:var(--border3);color:var(--text2)}
-.form-pill.fp-on{border-color:transparent;background:var(--eff-up-solid);color:var(--pill-up-ink)}
+.form-pill{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:84px;padding:6px 12px 8px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;border:2px solid var(--border2);background:rgba(255,255,255,0.03);color:var(--text2);text-transform:capitalize;font-family:inherit}
+.form-pill img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}
+.form-pill:hover{border-color:var(--border3);color:var(--text);transform:translateY(-1px)}
+.form-pill.fp-mega{border-color:#A890F0aa;background:#A890F014;color:#c4b2ff}
+.form-pill.fp-gmax{border-color:#F08030aa;background:#F0803014;color:#ffb27a}
+.form-pill.fp-region{border-color:#3FA7B8aa;background:#3FA7B814;color:#8fd6e0}
+.form-pill.fp-on{border-color:transparent;background:var(--eff-up-solid);color:var(--pill-up-ink);box-shadow:0 0 0 2px var(--eff-up)}
 .form-pill.fp-off{opacity:.5;border-style:dashed}
 .form-pill.fp-off:hover{opacity:.8}
 .us-meta{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:middle}
@@ -2283,7 +2295,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.69';
+const APP_VERSION='5.70';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -4800,8 +4812,29 @@ function champUseableFor(p){
   out.sort((a,b)=>a.name.localeCompare(b.name));
   return {useable:out,levelup:[],tm:[],egg:[],tutor:[]};
 }
+/* A Mega, Primal, Gigantamax or battle-only form learns exactly what its base Pokémon learns (5.70: "we
+   dont show moves for megas. it should be the same as the base form pokemon"). PokéAPI and the Champions
+   export list those moves under the base species only, so the form's page read "No moves found". A
+   regional form (Alolan, Galarian ...) has a learnset of its own and is not redirected. */
+function sharesBaseMoves(name){
+  const n=String(name||'').toLowerCase();
+  return /-mega(-[xyz])?$|-primal$|-gmax$|-eternamax$/.test(n)||(typeof FORM_BATTLE_ONLY!=='undefined'&&FORM_BATTLE_ONLY.has(n.replace(/[^a-z0-9]/g,'')));
+}
+let _baseMovesLoading={};
 function getMovesForGen(p){
   if(isRomHack)return hackMovesFor(p&&p.id);
+  if(p&&p.id>10000&&sharesBaseMoves(p.name)){
+    const bid=baseSpeciesId(p.name);
+    if(bid){
+      if(isChampionsMode&&champLS){const u=champUseableFor({id:bid});if(u)return u}
+      if(dc[bid])return getMovesForGen(dc[bid]);
+      /* The base record is not loaded yet: fetch it once and redraw the move list when it lands. */
+      if(!_baseMovesLoading[bid]){
+        _baseMovesLoading[bid]=1;
+        fetch('https://pokeapi.co/api/v2/pokemon/'+bid).then(function(r){return r.json()}).then(function(j){dc[bid]=j;if(adId===p.id)refreshMovesSection()}).catch(function(){}).finally(function(){delete _baseMovesLoading[bid]});
+      }
+    }
+  }
   if(isChampionsMode&&champLS){
     const u=champUseableFor(p);
     if(u)return u;
@@ -4923,12 +4956,17 @@ function renderMovesSection(moves,missed){
      eighteen. Filtering is done in the DOM, like filterPriority(), because re-rendering would
      drop the current sort order. */
   const presentTypes=[...new Set(cats.flatMap(c=>c.data.map(m=>getMoveTypeForGen(moveCache[m.name]))).filter(Boolean))].sort();
-  if(presentTypes.length>1){
-    tabs+='<div class="moves-filter"><select id="moves-type-filter" class="filter-select" onchange="filterMovesByType()">'
-      +'<option value="">All types</option>'
-      +presentTypes.map(t=>'<option value="'+t+'">'+capName(t)+'</option>').join('')
-      +'</select><span id="moves-filter-count" class="moves-filter-count"></span></div>';
-  }
+  /* A category filter and a sort menu beside the type filter (5.70): "lets allow sorting the moves on
+     each mon's page by type, special, physical, status, power, accuracy", "you can click on it to do it
+     but i want a dropdown selection as well". The column headers still sort; the menu does the same. */
+  tabs+='<div class="moves-filter">'
+    +(presentTypes.length>1?'<select id="moves-type-filter" class="filter-select" onchange="filterMovesByType()"><option value="">All types</option>'
+      +presentTypes.map(t=>'<option value="'+t+'">'+capName(t)+'</option>').join('')+'</select>':'')
+    +'<select id="moves-cat-filter" class="filter-select" onchange="filterMovesByType()"><option value="">All categories</option>'
+      +'<option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>'
+    +'<select id="moves-sort" class="filter-select" onchange="sortMovesBy(this.value)"><option value="">Sort by\u2026</option>'
+      +MOVE_SORT_CHOICES.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select>'
+    +'<span id="moves-filter-count" class="moves-filter-count"></span></div>';
   let tables='';
   cats.forEach(c=>{
     const showLevel=c.key==='levelup';
@@ -4948,7 +4986,7 @@ function renderMovesSection(moves,missed){
          for every key, so every row tied and the sort shipped in 3.2 was a stable no-op for eight
          versions - only the header arrow ever moved. data-mtype on the row is what the type
          filter matches, so filtering never has to parse a rendered badge. */
-      tables+='<tr data-mtype="'+type+'">'+(showLevel?'<td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#6a6a7a;font-size:13px">'+(m.level||'\u2014')+'</td>':'')+'<td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="flex-shrink:0;cursor:pointer">'+hackMoveLabel(m.name)+'</span>'+priTag+hackMoveTag(m.name)+renderSpreadTag(m.name,true)+'<span style="font-size:12px;color:#6a6a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+shortDesc+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:#8a8a9a">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
+      tables+='<tr data-mtype="'+type+'" data-mcat="'+cat+'">'+(showLevel?'<td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#6a6a7a;font-size:13px">'+(m.level||'\u2014')+'</td>':'')+'<td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="flex-shrink:0;cursor:pointer">'+hackMoveLabel(m.name)+'</span>'+priTag+hackMoveTag(m.name)+renderSpreadTag(m.name,true)+'<span style="font-size:12px;color:#6a6a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+shortDesc+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:#8a8a9a">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
     });
     // Add missed moves at the end of levelup tab
     if(c.key==='levelup'&&showMissed&&missed&&missed.moves.length>0){
@@ -4961,7 +4999,7 @@ function renderMovesSection(moves,missed){
         const cat=getMoveCatForGen(md);
         const missedDesc=champMoveDesc(md)||md?.desc||'';
         const missedShort=missedDesc.length>60?missedDesc.slice(0,57)+'...':missedDesc;
-        tables+='<tr class="missed-move-row" data-mtype="'+type+'"><td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#8a6a6a;font-size:13px">'+(m.level||'\u2014')+'</td><td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="color:#e8a8a8;flex-shrink:0;cursor:pointer">'+m.name.replace(/-/g,' ')+'</span>'+renderSpreadTag(m.name,true)+'<span class="missed-badge">MISSED</span><span style="font-size:12px;color:#5a5a6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+missedShort+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:#8a8a9a">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
+        tables+='<tr class="missed-move-row" data-mtype="'+type+'" data-mcat="'+cat+'"><td data-lv="'+(m.level||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#8a6a6a;font-size:13px">'+(m.level||'\u2014')+'</td><td data-name="'+m.name.replace(/-/g,' ')+'"><div style="display:flex;align-items:baseline;gap:8px"><span class="move-name" onclick="goToMove(\''+m.name+'\')" onmouseenter="showMoveTip(event,\''+m.name+'\')" onmouseleave="hideTooltip()" style="color:#e8a8a8;flex-shrink:0;cursor:pointer">'+m.name.replace(/-/g,' ')+'</span>'+renderSpreadTag(m.name,true)+'<span class="missed-badge">MISSED</span><span style="font-size:12px;color:#5a5a6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+missedShort+'</span></div></td><td data-cat="'+cat+'" style="text-align:center">'+catIcon(cat)+'</td><td data-type="'+type+'">'+typeBadge(type,true)+'</td><td data-pow="'+(getMovePowerForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+pow+'</td><td data-acc="'+(getMoveAccForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right">'+acc+'</td><td class="hide-sm" data-pp="'+(getMovePPForGen(md)||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:13px;text-align:right;color:#8a8a9a">'+(getMovePPForGen(md)||'\u2014')+'</td></tr>';
       });
     }
     tables+='</tbody></table></div>';
@@ -4992,11 +5030,21 @@ async function refreshMovesSection(){
    break the moment a fourth category existed. */
 const MOVE_CAT_ORDER={physical:0,special:1,status:2};
 let moveSortKey='', moveSortDir=1;
-function sortMovesTable(th){
+/* [key, label, direction]: numbers high first, words A to Z, categories Physical, Special, Status. */
+const MOVE_SORT_CHOICES=[['name','Name',1],['type','Type',1],['cat','Category',1],['pow','Power',-1],['acc','Accuracy',-1],['pp','PP',-1],['lv','Level',1]];
+function sortMovesBy(k){
+  const c=MOVE_SORT_CHOICES.find(function(x){return x[0]===k});
+  if(!c)return;
+  document.querySelectorAll('.moves-list table.moves-table').forEach(function(t){
+    const th=t.querySelector('th.ms[data-k="'+k+'"]');
+    if(th)sortMovesTable(th,c[2]);
+  });
+}
+function sortMovesTable(th,dir){
   const table=th.closest('table');
   if(!table)return;
   const k=th.dataset.k;
-  moveSortDir = (moveSortKey===k) ? -moveSortDir : 1;
+  moveSortDir = dir!==undefined ? dir : (moveSortKey===k) ? -moveSortDir : 1;
   moveSortKey = k;
   const rows=[...table.querySelectorAll('tbody tr')];
   const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isNaN(n)?-1:n};
@@ -5029,19 +5077,19 @@ document.addEventListener('click',function(e){
    The "missed moves" separator row spans all columns and carries no type, so it is hidden while a
    filter is active - it labels a section that may now be empty. */
 function filterMovesByType(){
-  const sel=document.getElementById('moves-type-filter');
-  if(!sel)return;
-  const want=sel.value;
+  const sel=document.getElementById('moves-type-filter'),csel=document.getElementById('moves-cat-filter');
+  if(!sel&&!csel)return;
+  const wantType=sel?sel.value:'',wantCat=csel?csel.value:'',want=wantType||wantCat;
   let shown=0;
   document.querySelectorAll('.moves-list table.moves-table tbody tr').forEach(function(tr){
     const t=tr.getAttribute('data-mtype');
     if(t===null){ tr.style.display=want?'none':''; return; }   // section separator
-    const hit=!want||t===want;
+    const hit=(!wantType||t===wantType)&&(!wantCat||tr.getAttribute('data-mcat')===wantCat);
     tr.style.display=hit?'':'none';
     if(hit&&tr.closest('.moves-list')&&tr.closest('.moves-list').style.display!=='none')shown++;
   });
   const c=document.getElementById('moves-filter-count');
-  if(c)c.textContent=want?(shown===0?'no '+want+' moves in this tab':shown+' move'+(shown===1?'':'s')):'';
+  if(c)c.textContent=want?(shown===0?'no '+[wantType,wantCat].filter(Boolean).join(' ')+' moves in this tab':shown+' move'+(shown===1?'':'s')):'';
 }
 
 function switchMovesTab(btn,cat){
@@ -5650,7 +5698,7 @@ async function renderDetail(p){
       return '<button onclick="addToTeamFromDetail('+baseId+')" style="font-size:11px;font-weight:700;padding:5px 14px;border-radius:6px;border:1px solid '+borderC+';background:'+bgC+';color:#78C850;cursor:pointer;transition:all 0.15s" onmouseenter="this.style.background=\'rgba(120,200,80,0.25)\'" onmouseleave="this.style.background=\''+bgC+'\'">'+label+'</button>';
     })()+
     '<button onclick="addToCompare('+baseId+')" style="font-size:11px;font-weight:700;padding:5px 14px;border-radius:6px;border:1px solid rgba(104,144,240,0.3);background:rgba(104,144,240,0.1);color:#6890F0;cursor:pointer;transition:all 0.15s" onmouseenter="this.style.background=\'rgba(104,144,240,0.25)\'" onmouseleave="this.style.background=\'rgba(104,144,240,0.1)\'">Compare</button></div>'+
-    '<div id="forms-bar" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"></div>'+
+    '<div id="forms-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>'+
     outOfGenBanner+
     '<div class="detail-grid">'+
       '<div><div class="modal-header" style="margin-bottom:0"><img src="'+img+'" alt="'+p.name+'"><div>'+
@@ -5764,8 +5812,12 @@ async function renderDetail(p){
          nobody browsing Champions can ask, on every form pill, twice per Charizard. In Champions
          the pill says "Mega X"; the range is still on the hover for anyone who wants it. */
       const genNote=(fRange&&!isChampionsMode)?' <span style="font-size:9px;color:'+(isOutOfGen?'#F08030':'#5a5a6a')+';font-weight:600">('+fRange.label+')</span>':'';
-      const cls='form-pill'+(isCurrent?' fp-on':'')+(isOutOfGen?' fp-off':'');
-      return '<button class="'+cls+'" title="'+(isOutOfGen&&fRange?'Not available in this generation ('+fRange.label+')':pokeName(f.name))+'" onclick=\"showForm('+f.id+')\">'+f.label+genNote+'</button>';
+      /* Each form is a card with its picture (5.70: "lets make the alt forms and megas more prominent to
+         switch to"); a Mega is purple, Gigantamax gold, a regional form teal. */
+      const kind=/^mega/i.test(f.label)?' fp-mega':/gmax/i.test(f.label)?' fp-gmax':/^(alolan|galarian|hisuian|paldean)/i.test(f.label)?' fp-region':'';
+      const cls='form-pill'+kind+(isCurrent?' fp-on':'')+(isOutOfGen?' fp-off':'');
+      const fimg=typeof spriteFor==='function'?spriteFor(f.id,genNum):'';
+      return '<button class="'+cls+'" title="'+(isOutOfGen&&fRange?'Not available in this generation ('+fRange.label+')':pokeName(f.name))+'" onclick=\"showForm('+f.id+')\">'+(fimg?'<img src="'+fimg+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<span>'+f.label+genNote+'</span></button>';
     }).join('');
   });
 
@@ -6864,13 +6916,37 @@ function natCross(td){
    A defending type is scored by the BEST of the chosen attacking types, because in a battle you
    pick the move that works - the total is not a sum, it is a maximum. */
 const COVERAGE_SLOTS=4;
+/* The two calculators under the type chart pick types by clicking coloured buttons (5.70: "lets make the
+   bottom features of the type chart look better its a little plain"). The dropdowns stay, hidden, as the
+   state: a click fills the first empty one, a second click on a picked type clears it, and the same
+   run functions read them as before. Defending takes two types, attacking four. */
+function tgSelects(kind){return kind==='dl'?['dl-t1','dl-t2']:Array.from({length:COVERAGE_SLOTS},function(_,i){return 'cov-t'+i})}
+function typeGrid(kind,types){
+  return '<div class="tg-grid" id="tg-'+kind+'">'+types.map(function(t){
+    return '<button type="button" class="tg-btn" data-t="'+t+'" style="--c:'+(TC[t]||'#888')+'" onclick="tgToggle(\''+kind+'\',\''+t+'\')">'+t+'</button>'}).join('')+'</div>';
+}
+function tgToggle(kind,t){
+  const ids=tgSelects(kind),els=ids.map(function(id){return document.getElementById(id)}).filter(Boolean);
+  let picked=els.map(function(e){return e.value}).filter(Boolean);
+  if(picked.indexOf(t)>=0)picked=picked.filter(function(x){return x!==t});
+  else if(picked.length<els.length)picked.push(t);
+  else picked[picked.length-1]=t;   // full: the newest pick replaces the last
+  els.forEach(function(e,i){e.value=picked[i]||''});
+  if(kind==='dl')runDualLookup();else runCoverage();
+  tgSync(kind);
+}
+function tgSync(kind){
+  const picked=tgSelects(kind).map(function(id){const e=document.getElementById(id);return e?e.value:''}).filter(Boolean);
+  document.querySelectorAll('#tg-'+kind+' .tg-btn').forEach(function(b){b.classList.toggle('on',picked.indexOf(b.dataset.t)>=0)});
+}
 function renderCoverage(cd){
   const opts=cd.types.map(function(x){return '<option value="'+x+'">'+capName(x)+'</option>'}).join('');
   let h='<div class="dual-lookup cov-lookup">'
    +'<div class="dl-head">Attacking Type Calculator</div>'
-   +'<div class="dl-sub">Pick the types of your moves and see what they hit — and, more usefully, what they cannot.</div>';
+   +'<div class="dl-sub">Pick the types of your moves and see what they hit — and, more usefully, what they cannot.</div>'
+   +typeGrid('cov',cd.types);
   for(let i=0;i<COVERAGE_SLOTS;i++){
-    h+='<select id="cov-t'+i+'" class="filter-select" onchange="runCoverage()">'
+    h+='<select id="cov-t'+i+'" class="filter-select tg-hidden" onchange="runCoverage();tgSync(\'cov\')">'
       +'<option value="">Move '+(i+1)+'…</option>'+opts+'</select>';
   }
   h+='<div id="cov-out" class="dl-out"></div></div>';
@@ -6939,8 +7015,9 @@ function renderDualLookup(cd){
   return '<div class="dual-lookup">'
    +'<div class="dl-head">Defending Type Calculator</div>'
    +'<div class="dl-sub">Pick a defender\u2019s typing and every attacking type is resolved against it at once.</div>'
-   +'<select id="dl-t1" class="filter-select" onchange="runDualLookup()"><option value="">Type 1\u2026</option>'+opts()+'</select>'
-   +'<select id="dl-t2" class="filter-select" onchange="runDualLookup()"><option value="">Type 2 (optional)</option>'+opts()+'</select>'
+   +typeGrid('dl',cd.types)
+   +'<select id="dl-t1" class="filter-select tg-hidden" onchange="runDualLookup();tgSync(\'dl\')"><option value="">Type 1\u2026</option>'+opts()+'</select>'
+   +'<select id="dl-t2" class="filter-select tg-hidden" onchange="runDualLookup();tgSync(\'dl\')"><option value="">Type 2 (optional)</option>'+opts()+'</select>'
    +'<div id="dl-out" class="dl-out"></div></div>';
 }
 function runDualLookup(){
@@ -10285,8 +10362,10 @@ function switchTeamSub(sub){
   if(sub==='compare')renderCompare();
 }
 
+/* Up to six Pokémon side by side (5.70: "i want to be able to compare up to 6 pokemon at once"). */
+const COMPARE_MAX=6;
 async function addToCompare(id){
-  if(compareSlots.length>=4){
+  if(compareSlots.length>=COMPARE_MAX){
     // Replace oldest
     compareSlots.shift();
   }
@@ -10370,7 +10449,7 @@ function renderCompare(){
     sh+='<span onclick="removeCompareSlot('+s.id+')" style="cursor:pointer;color:#8a8a9a;font-size:14px;margin-left:4px">&#x2715;</span>';
     sh+='</div>';
   });
-  if(compareSlots.length<4){
+  if(compareSlots.length<COMPARE_MAX){
     sh+='<div onclick="startCompareSearch()" style="display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;border:1px dashed rgba(104,144,240,0.3);color:#6890F0;font-size:12px;cursor:pointer;font-weight:600;transition:all 0.15s" onmouseenter="this.style.background=\'rgba(104,144,240,0.1)\'" onmouseleave="this.style.background=\'none\'">+ Add Pok&#233;mon ('+compareSlots.length+'/4)</div>';
   }
   if(compareSlots.length>0){
@@ -10382,7 +10461,7 @@ function renderCompare(){
   
   const SN=['hp','attack','defense','special-attack','special-defense','speed'];
   const SL_C={hp:'HP',attack:'ATK',defense:'DEF','special-attack':'SPA','special-defense':'SPD',speed:'SPE'};
-  const colors=['#6890F0','#F85888','#78C850','#F8D030'];
+  const colors=['#6890F0','#F85888','#78C850','#F8D030','#A890F0','#F08030'];
   const allTypes2=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
   const genNum=getDataGenNum();
   const allTypes=genNum<2?allTypes2.filter(t=>t!=='dark'&&t!=='steel'&&t!=='fairy'):genNum<6?allTypes2.filter(t=>t!=='fairy'):allTypes2;

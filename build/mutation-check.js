@@ -477,6 +477,17 @@ const MUTATIONS = [
     "  if(rule.championsOnly&&!isChampionsMode)return false;\n", "", 1, 'test-regulations.js'],
   ['M230', "The type chart loses its Defense label",
     "DEFENSE: the type being hit", "the type being hit", 1, 'test-regulations.js'],
+  /* A Pokémon's page, Compare, the type calculators (5.70). */
+  ['M231', "The category menu is ignored",
+    "&&(!wantCat||tr.getAttribute('data-mcat')===wantCat)", "", 1, 'test-detail-page.js'],
+  ['M232', "Sort by Power puts the weakest first",
+    "['pow','Power',-1]", "['pow','Power',1]", 1, 'test-detail-page.js'],
+  ['M233', "Compare goes back to four",
+    "const COMPARE_MAX=6;", "const COMPARE_MAX=4;", 1, 'test-detail-page.js'],
+  ['M234', "Clicking a picked type no longer takes it off",
+    "  if(picked.indexOf(t)>=0)picked=picked.filter(function(x){return x!==t});\n  else if", "  if(false){}\n  else if", 1, 'test-detail-page.js'],
+  ['M235', "A Mega's page shows no moves again",
+    "return /-mega(-[xyz])?$|-primal$|-gmax$|-eternamax$/.test(n)||", "return ", 1, 'test-detail-page.js'],
   ['M201', "A link to the AI tab opens the Pokédex instead",
     "'tms','guide','trainers','ai','locations','run'", "'tms','guide','trainers','locations','run'", 1, 'test-ai-docs.js'],
   /* Radical Red (5.60). */

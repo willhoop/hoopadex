@@ -12,6 +12,43 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.70] - 2026-12-02
+
+### Added
+- **Sort and filter a Pokémon's moves from menus.** Asked for: *"lets allow sorting the moves on each
+  mon's page by type, special, physical, status, power, accuracy"*, *"you can click on it to do it but i
+  want a dropdown selection as well"*. Beside the type filter: a category menu (Physical, Special,
+  Status) and a sort menu (name, type, category, power, accuracy, PP, level). The column headers still
+  sort.
+- **Compare holds six Pokémon**, up from four. Asked for: *"i want to be able to compare up to 6 pokemon
+  at once"*.
+
+### Changed
+- **Forms and Megas are picture cards.** Asked for: *"lets make the alt forms and megas more prominent to
+  switch to"*. Each form shows its sprite and name; Megas are purple, Gigantamax orange, regional forms
+  teal, and the one on screen is highlighted.
+- **The type calculators pick types with coloured buttons.** Asked for: *"lets make the bottom features
+  of the type chart look better its a little plain"*. Click a type to pick it and again to drop it: two
+  for the defender, four for your moves.
+
+### Fixed
+- **A Mega had no moves.** Reported on Mega Salamence: *"we dont show moves for megas. it should be the
+  same as the base form pokemon"*. PokéAPI and the Champions data list moves under the base species
+  only. A Mega, Primal, Gigantamax or battle-only form now shows its base form's moves (62 for Mega
+  Salamence in Regulation M-C). A regional form keeps its own learnset.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- New `tests/test-detail-page.js` (15). Mutations M231–M235. **224 killed, 0 survived, 0 skipped.** 53
+  suites, 2,084 assertions, all passing.
+
+---
+
 ## [5.69] - 2026-12-02
 
 ### Changed

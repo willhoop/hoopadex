@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.11 · Last updated 2026-12-02 · HoopaDex v5.69**
+**Version 2.12 · Last updated 2026-12-02 · HoopaDex v5.70**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,18 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.24 Detail page, Compare, type calculators (5.70)
+
+- Move menus: `MOVE_SORT_CHOICES` lists `[key, label, direction]`. `sortMovesBy(key)` sorts every move
+  table through `sortMovesTable(th, dir)`. `filterMovesByType` reads `#moves-type-filter` and
+  `#moves-cat-filter`; each row has `data-mtype` and `data-mcat`.
+- Forms: each `.form-pill` has the form's sprite. `fp-mega`, `fp-gmax` and `fp-region` set its colour.
+- Compare: `COMPARE_MAX` is the limit. Add a colour to `colors` in `renderCompare` if you raise it.
+- Type calculators: `typeGrid(kind, types)` draws the buttons. `tgToggle` writes the hidden selects and
+  calls `runDualLookup` or `runCoverage`.
+- Shared moves: `sharesBaseMoves(name)` is true for Mega, Primal, Gigantamax, Eternamax and
+  `FORM_BATTLE_ONLY` forms. `getMovesForGen` then uses `baseSpeciesId(name)`.
 
 ## 4.23 Regulations tab (5.69)
 
