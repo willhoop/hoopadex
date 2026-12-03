@@ -103,7 +103,8 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
 
   /* Damage taken reads worst first. */
   /* The page's template, from its picture to the end of its innerHTML. */
-  const p0 = src.indexOf('const heroArt=artworkFor(p.id);');
+  const p0 = src.indexOf('const heroArt=img||artworkFor(p.id);');
+  if (p0 < 0) throw new Error('the page template moved');
   const page = src.slice(p0, src.indexOf("'</div>';", src.indexOf('detailEl.innerHTML=', p0)) + 8);
   const order = (page.match(/Damage taken<\/div>'\+([^']*?)\+'<\/section>'/) || [])[1];
   check(order === 'w4H+wH+rH+r4H+iH', 'damage taken runs ×4, ×2, ×½, ×¼, ×0', order);
@@ -126,7 +127,11 @@ const oneLine = n => { const m = src.match(new RegExp('function ' + n + '\\([^)]
     check((loader.match(/dropDetailSection\(el\)/g) || []).length === 3 && !/No Smogon sets available/.test(loader),
       'all three empty cases of the sets loader remove the section instead of saying so');
   }
-  check(/heroArt=artworkFor\(p\.id\)/.test(page) && /class="dx-sprite"/.test(page), 'the large artwork, with the in-game sprite beside it');
+  /* 5.78: "i want whatever generation we are on to be the sprite", "so gen 1 gets the white background guy". */
+  check(/const heroArt=img\|\|artworkFor\(p\.id\);/.test(page) && !/class="dx-sprite"/.test(page),
+    'the big picture is the selected game\'s own sprite (img, from periodArt), not artwork with a small sprite beside it');
+  check(/<img class="dx-art-img'\+\(heroPixel\?' dx-pixel':''\)\+'" src="'\+heroArt\+'"/.test(page) && /\.dx-art-img\.dx-pixel\{image-rendering:pixelated/.test(src),
+    'and a pixel sprite drawn large stays sharp');
   ['forms-bar', 'evo-container', 'moves-container', 'smogon-sets-container', 'encounter-locs-container', 'hack-where-container']
     .forEach(id => check(page.includes('id="' + id + '"'), 'the page still has #' + id + ' for its loader'));
 }
@@ -292,7 +297,9 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
   /* The Team Builder: "the colored cells seem inconsistent". */
   check(/class="tb-btn">Save team</.test(src) && /class="tb-btn">Open in calculator</.test(src), 'the Team Builder\'s buttons share one style');
   check(/class="rg-jump"[^>]*regOpenLaunch\(\)/.test(src), 'the Regulations page points to the launch changes');
-  check(/e\.stopPropagation\(\);\n  img\.src=img\.src\.replace\(\/\\\/versions/.test(src), 'a failed sprite is replaced once; the card\'s own handler does not also run');
+  check(/if\(img\.src\.indexOf\(SD_HOME\)===0\)\{[\s\S]{0,200}?img\.src=SPRITE_ROOT\+'other\/home\/'\+id\+'\.png';/.test(src),
+  'a Showdown render that does not exist falls back to the same Pokémon\'s PokeAPI render');
+check(/e\.stopPropagation\(\);\n  img\.src=img\.src\.replace\(\/\\\/versions/.test(src), 'a failed sprite is replaced once; the card\'s own handler does not also run');
 }
 
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------

@@ -12,6 +12,34 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.78] - 2026-12-02
+
+### Changed
+- **The big picture on a Pokémon's page is the selected game's own sprite.** Asked for: *"i want whatever
+  generation we are on to be the sprite"*, *"so gen 1 gets the white background guy"*. Generation I shows
+  Red/Blue's sprite, drawn large and kept sharp; Champions its 3D render. A game with no sprite set of its
+  own (Generations VIII and IX) shows the artwork. The artwork with a small sprite beside it, from 5.71, is
+  gone.
+
+### Fixed
+- **5.77 shipped with one planted fault its tests did not catch.** The publish was chained to the check
+  instead of waiting for it, so the result was read after the release. The fault (M171) broke the old
+  Champions sprite-set rule, which 5.77 had made unreachable - so breaking it changed nothing. That rule
+  is removed; M171 and M172 now guard the 3D-render fallback and keep the renders out of Scarlet/Violet.
+  Nothing a reader saw was wrong. The check is read before publishing from here on.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-site-design` +2. M171 and M172 re-pointed. **263 killed, 0 survived, 0 skipped.** 53 suites,
+  2,114 assertions, all passing.
+
+---
+
 ## [5.77] - 2026-12-02
 
 ### Changed

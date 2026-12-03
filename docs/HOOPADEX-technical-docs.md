@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.19 · Last updated 2026-12-02 · HoopaDex v5.77**
+**Version 2.20 · Last updated 2026-12-02 · HoopaDex v5.78**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,13 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.32 The page picture (5.78)
+
+- A Pokémon's page shows `periodArt(p)`, the selected game's sprite, as its large picture. `dx-pixel` keeps
+  a pixel sprite sharp. If the sprite fails, the image falls back to `artworkFor(id)`.
+- `spriteSetFor` no longer handles Champions. `periodSprite` returns `champHomeSprite(id)` first.
+- Read the result of `node build/mutation-check.js` before you run `build/publish.sh`. Do not chain them.
 
 ## 4.31 Champions renders, Fling, one-time encounters (5.77)
 

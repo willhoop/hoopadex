@@ -390,10 +390,12 @@ const MUTATIONS = [
     "+'.'+(SPRITE_EXT[set]||'png')", "+'.png'", 1, 'test-generation-tables.js'],
   ['M169', "A sprite is claimed for a Pokemon the game never had",
     "    if(set&&haveSprite(id,set))return SPRITE_ROOT", "    if(set)return SPRITE_ROOT", 1, 'test-generation-tables.js'],
-  ['M171', "Champions goes back to the official artwork",
-    "if(typeof isChampionsMode!=='undefined'&&isChampionsMode&&g===9)return 'generation-ix/champions';", "", 1, 'test-generation-tables.js'],
-  ['M172', "Champions' sprites leak into a Scarlet/Violet view",
-    "&&isChampionsMode&&g===9)return 'generation-ix/champions';", "&&g===9)return 'generation-ix/champions';", 1, 'test-generation-tables.js'],
+  /* M171 and M172 guarded the generation-ix/champions sprite set, retired in 5.77 (M171 survived the 5.77 run:
+     Champions no longer reached that line, so breaking it changed nothing). They now guard what replaced it. */
+  ['M171', "A Showdown render that does not exist stays a broken image",
+    "    img.src=SPRITE_ROOT+'other/home/'+id+'.png';\n", "", 1, 'test-site-design.js'],
+  ['M172', "Champions' 3D renders leak into a Scarlet/Violet view",
+    "if(typeof isChampionsMode!=='undefined'&&isChampionsMode&&g===9)return champHomeSprite(id);", "if(g===9)return champHomeSprite(id);", 1, 'test-generation-tables.js'],
   // 5.55: ROM hacks.
   ['M173', "A hack's types are ignored, so Renegade Platinum's Ninetales reads as plain Fire",
     "if(hr&&genNum===getDataGenNum())return hr[0].slice();", "", 1, 'test-romhacks.js'],
