@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.76 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.77 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -338,6 +338,8 @@ body.scrolled .logo-text{font-size:19px}
    olive, Normal as brown) and a dual type showed only its first type. The type pills already say the
    type, so the card behind them is the same for every Pokemon. The type colour shows only on hover. */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+.tb-btn{padding:6px 13px;border-radius:9px;border:1px solid var(--border2);background:var(--card-bg);color:var(--text2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;transition:background .15s,border-color .15s,color .15s}
+.tb-btn:hover{background:var(--hover2);border-color:var(--border3);color:var(--text)}
 .dex-view-toggle{display:flex;border:1px solid var(--border2);border-radius:12px;overflow:hidden;flex:0 0 auto}
 .dex-view-toggle button{font-family:inherit;font-size:13px;font-weight:700;padding:0 14px;border:none;background:transparent;color:var(--text4);cursor:pointer}
 .dex-view-toggle button.active{background:var(--hover2);color:var(--text)}
@@ -684,9 +686,15 @@ body.scrolled .logo-text{font-size:19px}
 .type-table tr.tc-hi td.cell,.type-table td.cell.tc-hi{box-shadow:inset 0 0 0 9999px rgba(255,255,255,0.07)}
 .type-table tr.tc-hi td.row-header .tc-pill,.type-table th.col-header.tc-hi .tc-pill{outline:2px solid var(--text);outline-offset:-1px}
 /* Solid fills - the glyph still carries the value, so colour reinforces rather than encodes. */
-.tc-ax-top{font-size:13px;font-weight:800;letter-spacing:.8px;color:#F08030;text-align:center;margin:4px 0 4px 60px}
-.tc-ax-wrap{display:flex;align-items:stretch;gap:6px}
-.tc-ax-left{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:800;letter-spacing:.8px;color:#6890F0;text-align:center;white-space:nowrap}
+.tc-axes{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.tc-ax-top{font-size:13px;font-weight:800;letter-spacing:.6px;color:#F08030}
+.tc-ax-left{font-size:13px;font-weight:800;letter-spacing:.6px;color:#6890F0}
+.tc-ax-wrap{display:block}
+.tc-readout{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:62px;padding:12px 18px;margin:4px 0 10px;border-radius:14px;background:var(--card-bg);border:1px solid var(--border2)}
+.tc-readout .type-badge{font-size:16px;padding:6px 16px}
+.tc-ro-arrow{font-size:22px;color:var(--text3);font-weight:800}
+.tc-ro-res{font-size:22px;font-weight:900}
+.tc-ro-hint{font-size:14px;color:var(--text4)}
 .tc-cn{font-size:9px;font-weight:800}.tc-cn-d{color:#F08030}.tc-cn-o{color:#6890F0}
 .type-table td.cell.eff-2{background:var(--eff-up-solid);color:#eef2f7;border-color:var(--eff-up-solid)}
 .type-table td.cell.eff-half{background:var(--eff-dn-solid);color:#f7eeee;border-color:var(--eff-dn-solid)}
@@ -824,14 +832,15 @@ body.scrolled .logo-text{font-size:19px}
 .dl-badges{display:flex;flex-wrap:wrap;gap:5px}
 .dl-none{font-size:12px;color:var(--text4);font-style:italic}
 .cov-lookup{margin-top:18px}
-.dual-lookup{border-left:4px solid #6890F0}
-.cov-lookup{border-left-color:#F08030}
+/* Plain panels (5.77): "and the highlights on the left side". */
+.dual-lookup,.cov-lookup{border-left:1px solid var(--border2)}
 .tg-hidden{display:none!important}
 .tg-grid{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin:4px 0 2px}
+/* Solid type colours (5.77): "i dont like the transparent cells here". A picked type gets a ring and lifts. */
 .tg-btn{font-family:inherit;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;min-width:86px;padding:7px 10px;border-radius:20px;cursor:pointer;
-  border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--text2);transition:all .12s}
-.tg-btn:hover{background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--text)}
-.tg-btn.on{background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 2px var(--text) inset;transform:scale(1.06)}
+  border:none;background:var(--c);color:var(--tc-ink,#fff);transition:transform .12s,box-shadow .12s,filter .12s}
+.tg-btn:hover{filter:brightness(1.12)}
+.tg-btn.on{box-shadow:0 0 0 3px var(--bg1),0 0 0 6px var(--text);transform:scale(1.06)}
 .cov-verdict{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;margin-bottom:14px;max-width:80ch}
 .cov-gap{background:color-mix(in srgb,var(--eff-dn) 10%,transparent);border:1px solid color-mix(in srgb,var(--eff-dn) 35%,transparent);color:var(--text2)}
 .cov-clean{background:color-mix(in srgb,var(--eff-up) 10%,transparent);border:1px solid color-mix(in srgb,var(--eff-up) 35%,transparent);color:var(--text2)}
@@ -1202,6 +1211,8 @@ body.light .hidden-pill{background:#6d3488;border-color:#6d3488;color:#fff}
 .rg-list{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--text2)}
 .rg-plus{color:#4caf50;font-weight:700;margin-right:6px}.rg-minus{color:#e05555;font-weight:700;margin-right:6px}
 .rg-none{font-size:12px;color:var(--text5)}
+.rg-jump{margin-left:auto;font-size:13px;font-weight:800;color:var(--text2);text-decoration:none;padding:5px 12px;border:1px solid var(--border2);border-radius:99px}
+.rg-jump:hover{color:var(--text);border-color:var(--border3)}
 .rg-more{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
 .rg-more>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--text2);list-style-position:inside}
 .rg-more>summary span{font-weight:600;color:var(--text4);margin-left:8px;font-size:12px}
@@ -1411,6 +1422,7 @@ button,select,input{touch-action:manipulation}
 <button class="tab-btn" data-sub="speed" onclick="openOtherSub('speed')">Speed Tiers</button>
 <button class="tab-btn" data-sub="bulk" onclick="openOtherSub('bulk')">Bulk</button>
 <button class="tab-btn" data-sub="evs" onclick="openOtherSub('evs')">EV Training</button>
+<button class="tab-btn" data-opens="ai" onclick="closeTabMenus();switchTab('ai')">Trainer AI</button>
 </div></div>
 <button class="tab-btn" onclick="openUSearch()" id="tab-search" title="Search" style="padding:8px 14px;line-height:1;display:flex;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
 </div>
@@ -1546,12 +1558,12 @@ button,select,input{touch-action:manipulation}
 <button class="tab-btn" id="team-sub-compare" onclick="switchTeamSub('compare')">Compare Pok&#233;mon</button>
 <div style="flex:1"></div>
 <select id="team-load-select" onchange="onTeamLoadSelect()" class="filter-select" style="max-width:190px;font-size:11px;padding:5px 8px;margin-right:6px"><option value="">No saved teams</option></select>
-<button id="team-delete-btn" onclick="onTeamDelete()" title="Delete the selected saved team" style="display:none;padding:5px 9px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text4);font-size:11px;cursor:pointer;margin-right:6px">Delete</button>
-<button onclick="saveNamedTeam()" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(120,200,80,0.3);background:rgba(120,200,80,0.08);color:#78C850;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px">Save team</button>
-<button onclick="copyTeamPaste()" style="padding:5px 12px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;margin-right:6px">Copy paste</button>
-<button onclick="openInShowdownCalc()" title="Copies the paste, then opens the Showdown calculator - paste it into their Import box" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(104,144,240,0.3);background:rgba(104,144,240,0.08);color:#6890F0;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px">Showdown calc ↗</button>
-<button id="team-import-btn" onclick="togglePasteBox()" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(104,144,240,0.3);background:rgba(104,144,240,0.08);color:#6890F0;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px">Import paste</button>
-<button id="team-clear-all-btn" onclick="clearAllTeam()" style="display:none;padding:5px 12px;border-radius:8px;border:1px solid rgba(248,88,136,0.3);background:rgba(248,88,136,0.08);color:#F85888;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s">Clear All</button>
+<button id="team-delete-btn" onclick="onTeamDelete()" title="Delete the selected saved team" class="tb-btn" style="display:none">Delete</button>
+<button onclick="saveNamedTeam()" class="tb-btn">Save team</button>
+<button onclick="copyTeamPaste()" class="tb-btn">Copy paste</button>
+<button onclick="openInShowdownCalc()" title="Copies your team, then opens the Damage Calculator - paste it into its Import box" class="tb-btn">Open in calculator</button>
+<button id="team-import-btn" onclick="togglePasteBox()" class="tb-btn">Import paste</button>
+<button id="team-clear-all-btn" onclick="clearAllTeam()" class="tb-btn" style="display:none">Clear All</button>
 </div>
 <div id="team-builder-sub">
 <div id="team-store-status" style="font-size:12px;min-height:16px;margin-bottom:6px;color:var(--text3)"></div>
@@ -2404,7 +2416,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.76';
+const APP_VERSION='5.77';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -2610,7 +2622,11 @@ function syncTabMenus(){
     /* Other (5.75: "i feel like other should have a drop down like battle does") is a tab of its own whose
        button opens a menu of its pages. Its button carries the tab's id, so switchTab and the tab
        visibility rules work on it unchanged; the menu simply follows it. */
-    if(m.dataset.tab){const own=document.getElementById('tab-'+m.dataset.tab);m.style.display=own&&own.style.display==='none'?'none':'';return}
+    if(m.dataset.tab){const own=document.getElementById('tab-'+m.dataset.tab);m.style.display=own&&own.style.display==='none'?'none':'';
+      /* lit while one of the tabs it opens is showing (Trainer AI) */
+      const opened=[].slice.call(m.querySelectorAll('[data-opens]')).some(function(b){return typeof currentTab!=='undefined'&&currentTab===b.dataset.opens&&b.style.display!=='none'});
+      if(own&&opened)own.classList.add('active');
+      return}
     const kids=[].slice.call(m.querySelectorAll('.tab-btn'));
     const btn=m.querySelector('.tab-menu-btn');
     if(btn)btn.classList.toggle('active',kids.some(function(b){return b.classList.contains('active')}));
@@ -2664,7 +2680,14 @@ function applyTabVisibility(){
     const btn=document.getElementById('tab-'+tab);
     if(btn)btn.style.display=isTabRelevant(tab)?'':'none';
   }
+  /* Trainer AI for Generations III and IV lives under Other (5.77: "move trainer ai for older gens into the
+     other tab that wont be clicked on that often"). A ROM hack keeps it on the top row, beside its trainers. */
+  const aiTop=document.getElementById('tab-ai'),aiMenu=document.querySelector('#tab-menu-other [data-opens="ai"]');
+  const aiHere=isTabRelevant('ai'),hack=typeof isRomHack!=='undefined'&&isRomHack;
+  if(aiTop)aiTop.style.display=aiHere&&hack?'':'none';
+  if(aiMenu)aiMenu.style.display=aiHere&&!hack?'':'none';
   syncTabMenus();
+  if(typeof syncOtherSubs==='function')syncOtherSubs();
   // 2.2 hid the generation filter in Champions mode on the grounds that it was meaningless there.
   // It was not meaningless, it was broken - applyFilters() ignored it - and hiding it treated the
   // symptom. Now that it filters, it stays visible: the roster is cross-generational, so asking
@@ -3755,7 +3778,7 @@ const REG_ABILITY_CHANGES={"reg-ma->reg-mb":[],"reg-mb->reg-mc":[],"reg-mc->reg-
 /* What Champions changed from Scarlet/Violet at launch, for the Regulations page. Move numbers, tags and the
    moves whose effect changed come from Showdown (the words for an effect are CHAMP_MOVE_TEXT); the battle rules
    and the one ability change come from Game8 (LAUNCH_NOTES in the generator), checked against Showdown. */
-const CHAMP_LAUNCH_CHANGES={"moves":[{"move":"Anchor Shot","field":"basePower","from":80,"to":90},{"move":"Apple Acid","field":"basePower","from":80,"to":90},{"move":"Astral Barrage","field":"basePower","from":120,"to":110},{"move":"Baneful Bunker","field":"pp","from":10,"to":5},{"move":"Beak Blast","field":"basePower","from":100,"to":120},{"move":"Beak Blast","field":"pp","from":15,"to":5},{"move":"Blood Moon","field":"basePower","from":140,"to":130},{"move":"Bolt Beak","field":"basePower","from":85,"to":80},{"move":"Bone Rush","field":"basePower","from":25,"to":30},{"move":"Clangorous Soul","field":"accuracy","from":100,"to":true},{"move":"Crabhammer","field":"accuracy","from":90,"to":95},{"move":"Dragon Hammer","field":"basePower","from":90,"to":100},{"move":"Fire Lash","field":"basePower","from":80,"to":90},{"move":"First Impression","field":"basePower","from":90,"to":100},{"move":"Fishious Rend","field":"basePower","from":85,"to":80},{"move":"Gear Grind","field":"basePower","from":50,"to":60},{"move":"Gear Grind","field":"accuracy","from":85,"to":90},{"move":"Grav Apple","field":"basePower","from":80,"to":90},{"move":"Growth","field":"type","from":"Normal","to":"Grass"},{"move":"Hyper Drill","field":"basePower","from":100,"to":120},{"move":"Infernal Parade","field":"basePower","from":60,"to":65},{"move":"King's Shield","field":"pp","from":10,"to":5},{"move":"Make It Rain","field":"accuracy","from":100,"to":95},{"move":"Meteor Assault","field":"basePower","from":150,"to":170},{"move":"Mountain Gale","field":"basePower","from":100,"to":120},{"move":"Night Daze","field":"basePower","from":85,"to":90},{"move":"Night Slash","field":"pp","from":15,"to":20},{"move":"Nihil Light","field":"pp","from":10,"to":5},{"move":"Obstruct","field":"pp","from":10,"to":5},{"move":"Protect","field":"pp","from":10,"to":5},{"move":"Psyshield Bash","field":"basePower","from":70,"to":90},{"move":"Purify","field":"pp","from":20,"to":5},{"move":"Revelation Dance","field":"basePower","from":90,"to":100},{"move":"Sandstorm","field":"pp","from":10,"to":5},{"move":"Shell Trap","field":"pp","from":5,"to":10},{"move":"Slash","field":"basePower","from":70,"to":80},{"move":"Snap Trap","field":"type","from":"Grass","to":"Steel"},{"move":"Snipe Shot","field":"basePower","from":80,"to":85},{"move":"Snowscape","field":"pp","from":10,"to":5},{"move":"Spiky Shield","field":"pp","from":10,"to":5},{"move":"Spin Out","field":"pp","from":5,"to":10},{"move":"Spirit Shackle","field":"basePower","from":80,"to":90},{"move":"Syrup Bomb","field":"accuracy","from":85,"to":90},{"move":"Triple Dive","field":"basePower","from":30,"to":35},{"move":"Trop Kick","field":"basePower","from":70,"to":85}],"tags":[{"move":"Crush Claw","add":["slicing"],"remove":[]},{"move":"Dire Claw","add":["slicing"],"remove":[]},{"move":"Double Shock","add":["punch"],"remove":[]},{"move":"Dragon Cheer","add":["sound"],"remove":[]},{"move":"Dragon Claw","add":["slicing"],"remove":[]},{"move":"Howl","add":["bypasssub"],"remove":[]},{"move":"Metal Claw","add":["slicing"],"remove":[]},{"move":"Shadow Claw","add":["slicing"],"remove":[]}],"effects":["belch","direclaw","disable","encore","freezedry","ironhead","makeitrain","milkdrink","moonblast","saltcure","stuffcheeks","toxicthread"],"abilitiesNew":["Dragonize","Eelevate","Fire Mane","Mega Sol","Piercing Drill","Spicy Spray"],"abilitiesChanged":[{"name":"Unseen Fist","change":"Contact moves still hit through Protect and similar moves, but deal only 1/4 damage."}],"rules":["Paralysis: a paralysed Pokémon cannot move 12.5% of the time, down from 25%.","Freeze: a frozen Pokémon always thaws by its third turn.","Rest: the user sleeps for 3 turns, up from 2.","Timer: a battle that runs out of time is a draw; remaining Pokémon and HP no longer decide it."]};
+const CHAMP_LAUNCH_CHANGES={"moves":[{"move":"Anchor Shot","field":"basePower","from":80,"to":90},{"move":"Apple Acid","field":"basePower","from":80,"to":90},{"move":"Astral Barrage","field":"basePower","from":120,"to":110},{"move":"Baneful Bunker","field":"pp","from":10,"to":5},{"move":"Beak Blast","field":"basePower","from":100,"to":120},{"move":"Beak Blast","field":"pp","from":15,"to":5},{"move":"Blood Moon","field":"basePower","from":140,"to":130},{"move":"Bolt Beak","field":"basePower","from":85,"to":80},{"move":"Bone Rush","field":"basePower","from":25,"to":30},{"move":"Clangorous Soul","field":"accuracy","from":100,"to":true},{"move":"Crabhammer","field":"accuracy","from":90,"to":95},{"move":"Dragon Hammer","field":"basePower","from":90,"to":100},{"move":"Fire Lash","field":"basePower","from":80,"to":90},{"move":"First Impression","field":"basePower","from":90,"to":100},{"move":"Fishious Rend","field":"basePower","from":85,"to":80},{"move":"Gear Grind","field":"basePower","from":50,"to":60},{"move":"Gear Grind","field":"accuracy","from":85,"to":90},{"move":"Grav Apple","field":"basePower","from":80,"to":90},{"move":"Growth","field":"type","from":"Normal","to":"Grass"},{"move":"Hyper Drill","field":"basePower","from":100,"to":120},{"move":"Infernal Parade","field":"basePower","from":60,"to":65},{"move":"King's Shield","field":"pp","from":10,"to":5},{"move":"Make It Rain","field":"accuracy","from":100,"to":95},{"move":"Meteor Assault","field":"basePower","from":150,"to":170},{"move":"Mountain Gale","field":"basePower","from":100,"to":120},{"move":"Night Daze","field":"basePower","from":85,"to":90},{"move":"Night Slash","field":"pp","from":15,"to":20},{"move":"Nihil Light","field":"pp","from":10,"to":5},{"move":"Obstruct","field":"pp","from":10,"to":5},{"move":"Protect","field":"pp","from":10,"to":5},{"move":"Psyshield Bash","field":"basePower","from":70,"to":90},{"move":"Purify","field":"pp","from":20,"to":5},{"move":"Revelation Dance","field":"basePower","from":90,"to":100},{"move":"Sandstorm","field":"pp","from":10,"to":5},{"move":"Shell Trap","field":"pp","from":5,"to":10},{"move":"Slash","field":"basePower","from":70,"to":80},{"move":"Snap Trap","field":"type","from":"Grass","to":"Steel"},{"move":"Snipe Shot","field":"basePower","from":80,"to":85},{"move":"Snowscape","field":"pp","from":10,"to":5},{"move":"Spiky Shield","field":"pp","from":10,"to":5},{"move":"Spin Out","field":"pp","from":5,"to":10},{"move":"Spirit Shackle","field":"basePower","from":80,"to":90},{"move":"Syrup Bomb","field":"accuracy","from":85,"to":90},{"move":"Triple Dive","field":"basePower","from":30,"to":35},{"move":"Trop Kick","field":"basePower","from":70,"to":85}],"tags":[{"move":"Crush Claw","add":["slicing"],"remove":[]},{"move":"Dire Claw","add":["slicing"],"remove":[]},{"move":"Double Shock","add":["punch"],"remove":[]},{"move":"Dragon Cheer","add":["sound"],"remove":[]},{"move":"Dragon Claw","add":["slicing"],"remove":[]},{"move":"Howl","add":["bypasssub"],"remove":[]},{"move":"Metal Claw","add":["slicing"],"remove":[]},{"move":"Shadow Claw","add":["slicing"],"remove":[]}],"effects":["belch","direclaw","disable","encore","freezedry","ironhead","makeitrain","milkdrink","moonblast","saltcure","stuffcheeks","toxicthread"],"abilitiesNew":["Dragonize","Eelevate","Fire Mane","Mega Sol","Piercing Drill","Spicy Spray"],"abilitiesChanged":[{"name":"Unseen Fist","change":"Contact moves still hit through Protect and similar moves, but deal only 1/4 damage."}],"rules":["Paralysis: a paralysed Pokémon cannot move 12.5% of the time, down from 25%.","Freeze: a frozen Pokémon always thaws by its third turn.","Sleep: a sleeping Pokémon misses at most 2 turns, down from 3, and wakes by its third. Rest still sleeps exactly 2.","Timer: a battle that runs out of time is a draw; remaining Pokémon and HP no longer decide it."]};
 /* Forms and Megas each regulation added, by Showdown name: a new Mega of an existing species, or another
    form of a new one (all three Tatsugiri), which the species roster alone does not show. */
 const REG_FORMS_ADDED={"reg-mb->reg-mc":["Absol-Mega-Z","Baxcalibur-Mega","Garchomp-Mega-Z","Golisopod-Mega","Indeedee-F","Lucario-Mega-Z","Persian-Alola","Salamence-Mega","Squawkabilly-Blue","Squawkabilly-White","Squawkabilly-Yellow","Toxtricity-Low-Key"],"reg-mc->reg-md":["Greninja-Bond","Heatran-Mega","Latias-Mega","Latios-Mega","Tatsugiri-Curly-Mega","Tatsugiri-Droopy","Tatsugiri-Droopy-Mega","Tatsugiri-Stretchy","Tatsugiri-Stretchy-Mega"]};
@@ -6420,6 +6443,7 @@ async function loadDetailEncounters(pokemonId){
     if(!byLoc[clean])byLoc[clean]={methods:[],raw:rawBase};
     const existing=byLoc[clean].methods.find(x=>x.method===e.method);
     if(existing){
+      existing.count=(existing.count||1)+1;
       existing.chance+=e.chance;
       existing.minLevel=Math.min(existing.minLevel,e.minLevel);
       existing.maxLevel=Math.max(existing.maxLevel,e.maxLevel);
@@ -6435,7 +6459,7 @@ async function loadDetailEncounters(pokemonId){
     const methodStr=data.methods.map(m=>{
       const label=ML[m.method]||m.method.replace(/-/g,' ');
       const lvl=m.minLevel===m.maxLevel?'Lv'+m.minLevel:'Lv'+m.minLevel+'&#x2013;'+m.maxLevel;
-      return '<span style="font-size:10px;color:var(--text3)">'+label+' '+lvl+' <span style="color:'+(m.chance>=20?'#78C850':m.chance>=5?'#F8D030':'#F85888')+'">'+m.chance+'%</span></span>';
+      return '<span style="font-size:10px;color:var(--text3)">'+label+' '+lvl+' <span style="color:'+(m.chance>=20?'#78C850':m.chance>=5?'#F8D030':'#F85888')+'">'+encChanceText(m.method,m.chance,m.count)+'</span></span>';
     }).join(', ');
     // Use raw location name to find matching parent location in locAllAreas
     const rawName=data.raw;
@@ -6559,9 +6583,27 @@ function switchTab(tab){
 }
 
 let currentOtherSub='priority';
+/* Which Other pages apply here (5.77). Phys / Spec Split: "lets put the physical special split page only
+   in gens 1-4". EV Training: "no need for ev training in champions" - Champions has Stat Points, not EVs. */
+function otherSubRelevant(k){
+  const champ=typeof isChampionsMode!=='undefined'&&isChampionsMode;
+  if(k==='split')return !champ&&getDataGenNum()<=4;
+  if(k==='evs')return !champ;
+  return true;
+}
+function syncOtherSubs(){
+  ['priority','split','speed','bulk','evs'].forEach(function(k){
+    const on=otherSubRelevant(k);
+    const row=document.getElementById('other-sub-'+k);if(row)row.style.display=on?'':'none';
+    document.querySelectorAll('#tab-menu-other [data-sub="'+k+'"]').forEach(function(b){b.style.display=on?'':'none'});
+  });
+  if(!otherSubRelevant(currentOtherSub))currentOtherSub='priority';
+}
 /* A page picked from the Other menu: open the tab, then the page. */
 function openOtherSub(sub){closeTabMenus();switchTab('other');switchOtherSub(sub)}
 function switchOtherSub(sub){
+  syncOtherSubs();
+  if(!otherSubRelevant(sub))sub='priority';
   currentOtherSub=sub;
   /* EV Training moved in here from the top-level nav. It is a build-planning tool like Speed Tiers
      and Bulk, not a way of browsing the dex, and the top row had grown to eleven tabs. */
@@ -6943,7 +6985,10 @@ function renderRegulationChanges(){
   const diffs=regulationDiffs();
   // The learnset comparison needs the learnset export; ask once and re-render when it lands.
   if(!champLS)ensureChampLS().then(function(){renderRegulationChanges()}).catch(function(){});
-  let h='<div class="hack-panel-head"><span class="section-label" style="margin:0">Regulation changes</span><span class="hack-meta">What each new regulation added and took away</span></div>';
+  /* The launch card is last, under every regulation: "still havent documented the make it rain nerf". It
+     was there, folded at the bottom; the header now points to it. */
+  let h='<div class="hack-panel-head"><span class="section-label" style="margin:0">Regulation changes</span><span class="hack-meta">What each new regulation added and took away</span>'+
+    '<a class="rg-jump" href="#regs" onclick="event.preventDefault();regOpenLaunch()">What Champions changed from Scarlet/Violet \u2193</a></div>';
   if(!diffs.length){el.innerHTML=h+'<div class="hack-note">Only one regulation is on record.</div>';return}
   diffs.forEach(function(d){
     const net=d.size-d.prevSize,key=d.from.key+'->'+d.to.key;
@@ -7000,6 +7045,11 @@ function renderRegulationChanges(){
    no regulation card could show it, because every card compares one regulation with the one before.
    CHAMP_LAUNCH_CHANGES is generated and checked against Game8; the words for a move's new effect are the
    same CHAMP_MOVE_TEXT the move pages use. */
+function regOpenLaunch(){
+  const c=document.querySelector('.rg-launch');if(!c)return;
+  const d=c.querySelector('details');if(d)d.open=true;
+  c.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function regLaunchCard(){
   if(typeof CHAMP_LAUNCH_CHANGES==='undefined')return '';
   const L=CHAMP_LAUNCH_CHANGES;
@@ -7214,15 +7264,19 @@ function renderTC(){
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const pill=(t)=>'<span class="tc-pill" style="'+tcStyle(t)+'">'+(abbr[t]||t.slice(0,3))+'</span>';
   const key=(sw,label)=>'<span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;'+sw+'"></span><span style="color:var(--text3)">'+label+'</span></span>';
-  let h='<div style="font-size:11px;margin-bottom:6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+'<span style="color:#5DBB3E;font-weight:700">'+genLabel+'</span>'+key('background:color-mix(in srgb,var(--eff-up) 22%,transparent);border:1px solid var(--eff-up)','×2 super effective')+key('background:color-mix(in srgb,var(--eff-dn) 20%,transparent);border:1px solid var(--eff-dn)','×0.5 not very effective')+key('background:var(--eff-zero)','×0 immune')+'<span style="color:var(--text5)">blank = ×1 neutral</span>'
+  let h='<div style="font-size:11px;margin-bottom:6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+'<span style="color:#5DBB3E;font-weight:700">'+genLabel+'</span>'+key('background:var(--eff-up-solid)','×2 super effective')+key('background:var(--eff-dn-solid)','×0.5 not very effective')+key('background:var(--eff-zero)','×0 immune')+'<span style="color:var(--text5)">blank = ×1 neutral</span>'
     /* The hover readout lands here rather than in a floating box over the grid. A tooltip that
        covers the table it describes is worse than no tooltip: the old one was a bold 14px panel
        pinned above the cursor, and on an 18x18 matrix it sat on top of the very cells being
        scanned. The crosshair already says WHICH cell you are on, so this only has to name it -
        and it can live in one fixed place where it never occludes anything. */
-    +'<span id="tc-readout" style="margin-left:auto;font-weight:700;white-space:nowrap"></span></div>';
+    +'</div>';
+  /* The readout (5.77): "lets make the top right pop up much bigger and prominent". A panel of its own above
+     the grid, in one fixed place so it never covers a cell, naming both types and the result in large type. */
+  h+='<div id="tc-readout" class="tc-readout"><span class="tc-ro-hint">Point at a square to see how one type hits another</span></div>';
   /* The axes, named in words (5.69: "make the type chart label the axes offense and defense very clearly"). */
-  h+='<div class="tc-ax-top">DEFENSE: the type being hit &#x2192;</div><div class="tc-ax-wrap"><div class="tc-ax-left">OFFENSE: the attacking type &#x2193;</div>';
+  /* Both axes read left to right (5.77): "i dont like the vertical text of offense label". */
+  h+='<div class="tc-axes"><span class="tc-ax-left">OFFENSE: the attacking type, down the side &#x2193;</span><span class="tc-ax-top">DEFENSE: the type being hit, across the top &#x2192;</span></div><div class="tc-ax-wrap">';
   h+='<table class="type-table"><thead><tr><th class="corner"><span class="tc-cn tc-cn-d">DEF &#x2192;</span><br><span class="tc-cn tc-cn-o">OFF &#x2193;</span></th>';
   cd.types.forEach((t,ci)=>{h+='<th class="col-header" data-col="'+ci+'">'+pill(t)+'</th>'});
   h+='</tr></thead><tbody>';
@@ -7277,7 +7331,7 @@ const COVERAGE_SLOTS=4;
 function tgSelects(kind){return kind==='dl'?['dl-t1','dl-t2']:Array.from({length:COVERAGE_SLOTS},function(_,i){return 'cov-t'+i})}
 function typeGrid(kind,types){
   return '<div class="tg-grid" id="tg-'+kind+'">'+types.map(function(t){
-    return '<button type="button" class="tg-btn" data-t="'+t+'" style="--c:'+(TC[t]||'#888')+'" onclick="tgToggle(\''+kind+'\',\''+t+'\')">'+t+'</button>'}).join('')+'</div>';
+    return '<button type="button" class="tg-btn" data-t="'+t+'" style="--c:'+(TC[t]||'#888')+';'+tcStyle(t)+'" onclick="tgToggle(\''+kind+'\',\''+t+'\')">'+t+'</button>'}).join('')+'</div>';
 }
 function tgToggle(kind,t){
   const ids=tgSelects(kind),els=ids.map(function(id){return document.getElementById(id)}).filter(Boolean);
@@ -7520,7 +7574,7 @@ function showChartTip(e,atk,def,effVal){
   else{label='neutral (1&#xD7;)';color='var(--text3)'}
   const atkColor=TC[atk.toLowerCase()]||'#aaa';
   const defColor=TC[def.toLowerCase()]||'#aaa';
-  chartTipEl.innerHTML='<span style="color:'+atkColor+'">'+atk+'</span> &#x2192; <span style="color:'+defColor+'">'+def+'</span> : <span style="color:'+color+'">'+label+'</span>';
+  chartTipEl.innerHTML='<span class="type-badge" style="'+tcStyle(atk.toLowerCase())+'">'+atk+'</span><span class="tc-ro-arrow">&#x2192;</span><span class="type-badge" style="'+tcStyle(def.toLowerCase())+'">'+def+'</span><span class="tc-ro-res" style="color:'+color+'">'+label+'</span>';
   /* Write into the legend strip instead of a floating panel over the grid. The old box was pinned
      40px above the cursor, so on an 18x18 matrix it covered the cells being scanned - it hid the
      answer to show the caption. The readout sits at the end of the legend, in one fixed place,
@@ -7532,7 +7586,7 @@ function showChartTip(e,atk,def,effVal){
 function hideChartTip(){
   if(chartTipEl)chartTipEl.style.display='none';
   const out=document.getElementById('tc-readout');
-  if(out)out.innerHTML='';
+  if(out)out.innerHTML='<span class="tc-ro-hint">Point at a square to see how one type hits another</span>';
 }
 
 /* ── Bulk: when to put Stat Points into a defence instead of HP ──────────────────────────
@@ -9839,6 +9893,15 @@ function switchLocSubtab(btn,idx){
   renderLocSubtab(idx);
 }
 
+/* A one-time encounter - a gift, a static Pokemon, one you wake with the Poke Flute - is listed by PokeAPI
+   at 100% each. Two of them in one place (Team Magma Hideout's two Electrode) were added up and shown as
+   "200%" (5.77). They are counted instead: "2 encounters". A chance only means something for the random
+   kinds - grass, water, fishing. */
+const ENC_ONE_OFF=/^(static|only-one|gift|gift-egg|pokeflute|squirt-bottle|wailmer-pail|devon-scope|island-scan|roaming-grass|roaming-water)$/;
+function encChanceText(method,chance,count){
+  if(ENC_ONE_OFF.test(method||''))return (count||1)>1?(count+' encounters'):'1 encounter';
+  return Math.min(chance,100)+'%';
+}
 function renderLocSubtab(idx){
   if(!locEncData)return;
   const {bySubArea,subKeys}=locEncData;
@@ -9868,8 +9931,8 @@ function renderLocSubtab(idx){
     const merged={};
     normalized.forEach(e=>{
       const k=e.pokemon+'_'+e.conditions.sort().join(',');
-      if(!merged[k])merged[k]={...e};
-      else{merged[k].chance+=e.chance;merged[k].minLevel=Math.min(merged[k].minLevel,e.minLevel);merged[k].maxLevel=Math.max(merged[k].maxLevel,e.maxLevel)}
+      if(!merged[k])merged[k]={...e,count:1};
+      else{merged[k].count++;merged[k].chance+=e.chance;merged[k].minLevel=Math.min(merged[k].minLevel,e.minLevel);merged[k].maxLevel=Math.max(merged[k].maxLevel,e.maxLevel)}
     });
     const allRows=Object.values(merged);
     
@@ -9955,7 +10018,7 @@ function renderLocSubtab(idx){
         const cc=e.chance>=20?'loc-chance-high':e.chance>=5?'loc-chance-med':'loc-chance-low';
         h+='<tr><td><div class="loc-enc-pokemon" onclick="switchTab(\'pokedex\');showDetail('+e.id+')"><img src="'+spr+'" loading="lazy">'+capName(e.pokemon)+'</div></td>';
         h+='<td style="font-size:12px;color:var(--text3);font-family:\'JetBrains Mono\',monospace">'+lvl+'</td>';
-        h+='<td><span class="loc-chance '+cc+'">'+e.chance+'%</span></td></tr>';
+        h+='<td><span class="loc-chance '+(ENC_ONE_OFF.test(e.method||'')?'loc-chance-high':cc)+'">'+encChanceText(e.method,e.chance,e.count)+'</span></td></tr>';
       });
       h+='</tbody></table>';
     });
@@ -11384,12 +11447,11 @@ async function copyTeamPaste(){
     teamStatus('Clipboard blocked - the paste is in the box, copy it manually.','warn');
   }
 }
+/* The Damage Calculator tab is Showdown's calculator (5.73), so the team goes there rather than to a new
+   window: the paste is copied and the tab opened, ready for its Import box. */
 async function openInShowdownCalc(){
   await copyTeamPaste();
-  const url=isChampionsMode
-    ? 'https://calc.pokemonshowdown.com/champions.html?mode=champions'
-    : 'https://calc.pokemonshowdown.com/?gen='+selectedGenNum;
-  window.open(url,'_blank','noopener');
+  switchTab('calc');
 }
 
 function renderTeamStoreUI(){
@@ -12197,6 +12259,24 @@ const ITEM_DESCRIPTIONS={
 'wellspring-mask':'A mask for Ogerpon. When held, Ogerpon becomes Water-type and its moves gain extra power.'
 };
 
+/* What Fling does with an item (5.77): "for all the fling items lets add the fling descriptor to the items
+   entry", "so paralyze for light ball, flinch for kings rock". PokeAPI gives the power and the effect.
+   Fling exists from Generation IV, and in Champions only if the game has the move. */
+const FLING_EFFECT={'paralyze':'paralyzes the target','burn':'burns the target','poison':'poisons the target',
+  'badly-poison':'badly poisons the target','flinch':'makes the target flinch','berry-effect':'the target gets the Berry\u2019s effect',
+  'herb-effect':'the target gets the herb\u2019s effect'};
+function flingLine(power,effect,genNum){
+  if(!power||genNum<4)return '';
+  if(typeof isChampionsMode!=='undefined'&&isChampionsMode&&typeof CHAMPIONS_MOVES!=='undefined'&&CHAMPIONS_MOVES&&!CHAMPIONS_MOVES.has('fling'))return '';
+  return power+' power'+(FLING_EFFECT[effect]?', '+FLING_EFFECT[effect]:'')+'.';
+}
+/* Champions has no wild Pokemon and no breeding, so a sentence about either is dropped there (5.77: Adrenaline
+   Orb's "Makes wild Pokemon more likely to summon allies"; Light Ball's Pichu Egg). Other games keep them. */
+function champItemText(t){
+  if(!t||typeof isChampionsMode==='undefined'||!isChampionsMode)return t;
+  const kept=String(t).split(/(?<=\.)\s+/).filter(function(x){return !/\bwild\b|\bbreed|\begg\b|\bhatch/i.test(x)});
+  return kept.length?kept.join(' '):t;
+}
 async function loadItemDetail(nameOrId){
   if(itemDetailCache[nameOrId])return itemDetailCache[nameOrId];
   try{
@@ -12216,7 +12296,8 @@ async function loadItemDetail(nameOrId){
        which is the oldest version group in the list - so an item whose description was rewritten
        showed its debut wording for ever, in every generation. Keeping the entries lets the detail
        panel pick the wording for the generation actually on screen. */
-    const result={name:d.name,id:d.id,effect,flavor:flavor.replace(/\n/g,' '),flavorEntries:d.flavor_text_entries||[],gens,sprite,category:d.category?.name||''};
+    const result={name:d.name,id:d.id,effect,flavor:flavor.replace(/\n/g,' '),flavorEntries:d.flavor_text_entries||[],gens,sprite,category:d.category?.name||'',
+      flingPower:d.fling_power||0,flingEffect:(d.fling_effect&&d.fling_effect.name)||''};
     itemDetailCache[nameOrId]=result;
     return result;
   }catch{return null}
@@ -12462,12 +12543,43 @@ function periodArt(p){
 /* The period picture, or '' when this generation has none of this Pokemon - a Generation IV species
    has no Generation III sprite, and asking for one used to draw a broken image until it failed. */
 function periodSprite(id,g){
+  if(typeof isChampionsMode!=='undefined'&&isChampionsMode&&g===9)return champHomeSprite(id);
   const want=spriteSetFor(g),def=GEN_SPRITE_SET[g];
   if(!SPRITE_SETS.length)return want?SPRITE_ROOT+'versions/'+want+'/'+id+'.png':'';   // no snapshot: guess, as before
   for(const set of [want,def]){
     if(set&&haveSprite(id,set))return SPRITE_ROOT+'versions/'+set+'/'+id+'.'+(SPRITE_EXT[set]||'png');
   }
   return '';
+}
+/* CHAMPIONS SHOWS 3D RENDERS (5.77): "lets get the sprites consistent" - "for each game/generation, it
+   should use those sprites, for champions can we try the 3d renders". PokeAPI's Champions set mixed pixel
+   sprites and renders, so Venusaur and Mega Venusaur looked like two different games. Every Champions
+   picture is now a Pokemon HOME render: Showdown's (about 33 KB) where it has one, otherwise PokeAPI's
+   (about 180 KB), which covers the Megas Showdown has not drawn yet (Heatran, Dragalge, the Z forms).
+   The id rides in the address's #fragment so the fallback below knows which PokeAPI render to ask for. */
+const SD_HOME='https://play.pokemonshowdown.com/sprites/home-centered/';
+let _dexNameById=null,_dexNameSize=0;
+function dexNameOf(id){
+  const n=master.length+formsIndex.length;
+  if(!_dexNameById||_dexNameSize!==n){_dexNameById=new Map();master.concat(formsIndex).forEach(function(p){_dexNameById.set(p.id,p.name)});_dexNameSize=n}
+  return _dexNameById.get(id)||null;
+}
+/* Showdown's sprite name: the species, then a hyphen, then the forme run together - "charizard-megax",
+   "mrmime". A guess that misses costs one 404 and falls back to PokeAPI's render of the same Pokemon. */
+function showdownSpriteId(name,id){
+  if(!name)return null;
+  const flat=function(t){return String(t).toLowerCase().replace(/[^a-z0-9]/g,'')};
+  let n=String(name).toLowerCase();
+  if(id<=10000){DEFAULT_SUFFIXES.forEach(function(sfx){if(n.endsWith(sfx))n=n.slice(0,-sfx.length)});return flat(n)}
+  const base=dexNameOf(baseSpeciesId(name));
+  if(!base)return null;
+  let b=base.toLowerCase();DEFAULT_SUFFIXES.forEach(function(sfx){if(b.endsWith(sfx))b=b.slice(0,-sfx.length)});
+  const rest=n.indexOf(b+'-')===0?n.slice(b.length+1):n.slice(n.indexOf('-')+1);
+  return flat(b)+'-'+flat(rest);
+}
+function champHomeSprite(id){
+  const sd=showdownSpriteId(dexNameOf(id),id);
+  return sd?SD_HOME+sd+'.png#'+id:SPRITE_ROOT+'other/home/'+id+'.png';
 }
 function spriteFor(id,genNum){
   const g=(genNum===undefined)?(isChampionsMode?9:getDataGenNum()):genNum;
@@ -12478,8 +12590,19 @@ function spriteFor(id,genNum){
 document.addEventListener('error',function(e){
   const img=e.target;
   if(!img||img.tagName!=='IMG'||img.dataset.spriteFallback)return;
+  /* A Showdown render that does not exist: PokeAPI's render of the same Pokemon (5.77). */
+  if(img.src.indexOf(SD_HOME)===0){
+    const id=(img.src.split('#')[1]||'').replace(/[^0-9]/g,'');
+    if(!id)return;
+    img.dataset.spriteFallback='1';e.stopPropagation();
+    img.src=SPRITE_ROOT+'other/home/'+id+'.png';
+    return;
+  }
   if(img.src.indexOf('/versions/')<0)return;
   img.dataset.spriteFallback='1';
+  /* Stopped here (5.77): the card's own onerror used to run on this same failure and replace the sprite
+     just set with the large artwork - how Megas came out as paintings among pixel sprites. */
+  e.stopPropagation();
   img.src=img.src.replace(/\/versions\/[^/]+\/[^/]+\//,'/');
 },true);
 
@@ -12621,11 +12744,13 @@ async function showItemDetail(name){
      the game's own flavour line, which says the same with less detail. The rules summary is shown; the
      game's line only for an item that has no summary. */
   const itemGameText=genFlavorText(detail.flavorEntries,genNum)||detail.flavor;
-  const itemText=detail.effect||itemGameText;
+  const itemText=champItemText(detail.effect||itemGameText);
   if(itemText){
     h+='<div style="margin-bottom:16px"><div class="section-label" style="margin-bottom:6px">Effect</div>';
     h+='<div style="font-size:15px;color:var(--text);line-height:1.6">'+itemText+'</div></div>';
   }
+  const fling=flingLine(detail.flingPower,detail.flingEffect,genNum);
+  if(fling)h+='<div style="margin-bottom:16px"><div class="section-label" style="margin-bottom:6px">Fling</div><div style="font-size:15px;color:var(--text);line-height:1.6">'+fling+'</div></div>';
 
   // What it does to a class of moves, and which moves those are. Derived; see the IX table.
   h+=renderInteractions('item',name,genNum);

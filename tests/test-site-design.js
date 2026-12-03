@@ -231,7 +231,7 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
   check(/classList\.toggle\('scrolled',scrolledHeader\(document\.body\.classList\.contains\('scrolled'\),window\.scrollY\)\)/.test(src),
     'the scroll handler uses the two thresholds');
   /* "can we just have one solid effect/description". */
-  check(/const itemText=detail\.effect\|\|itemGameText;/.test(src) && !/section-label" style="margin-bottom:6px">Description</.test(src),
+  check(/const itemText=champItemText\(detail\.effect\|\|itemGameText\);/.test(src) && !/section-label" style="margin-bottom:6px">Description</.test(src),
     'an item shows one description: its effect, or the game\'s line when it has none');
 }
 
@@ -258,6 +258,41 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
   check(/dt-stat dt-on">100</.test(row), 'and the column it is sorted by stands out');
   check(/onclick="setDexSort\(\\''\+c\[0\]\+'\\'\)"/.test(src) && /function setDexSort\(k\)\{/.test(src), 'a column header sorts the list');
   check(/try\{if\(localStorage\.getItem\('hoopadex\.dexView'\)==='table'\)dexView='table'\}catch\(e\)\{\}/.test(src), 'and the choice of cards or table is remembered, safely');
+}
+
+// ---- 5.77 ------------------------------------------------------------------------------------------------------
+{
+  /* "how we get 200 percent encounter?" - Team Magma Hideout's two static Electrode, 100% each, were added up. */
+  const E = (0, eval)(src.match(/const ENC_ONE_OFF=[^\n]*\n/)[0] + fn('encChanceText') + ';encChanceText');
+  check(E('static', 200, 2) === '2 encounters' && E('static', 100, 1) === '1 encounter' && E('gift', 100, 1) === '1 encounter',
+    'a one-time encounter is counted: two static Electrode are "2 encounters", not 200%');
+  check(E('walk', 20, 1) === '20%', 'a random encounter keeps its chance');
+  /* "for all the fling items lets add the fling descriptor", "paralyze for light ball, flinch for kings rock". */
+  const FL = (0, eval)('var isChampionsMode=false;' + src.match(/const FLING_EFFECT=\{[\s\S]*?\};\n/)[0] + fn('flingLine') + ';flingLine');
+  check(FL(30, 'paralyze', 4) === '30 power, paralyzes the target.' && FL(10, 'flinch', 9) === '10 power, makes the target flinch.',
+    'Fling: Light Ball paralyzes, King\'s Rock makes the target flinch');
+  check(FL(30, 'paralyze', 3) === '' && FL(0, '', 9) === '', 'and nothing before Generation IV, when Fling did not exist, or for an item it cannot throw');
+  /* Champions has no wild Pokemon and no breeding. */
+  const CT = on => (0, eval)('var isChampionsMode=' + on + ';' + fn('champItemText') + ';champItemText');
+  const ball = 'Doubles Pikachu\u2019s Attack and Special Attack. Breed on Pikachu or Raichu: Pichu Egg will have Volt Tackle.';
+  check(CT(true)(ball) === 'Doubles Pikachu\u2019s Attack and Special Attack.', 'in Champions an item\'s breeding line is dropped', CT(true)(ball));
+  check(CT(false)(ball) === ball, 'and kept in the main games');
+  /* "lets put the physical special split page only in gens 1-4"; "no need for ev training in champions". */
+  const O = (champ, g) => (0, eval)('var isChampionsMode=' + champ + ';function getDataGenNum(){return ' + g + '}' + fn('otherSubRelevant') + ';otherSubRelevant');
+  check(O(false, 3)('split') && O(false, 4)('split') && !O(false, 5)('split') && !O(true, 9)('split'), 'Phys / Spec Split shows in Generations I to IV only');
+  check(O(false, 9)('evs') && !O(true, 9)('evs') && O(true, 9)('speed'), 'EV Training is not in Champions; Speed Tiers is');
+  check(/data-opens="ai" onclick="closeTabMenus\(\);switchTab\('ai'\)">Trainer AI</.test(src) && /aiTop\.style\.display=aiHere&&hack\?'':'none'/.test(src),
+    'Trainer AI sits under Other, and on the top row only in a ROM hack');
+  /* The Type Chart: "make the top right pop up much bigger", "i dont like the vertical text of offense label". */
+  check(/<div id="tc-readout" class="tc-readout">/.test(src) && !/writing-mode:vertical-rl/.test(src.match(/\.tc-ax-left\{[^}]*\}/)[0]),
+    'the Type Chart\'s readout is a panel of its own, and the Offense label reads left to right');
+  check(/\.tg-btn\{[^}]*background:var\(--c\)/.test(src) && /\.dual-lookup,\.cov-lookup\{border-left:1px solid var\(--border2\)\}/.test(src),
+    'the type buttons are solid, and the calculators have no coloured stripe');
+  check(src.includes("key('background:var(--eff-up-solid)','×2 super effective')") && src.includes("key('background:var(--eff-dn-solid)','×0.5 not very effective')"), 'the legend swatches use the same solid colours as the cells');
+  /* The Team Builder: "the colored cells seem inconsistent". */
+  check(/class="tb-btn">Save team</.test(src) && /class="tb-btn">Open in calculator</.test(src), 'the Team Builder\'s buttons share one style');
+  check(/class="rg-jump"[^>]*regOpenLaunch\(\)/.test(src), 'the Regulations page points to the launch changes');
+  check(/e\.stopPropagation\(\);\n  img\.src=img\.src\.replace\(\/\\\/versions/.test(src), 'a failed sprite is replaced once; the card\'s own handler does not also run');
 }
 
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------

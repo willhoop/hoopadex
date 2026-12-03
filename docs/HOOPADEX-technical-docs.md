@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.18 · Last updated 2026-12-02 · HoopaDex v5.76**
+**Version 2.19 · Last updated 2026-12-02 · HoopaDex v5.77**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -1494,6 +1494,17 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.31 Champions renders, Fling, one-time encounters (5.77)
+
+- `periodSprite` in Champions returns `champHomeSprite(id)`: Showdown's home-centered render, with the id
+  after `#`. The page-wide image error listener swaps a failed Showdown render to PokéAPI's
+  `other/home/<id>.png`, and calls `stopPropagation` so an element's own onerror does not also run.
+- `showdownSpriteId(name, id)` builds Showdown's sprite name: the species, a hyphen, the forme run together.
+- `flingLine(power, effect, genNum)` writes the Fling line. `loadItemDetail` keeps `flingPower` and
+  `flingEffect`. `champItemText` drops wild and breeding sentences in Champions.
+- `ENC_ONE_OFF` lists one-time encounter methods. `encChanceText` counts them instead of adding chances.
+- `otherSubRelevant(k)` decides the Other pages; `syncOtherSubs` applies it.
 
 ## 4.30 Megas in the Pokédex, the table view (5.76)
 

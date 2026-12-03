@@ -122,7 +122,11 @@ const LAUNCH_NOTES = {
   rules: [
     'Paralysis: a paralysed Pok\u00e9mon cannot move 12.5% of the time, down from 25%.',
     'Freeze: a frozen Pok\u00e9mon always thaws by its third turn.',
-    'Rest: the user sleeps for 3 turns, up from 2.',
+    /* Game8 also says Rest now sleeps 3 turns, up from 2. Showdown's Champions code leaves Rest as it was, and
+       so do Pokebase and the in-game text as players report it, so that line is not used. The general sleep
+       change is in both Showdown's code (conditions.ts: slp startTime sample([2,3,3]), so 1 or 2 turns asleep - the
+       Pokemon moves when the count reaches 0) and Bulbapedia, which counts the waking turn too ("2-3"). */
+    'Sleep: a sleeping Pokémon misses at most 2 turns, down from 3, and wakes by its third. Rest still sleeps exactly 2.',
     'Timer: a battle that runs out of time is a draw; remaining Pok\u00e9mon and HP no longer decide it.',
   ],
 };

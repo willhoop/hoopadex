@@ -212,6 +212,10 @@ const SPR = (() => {
     src.split(/\r?\n/).find(l => l.startsWith('const VG_GEN=')) + '\n' +
     src.split(/\r?\n/).find(l => l.startsWith("const SPRITE_ROOT=")) + '\n' +
     cut('const GEN_SPRITE_SET=', 'function periodArt(') +
+    /* 5.77: Champions draws Pokemon HOME renders; these helpers pick the address. */
+    'var master=[{id:25,name:"pikachu"},{id:6,name:"charizard"}],formsIndex=[{id:10034,name:"charizard-mega-x"}];function baseSpeciesId(n){return /^charizard/.test(n)?6:0}\n' +
+    ['const DEFAULT_SUFFIXES=', 'const SD_HOME=', 'let _dexNameById='].map(p => src.split(/\r?\n/).find(l => l.startsWith(p))).join('\n') + '\n' +
+    fn('dexNameOf') + fn('showdownSpriteId') + fn('champHomeSprite') +
     fn('periodSprite') + fn('spriteFor') +
     ';({set(o){isChampionsMode=!!o.champ;specificGame=!!o.game;dataGen=o.game||"";selectedVersion=o.ver||"";' +
     'SPRITE_SETS=dexSets;SPRITE_EXT=dexExt;spriteBits=dexBits},periodSprite,spriteFor,spriteSetFor})';
@@ -250,8 +254,11 @@ at(8, 'sword-shield', 'sword');
 check(SPR.periodSprite(25, 8) === '', 'Generation VIII keeps the official artwork, as decided above');
 /* 5.54: Champions draws its own set, which PokeAPI ships for 230 of the 231 Regulation M-C species. */
 SPR.set({ champ: true }); SPRENV.gen = 9;
-check(shortOf(SPR.periodSprite(25, 9)) === 'versions/generation-ix/champions/25.png', 'Champions draws its own Pikachu');
-check(SPR.periodSprite(670, 9) === '', 'base Floette has no Champions sprite (it is not legal), so it keeps the artwork');
+/* 5.77: "for champions can we try the 3d renders". Showdown's HOME render, with the id after # for the fallback. */
+check(SPR.periodSprite(25, 9) === 'https://play.pokemonshowdown.com/sprites/home-centered/pikachu.png#25', 'Champions draws Pikachu as a 3D render', SPR.periodSprite(25, 9));
+check(SPR.periodSprite(10034, 9) === 'https://play.pokemonshowdown.com/sprites/home-centered/charizard-megax.png#10034', 'and Mega Charizard X under the name Showdown uses', SPR.periodSprite(10034, 9));
+check(SPR.periodSprite(99999, 9) === 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/99999.png', 'and an entry it cannot name as the PokeAPI render', SPR.periodSprite(99999, 9));
+check(SPR.periodSprite(670, 9) === 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/670.png', 'base Floette, which the old Champions set lacked, gets a render too: every Champions picture is the same kind');
 SPR.set({}); SPRENV.gen = 9;
 check(SPR.periodSprite(25, 9) === '', 'and a Scarlet/Violet view does not borrow the Champions set');
 

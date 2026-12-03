@@ -12,6 +12,54 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.77] - 2026-12-02
+
+### Changed
+- **Champions shows 3D renders.** Asked for: *"lets get the sprites consistent"*, *"for each game/
+  generation, it should use those sprites, for champions can we try the 3d renders"*. PokéAPI's Champions
+  set mixed pixel sprites and renders. Every Champions picture is now a Pokémon HOME render: Showdown's
+  (about 33 KB) where it has one, PokéAPI's (about 180 KB) for the Megas Showdown has not drawn. Other
+  games keep their own sprites.
+- **The Type Chart's readout is a large panel above the grid**, and both axis labels read left to right.
+  Asked for: *"lets make the top right pop up much bigger and prominent"*, *"i dont like the vertical text
+  of offense label"*. The type calculators' buttons are solid type colours, and their panels lose the
+  coloured stripe: *"i dont like the transparent cells here"*, *"and the highlights on the left side"*. The legend's swatches are solid like the cells: *"make these solid colors like the chart"*.
+- **The Team Builder's buttons share one style.** Asked for: *"the colored cells seem inconsistent"*.
+  "Showdown calc" is "Open in calculator" and opens the Damage Calculator tab.
+- **Phys / Spec Split shows in Generations I-IV only; EV Training is not in Champions; Trainer AI is under
+  Other.** Asked for: *"lets put the physical special split page only in gens 1-4"*, *"no need for ev
+  training in champions"*, *"move trainer ai for older gens into the other tab"*. A ROM hack keeps Trainer
+  AI on the top row.
+- **The Regulations page points to the launch changes.** Reported: *"still havent documented the make it
+  rain nerf"*. They were in the last card, folded; a link at the top opens them.
+
+### Added
+- **Fling, on an item's page.** Asked for: *"for all the fling items lets add the fling descriptor"*. From
+  Generation IV, and in Champions only while Fling is usable: "30 power, paralyzes the target".
+
+### Fixed
+- **Sleep.** Asked: *"is rest really 3 turns now?"* and *"champions sleep is max 2 turns now"*. The launch
+  card said Rest sleeps 3 turns, from Game8 alone. Showdown's Champions code leaves Rest at 2, as do
+  Pokebase and the in-game text as players report it. What did change is ordinary sleep: at most 2 turns
+  asleep, down from 3. The line now says that.
+- **"200%" encounters.** Asked: *"how we get 200 percent encounter?"*. Team Magma Hideout has two static
+  Electrode at 100% each, and the chances were added. A one-time encounter is counted: "2 encounters".
+- **Champions item text** drops lines about wild Pokémon and breeding (Adrenaline Orb, Light Ball).
+- **A failed sprite ran two handlers**, the second replacing the fallback sprite with artwork. Only one
+  runs now.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** ~~Rest: the user sleeps for 3 turns, up from 2~~ retracted from the launch card.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-site-design` +14, `test-regulations` +1, `test-generation-tables` +3. Mutations M269-M274; M261 and
+  M262 re-anchored. **263 killed, 0 survived, 0 skipped.** 53 suites, 2,112 assertions, all passing.
+
+---
+
 ## [5.76] - 2026-12-02
 
 ### Added

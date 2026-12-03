@@ -156,6 +156,9 @@ check(d.length === 3, 'four regulations on record make three transitions', d.len
   check((L.abilitiesNew || []).join() === 'Dragonize,Eelevate,Fire Mane,Mega Sol,Piercing Drill,Spicy Spray', 'six abilities new in Champions');
   check((L.abilitiesChanged || []).map(a => a.name).join() === 'Unseen Fist', 'one changed ability Game8 confirms: Unseen Fist');
   check((L.rules || []).length === 4 && /12\.5%/.test(L.rules[0]), 'four battle rules, paralysis first: 12.5%');
+/* "champions sleep is max 2 turns now", "is rest really 3 turns now?" - Showdown: asleep 1 or 2 turns; Rest unchanged. */
+check((L.rules || []).some(r => /misses at most 2 turns, down from 3/.test(r) && /Rest still sleeps exactly 2/.test(r)) && !(L.rules || []).some(r => /Rest: the user sleeps for 3 turns/.test(r)),
+  'sleep: at most 2 turns; Rest still 2, not the 3 one source claimed');
   check(/h\+=regLaunchCard\(\);\n  el\.innerHTML=h;/.test(realSrc), 'the launch card closes the Regulations page');
   check(/\(c\.field==='accuracy'&&v===true\)\?'never misses'/.test(realSrc), 'a move that never misses says so, not "true% accuracy"');
 }
