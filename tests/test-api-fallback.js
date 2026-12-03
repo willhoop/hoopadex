@@ -25,6 +25,9 @@ function check(ok, label, detail) {
 const ARCH = 'https://raw.githubusercontent.com/willhoop/pokeapi-data/master/data/api/v2/';
 const archive = {
   'pokemon/6/index.json': { id: 6, name: 'charizard', species: { name: 'charizard', url: '/api/v2/pokemon-species/6/' } },
+  'ability/index.json': { count: 2, next: null, previous: null, results: [{ name: 'stench', url: '/api/v2/ability/1/' }, { name: 'intimidate', url: '/api/v2/ability/22/' }] },
+  'ability/22/index.json': { id: 22, name: 'intimidate' },
+  'pokemon/6/encounters/index.json': [{ location_area: { name: 'kanto-route-1-area', url: '/api/v2/location-area/1/' } }],
   'pokemon/index.json': { count: 5, next: null, previous: null, results: ['a', 'b', 'c', 'd', 'e'].map((n, i) => ({ name: n, url: '/api/v2/pokemon/' + (i + 1) + '/' })) },
 };
 let mode = 'up', calls = [];
@@ -84,6 +87,24 @@ const W = new Function('window', 'Response', 'AbortController', 'setTimeout', 'c
   mode = 'up'; calls = [];
   r = await W.fetch('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png');
   check(calls.length === 1 && calls[0].indexOf('sprites') > 0, 'requests that are not to pokeapi.co are untouched');
+
+  /* By name (5.80): the archive files records under their number only. Asked for by name, the
+     archive's own list for that kind gives the number - here intimidate is ability 22. */
+  mode = 'down'; calls = []; W.reset();
+  r = await W.fetch('https://pokeapi.co/api/v2/ability/intimidate');
+  j = JSON.parse(await r.text());
+  check(j.id === 22 && calls.includes(ARCH + 'ability/index.json') && calls.includes(ARCH + 'ability/22/index.json'),
+    'an ability asked for by name is found in the archive by its number', calls.join(' , '));
+  calls = [];
+  r = await W.fetch('https://pokeapi.co/api/v2/ability/intimidate/');
+  check(JSON.parse(await r.text()).id === 22 && calls.length === 1 && calls[0] === ARCH + 'ability/22/index.json', 'the list is read once per kind, not once per request', calls.join(' , '));
+  calls = [];
+  r = await W.fetch('https://pokeapi.co/api/v2/ability/not-an-ability');
+  check(r.status === 404 && calls[0] === ARCH + 'ability/not-an-ability/index.json', 'a name the list does not have is a 404, as before', calls.join(' , '));
+  calls = [];
+  r = await W.fetch('https://pokeapi.co/api/v2/pokemon/6/encounters');
+  j = JSON.parse(await r.text());
+  check(j[0].location_area.name === 'kanto-route-1-area' && calls.length === 1, 'a request by number reads no list', calls.join(' , '));
 
   // --- the archive repository is configured to never delete ---------------------------------------
   const archMd = 'https://github.com/willhoop/pokeapi-data';

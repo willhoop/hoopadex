@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.21 · Last updated 2026-12-02 · HoopaDex v5.79**
+**Version 2.22 · Last updated 2026-12-02 · HoopaDex v5.80**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -172,13 +172,16 @@ changes and the article is not regenerated.
 | Source | Used for | Notes |
 |---|---|---|
 | `pokeapi.co/api/v2/` | Species, Pokemon, moves, abilities, items, item categories, regions | The primary source. |
-| `raw.githubusercontent.com/PokeAPI/sprites` | Pokemon sprites and item sprites | Images only. |
-| `data.pkmn.cc/sets/` | Competitive sets for the Team Builder | Public Smogon set data. |
+| `raw.githubusercontent.com/PokeAPI/sprites` | Pokemon sprites and item sprites | Images only. Copy in `app/archive/` (4.13a). |
+| `play.pokemonshowdown.com/sprites/` | Champions renders, the item icon sheet, the TM grid's sprites | Images only. Copy in `app/archive/` (4.13a). |
+| `data.pkmn.cc/sets/` | Competitive sets for the Team Builder | Public Smogon set data. Copy in `app/archive/` (4.13a). |
 | Showdown export format | Team import (paste) | A text format, not a service. Parsed in-app; nothing is sent anywhere. |
-| `raw.githubusercontent.com/msikma/pokesprite` | Mint item sprites | Images only. |
-| Google Fonts | The Nunito and JetBrains Mono fonts | Cosmetic. |
+| `raw.githubusercontent.com/msikma/pokesprite` | Mint item sprites | Images only. Copy in `app/archive/`. |
+| `calc.pokemonshowdown.com` | The Damage Calculator tab (an embedded page) | No copy. If it is gone, the tab is empty. |
+| Google Fonts | The Nunito and JetBrains Mono fonts | Cosmetic. The browser's own font is used if it fails. |
 
-**Important:** The application needs an internet connection. It has no offline mode.
+**Important:** The application needs an internet connection. It has no offline mode. It does not need
+PokéAPI, Showdown or data.pkmn.cc to be up: see 4.13 and 4.13a for what is used when they fail.
 
 ### How the generated tables are produced
 `PAST_STATS` and `POKEMON_PAST_TYPES` are the embedded tables that are generated rather than written
@@ -781,6 +784,10 @@ as three snapshot files (3.5, 4.10). Everything else, including the detail of an
 move, ability or item, is still read live. The snapshots are the data PokeAPI supplied, written down
 by a script, not a second source. Each generator has a `--check` mode that compares its file with the
 live API.
+
+**Revised in 5.80.** The live sources can disappear. Copies of PokéAPI's JSON (4.13) and of the
+pictures and Smogon sets (4.13a) are kept, and used only when the live source fails. The app still
+reads live first, so it stays current.
 
 ## 4.4 Why the Champions export is a separate file
 The Champions export is a separate JSON file, not embedded in the HTML. Two reasons:
@@ -1724,6 +1731,49 @@ The archive differs from the API in two ways, and the wrapper corrects both in t
 runs every Monday. It runs `rsync` without `--delete`, refuses to commit if any file would be
 removed, and never force-pushes. Do not use GitHub's "Sync fork" button: it merges upstream
 deletions. PokéAPI's two server-update workflows are moved to `.github/workflows-upstream-disabled/`.
+
+**By name (5.80).** The archive stores each record under its number only (`ability/22`). The app asks
+for abilities, moves, items and types by name (`ability/intimidate`). Before 5.80 those requests got a
+404 from the archive. `pokeapiArchiveResolve` now reads the archive's list for that kind
+(`ability/index.json`) once, finds the name's number, and asks for that. A name that is not in the
+list is still a 404.
+
+## 4.13a The picture and sets archive (5.80)
+
+`app/archive/` holds copies of pictures and Smogon sets. GitHub Pages serves them with the app.
+`build/generate-archive.js` writes them; `--check` downloads again and fails if they are stale.
+`app/archive/manifest.json` records each group's source, upstream commit or date, file count, bytes
+and SHA-256. `tests/test-archive.js` checks the files against the manifest.
+
+| Group | Source | Why this much |
+|---|---|---|
+| Per-game sets, Generations I-VI | PokeAPI/sprites `versions/<set>/` | Every set the app draws whose files are PNG. The list is read from `GEN_SPRITE_SET`, `SPRITE_SET_FOR_GAME` and `SPRITE_SET_FOR_VERSION`. |
+| Default sprites | PokeAPI/sprites `pokemon/*.png` | The last picture of every fallback chain. |
+| Items | PokeAPI/sprites `items/*.png` | Item icons that are not on the Showdown sheet. |
+| Champions renders | Showdown `home-centered/` | Every species on any regulation's roster, and its forms, except those in `CHAMPIONS_ILLEGAL_FORMS_BY_REG`. |
+| HOME renders | PokeAPI/sprites `other/home/` | Only the Champions Pokemon that Showdown has not drawn. |
+| Item sheet | Showdown `itemicons-sheet.png` | Served from the copy first (see below). |
+| Mints | msikma/pokesprite | The mint icons. |
+| Smogon sets | data.pkmn.cc `sets/gen1-9.json` | The Sets section and the Team Builder. |
+
+Not copied: the Generation VII animated sprites (614 MB), the official artwork (202 MB) and the other
+HOME renders (191 MB). GitHub Pages caps a site at 1 GB.
+
+**How the app uses the copies.** The live site is asked first. A capture-phase `error` listener on
+`document` (`ARCHIVE COPIES` in `app/index.html`) is registered before the sprite fallback listener.
+When an `img` from a live picture host fails, it sets `src` to the copy (`archiveCopyOf`) and stops the
+event. When the copy fails, the listener lets the event pass, so the older fallbacks and the image's
+own `onerror` run as before. An artwork or HOME copy that fails goes to the copied default sprite of
+the same Pokemon, once (`data-archive-last`): a dex card has no `onerror`.
+
+`fetchSmogonSets(genKey)` asks data.pkmn.cc first, then `archive/smogon-sets/<genKey>.json`.
+
+**The item sheet is the exception.** `ITEM_SHEET_URL` points at the copy. `ITEM_SPRITENUM` is a fixed
+table of positions on the sheet, so the copy taken with the table always matches it. A CSS background
+also has no `error` event, so it could not fall back.
+
+**Cost in normal use.** A Champions form that Showdown has not drawn (57 of 372) now costs one more
+request, to the copy, before the PokeAPI HOME render. The request is to the same site and fails fast.
 
 ## 4.10 Snapshots for the list views (5.50)
 

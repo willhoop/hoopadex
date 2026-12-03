@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.79 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.80 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -1679,12 +1679,26 @@ button,select,input{touch-action:manipulation}
 const POKEAPI_ROOT='https://pokeapi.co/api/v2/';
 const POKEAPI_ARCHIVE='https://raw.githubusercontent.com/willhoop/pokeapi-data/master/data/api/v2/';
 let pokeapiDownUntil=0,pokeapiFallbacks=0;
-function pokeapiArchiveUrl(url){
-  const rest=url.slice(POKEAPI_ROOT.length).split('?')[0].replace(/\/+$/,'');
-  return POKEAPI_ARCHIVE+rest+'/index.json';
+/* BY NAME (5.80). The archive files each record under its number only: ability/22, never
+   ability/intimidate. The app asks for abilities, moves, items and types by name, so with pokeapi.co
+   down those pages failed even though the archive held them. The archive's own list for that kind
+   (ability/index.json and so on) gives each name's number; it is read once per kind. */
+const _archiveIds={};
+async function pokeapiArchiveResolve(url){
+  const seg=url.slice(POKEAPI_ROOT.length).split('?')[0].replace(/\/+$/,'').split('/');
+  if(seg.length>1&&!/^\d+$/.test(seg[1])){
+    const kind=seg[0];
+    if(!_archiveIds[kind])_archiveIds[kind]=_nativeFetch(POKEAPI_ARCHIVE+kind+'/index.json')
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(j){const m={};(j.results||[]).forEach(function(x){m[x.name]=x.url.split('/').filter(Boolean).pop()});return m})
+      .catch(function(){delete _archiveIds[kind];return {}});
+    const id=(await _archiveIds[kind])[seg[1]];
+    if(id)seg[1]=id;
+  }
+  return POKEAPI_ARCHIVE+seg.join('/')+'/index.json';
 }
 async function pokeapiFromArchive(url){
-  const r=await _nativeFetch(pokeapiArchiveUrl(url));
+  const r=await _nativeFetch(await pokeapiArchiveResolve(url));
   if(!r.ok)return r;   // not in the archive either; the caller sees the failure as it would have
   let text=(await r.text()).replace(/"\/api\/v2\//g,'"'+POKEAPI_ROOT);
   const q=url.split('?')[1];
@@ -2459,7 +2473,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.79';
+const APP_VERSION='5.80';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -6216,8 +6230,7 @@ async function loadSmogonSets(pokemonName,genNum){
   const genKey='gen'+genNum;
   if(!smogonCache[genKey]){
     try{
-      const r=await fetch('https://data.pkmn.cc/sets/'+genKey+'.json');
-      smogonCache[genKey]=await r.json();
+      smogonCache[genKey]=await fetchSmogonSets(genKey);
     }catch{smogonCache[genKey]={};dropDetailSection(el);return}
   }
   
@@ -11596,7 +11609,7 @@ async function openTeamEditModal(idx){
   // Pre-load smogon sets for current gen
   const genKey='gen'+getDataGenNum();
   if(!smogonCache[genKey]){
-    try{const r=await fetch('https://data.pkmn.cc/sets/'+genKey+'.json');smogonCache[genKey]=await r.json()}catch{smogonCache[genKey]={}}
+    try{smogonCache[genKey]=await fetchSmogonSets(genKey)}catch{smogonCache[genKey]={}}
   }
   
   // Init smogonSet if not present
@@ -12470,7 +12483,11 @@ async function renderItemsTab(force){
 }
 
 // Showdown item spritesheet (covers ALL gens including 8/9)
-const ITEM_SHEET_URL='https://play.pokemonshowdown.com/sprites/itemicons-sheet.png';
+/* Served from HoopaDex's own copy first (5.80), the one picture that is. ITEM_SPRITENUM below is a
+   frozen table of positions on this sheet; a copy taken with the table always matches it, where
+   Showdown's live sheet can move under it. A CSS background has no error event, so it could not fall
+   back the way the img pictures do anyway. build/generate-archive.js keeps the copy. */
+const ITEM_SHEET_URL='archive/showdown-sprites/itemicons-sheet.png';
 const ITEM_SHEET_COLS=16,ITEM_SHEET_ICON=24,ITEM_SHEET_W=384,ITEM_SHEET_H=1152;
 const ITEM_SPRITENUM={'blank-plate':477,'legend-plate':610,'ability-shield':746,'abomasite':575,'absolite':576,'absolite-z':576,'absorb-bulb':2,'adamant-crystal':741,'adamant-orb':4,'adrenaline-orb':660,'aerodactylite':577,'aggronite':578,'aguav-berry':5,'air-balloon':6,'alakazite':579,'aloraichium-z':655,'altarianite':615,'ampharosite':580,'apicot-berry':10,'armor-fossil':12,'aspear-berry':13,'assault-vest':581,'audinite':617,'auspicious-armor':753,'babiri-berry':17,'banettite':582,'barbaracite':564,'baxcalibrite':0,'beast-ball':661,'beedrillite':628,'belue-berry':21,'berry':319,'berry-juice':22,'berry-sweet':706,'berserk-gene':388,'big-nugget':27,'big-root':29,'binding-band':31,'bitter-berry':334,'black-belt':32,'black-glasses':35,'black-sludge':34,'blastoisinite':583,'blazikenite':584,'blue-orb':41,'bluk-berry':44,'blunder-policy':716,'booster-energy':745,'bottle-cap':696,'bright-powder':51,'bug-gem':53,'bug-memory':673,'buginium-z':642,'burn-drive':54,'burnt-berry':13,'cameruptite':625,'cell-battery':60,'chandelurite':557,'charcoal':61,'charizardite-x':585,'charizardite-y':586,'charti-berry':62,'cheri-berry':63,'cherish-ball':64,'chesnaughtite':558,'chesto-berry':65,'chilan-berry':66,'chill-drive':67,'chimechite':0,'chipped-pot':720,'choice-band':68,'choice-scarf':69,'choice-specs':70,'chople-berry':71,'claw-fossil':72,'clear-amulet':747,'clefablite':544,'clover-sweet':707,'coba-berry':76,'colbur-berry':78,'cornerstone-mask':758,'cornn-berry':81,'cover-fossil':85,'covert-cloak':750,'crabominite':0,'cracked-pot':719,'crucibellite':577,'custap-berry':86,'damp-rock':88,'dark-gem':89,'dark-memory':683,'darkinium-z':646,'darkranite':0,'dawn-stone':92,'decidium-z':650,'deep-sea-scale':93,'deep-sea-tooth':94,'delphoxite':559,'destiny-knot':95,'diancite':624,'dive-ball':101,'dome-fossil':102,'douse-drive':103,'draco-plate':105,'dragalgite':565,'dragon-fang':106,'dragon-gem':107,'dragon-memory':682,'dragon-scale':108,'dragoninite':547,'dragonium-z':645,'drampanite':569,'dread-plate':110,'dream-ball':111,'dubious-disc':113,'durin-berry':114,'dusk-ball':115,'dusk-stone':116,'earth-plate':117,'eelektrossite':556,'eevium-z':657,'eject-button':118,'eject-pack':714,'electirizer':119,'electric-gem':120,'electric-memory':679,'electric-seed':664,'electrium-z':634,'emboarite':552,'enigma-berry':124,'eviolite':130,'excadrite':553,'expert-belt':132,'fairium-z':648,'fairy-feather':754,'fairy-gem':611,'fairy-memory':684,'falinksite':570,'fast-ball':137,'feraligite':549,'fighting-gem':139,'fighting-memory':668,'fightinium-z':637,'figy-berry':140,'fire-gem':141,'fire-memory':676,'fire-stone':142,'firium-z':632,'fist-plate':143,'flame-orb':145,'flame-plate':146,'float-stone':147,'floettite':562,'flower-sweet':708,'flying-gem':149,'flying-memory':669,'flyinium-z':640,'focus-band':150,'focus-sash':151,'fossilized-bird':700,'fossilized-dino':703,'fossilized-drake':702,'fossilized-fish':701,'friend-ball':153,'froslassite':551,'full-incense':155,'galarica-cuff':739,'galarica-wreath':740,'galladite':616,'ganlon-berry':158,'garchompite':573,'garchompite-z':573,'gardevoirite':587,'gengarite':588,'ghost-gem':161,'ghost-memory':674,'ghostium-z':644,'glalitite':623,'glimmoranite':0,'gold-berry':448,'gold-bottle-cap':697,'golisopite':0,'golurkite':0,'grass-gem':172,'grass-memory':678,'grassium-z':635,'grassy-seed':667,'great-ball':174,'greninjite':560,'grepa-berry':178,'grip-claw':179,'griseous-core':743,'griseous-orb':180,'ground-gem':182,'ground-memory':671,'groundium-z':639,'gyaradosite':589,'haban-berry':185,'hard-stone':187,'hawluchanite':566,'heal-ball':188,'hearthflame-mask':760,'heat-rock':193,'heatranite':0,'heavy-ball':194,'heavy-duty-boots':715,'helix-fossil':195,'heracronite':590,'hondew-berry':213,'houndoominite':591,'iapapa-berry':217,'ice-berry':381,'ice-gem':218,'ice-memory':681,'ice-stone':693,'icicle-plate':220,'icium-z':636,'icy-rock':221,'incinium-z':651,'insect-plate':223,'iron-ball':224,'iron-plate':225,'jaboca-berry':230,'jaw-fossil':694,'kangaskhanite':592,'kasib-berry':233,'kebia-berry':234,'kee-berry':593,'kelpsy-berry':235,'king-s-rock':236,'kommonium-z':690,'lagging-tail':237,'lansat-berry':238,'latiasite':629,'latiosite':630,'lax-incense':240,'leaf-stone':241,'leftovers':242,'leppa-berry':244,'level-ball':246,'liechi-berry':248,'life-orb':249,'light-ball':251,'light-clay':252,'loaded-dice':751,'lopunnite':626,'love-ball':258,'love-sweet':705,'lucarionite':594,'lucarionite-z':594,'lucky-punch':261,'lum-berry':262,'luminous-moss':595,'lunalium-z':686,'lure-ball':264,'lustrous-globe':742,'lustrous-orb':265,'luxury-ball':266,'lycanium-z':689,'macho-brace':269,'magearnite':0,'magmarizer':272,'magnet':273,'mago-berry':274,'magost-berry':275,'mail':403,'malamarite':563,'malicious-armor':744,'manectite':596,'maranga-berry':597,'marshadium-z':654,'master-ball':276,'masterpiece-teacup':757,'mawilite':598,'meadow-plate':282,'medichamite':599,'meganiumite':548,'mental-herb':285,'meowsticite':0,'metagrossite':618,'metal-alloy':761,'metal-coat':286,'metronome':289,'mewnium-z':658,'mewtwonite-x':600,'mewtwonite-y':601,'micle-berry':290,'mimikium-z':688,'mind-plate':291,'mint-berry':65,'miracle-berry':262,'mirror-herb':748,'misty-seed':666,'moon-ball':294,'moon-stone':295,'muscle-band':297,'mystery-berry':244,'mystic-water':300,'nanab-berry':302,'nest-ball':303,'net-ball':304,'never-melt-ice':305,'nomel-berry':306,'normal-gem':307,'normalium-z':631,'occa-berry':311,'odd-incense':312,'old-amber':314,'oran-berry':319,'oval-stone':321,'pamtre-berry':323,'park-ball':325,'passho-berry':329,'payapa-berry':330,'pecha-berry':333,'persim-berry':334,'petaya-berry':335,'pidgeotite':622,'pikanium-z':649,'pikashunium-z':659,'pinap-berry':337,'pink-bow':444,'pinsirite':602,'pixie-plate':610,'plume-fossil':339,'poison-barb':343,'poison-gem':344,'poison-memory':670,'poisonium-z':638,'poke-ball':345,'polkadot-bow':444,'pomeg-berry':351,'power-anklet':354,'power-band':355,'power-belt':356,'power-bracer':357,'power-herb':358,'power-lens':359,'power-weight':360,'premier-ball':363,'pretty-feather':1,'primarium-z':652,'prism-scale':365,'protective-pads':663,'protector':367,'prz-cure-berry':63,'psn-cure-berry':333,'psychic-gem':369,'psychic-memory':680,'psychic-seed':665,'psychium-z':641,'punching-glove':749,'pyroarite':561,'qualot-berry':371,'quick-ball':372,'quick-powder':374,'rabuta-berry':375,'raichunite-x':0,'raichunite-y':0,'rare-bone':379,'rawst-berry':381,'razor-claw':382,'razor-fang':383,'razz-berry':384,'reaper-cloth':385,'red-card':387,'red-orb':390,'repeat-ball':401,'ribbon-sweet':710,'rindo-berry':409,'ring-target':410,'rock-gem':415,'rock-incense':416,'rock-memory':672,'rockium-z':643,'rocky-helmet':417,'room-service':717,'root-fossil':418,'rose-incense':419,'roseli-berry':603,'rowap-berry':420,'rusted-shield':699,'rusted-sword':698,'sablenite':614,'sachet':691,'safari-ball':425,'safety-goggles':604,'sail-fossil':695,'salac-berry':426,'salamencite':627,'sceptilite':613,'scizorite':605,'scolipite':554,'scope-lens':429,'scovillainite':0,'scraftinite':555,'sea-incense':430,'sharp-beak':436,'sharpedonite':619,'shed-shell':437,'shell-bell':438,'shiny-stone':439,'shock-drive':442,'shuca-berry':443,'silk-scarf':444,'silver-powder':447,'sitrus-berry':448,'skarmorite':550,'skull-fossil':449,'sky-plate':450,'slowbronite':620,'smooth-rock':453,'snorlium-z':656,'snowball':606,'soft-sand':456,'solganium-z':685,'soul-dew':459,'spell-tag':461,'spelon-berry':462,'splash-plate':463,'spooky-plate':464,'sport-ball':465,'star-sweet':709,'staraptite':0,'starf-berry':472,'starminite':546,'steel-gem':473,'steel-memory':675,'steelium-z':647,'steelixite':621,'sticky-barb':476,'stone-plate':477,'strange-ball':308,'strawberry-sweet':704,'sun-stone':480,'swampertite':612,'sweet-apple':711,'syrupy-apple':755,'tamato-berry':486,'tanga-berry':487,'tapunium-z':653,'tart-apple':712,'tatsugirinite':0,'terrain-extender':662,'thick-club':491,'throat-spray':713,'thunder-stone':492,'timer-ball':494,'toxic-orb':515,'toxic-plate':516,'twisted-spoon':520,'tyranitarite':607,'ultra-ball':521,'ultranecrozium-z':687,'unremarkable-teacup':756,'up-grade':523,'utility-umbrella':718,'venusaurite':608,'victreebelite':545,'vile-vial':752,'wacan-berry':526,'water-gem':528,'water-memory':677,'water-stone':529,'waterium-z':633,'watmel-berry':530,'wave-incense':531,'weakness-policy':609,'wellspring-mask':759,'wepear-berry':533,'whipped-dream':692,'white-herb':535,'wide-lens':537,'wiki-berry':538,'wise-glasses':539,'yache-berry':567,'zap-plate':572,'zeraorite':0,'zoom-lens':574,'zygardite':568};
 function itemSpriteStyle(name,size){
@@ -12631,13 +12648,60 @@ function spriteFor(id,genNum){
   const g=(genNum===undefined)?(isChampionsMode?9:getDataGenNum()):genNum;
   return periodSprite(id,g)||SPRITE_ROOT+id+'.png';
 }
+/* ── ARCHIVE COPIES (5.80) ──────────────────────────────────────────────────────────────────────
+   Asked: whether HoopaDex could survive as a historical archive "if Showdown and PokeAPI vanished".
+   PokeAPI's JSON already could (the archive at the top of this script, 5.55). The pictures and
+   Smogon's sets could not. app/archive/ now holds copies of the part of them that matters most -
+   every pixel sprite of Generations I-VI, the default sprites, item icons, every Champions render and
+   Smogon's sets; build/generate-archive.js says what and why. As with the JSON, the live site is
+   asked first and the copy is used only when it fails.
+
+   Not copied, by size: Generation VII's animated sprites, the official artwork and most HOME renders
+   (about 1 GB together). When one of those fails, the next picture in the app's own chain is drawn,
+   and that one is copied.
+
+   This listener is registered before the one below, so it runs first. A live picture that fails is
+   pointed at its copy and nothing else sees the failure. When the copy fails too, its address is no
+   longer a live one, so this listener lets it pass to the fallbacks below and to the img's own
+   onerror, exactly as a live failure used to. One exception: a large render that is not copied
+   (artwork, HOME) goes straight to the copied default sprite of the same Pokemon, because a dex card
+   has no onerror of its own and would otherwise stay a broken image. */
+const ARCHIVE_ROOTS=[
+  ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/','archive/pokeapi-sprites/'],
+  ['https://play.pokemonshowdown.com/sprites/','archive/showdown-sprites/'],
+  ['https://raw.githubusercontent.com/msikma/pokesprite/master/','archive/pokesprite/']
+];
+function archiveCopyOf(url){
+  url=String(url||'');
+  for(const r of ARCHIVE_ROOTS)if(url.indexOf(r[0])===0)return r[1]+url.slice(r[0].length);
+  return null;
+}
+document.addEventListener('error',function(e){
+  const img=e.target;
+  if(!img||img.tagName!=='IMG')return;
+  const copy=archiveCopyOf(img.src);
+  if(copy){e.stopImmediatePropagation();img.src=copy;return}
+  const big=img.src.match(/\/archive\/pokeapi-sprites\/pokemon\/other\/[^/]+\/(\d+)\.png/);
+  if(big&&!img.dataset.archiveLast){
+    img.dataset.archiveLast='1';e.stopImmediatePropagation();
+    img.src=ARCHIVE_ROOTS[0][1]+'pokemon/'+big[1]+'.png';
+  }
+},true);
+/* Smogon's sets: data.pkmn.cc first, the copy in app/archive/ when it fails or answers with an error. */
+async function fetchSmogonSets(genKey){
+  try{const r=await fetch('https://data.pkmn.cc/sets/'+genKey+'.json');if(r.ok)return await r.json()}catch(e){}
+  const r=await fetch('archive/smogon-sets/'+genKey+'.json');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
 /* One capture-phase listener instead of an onerror on every img: a period sprite that does not
    exist falls back to the modern one, once, and never loops. */
 document.addEventListener('error',function(e){
   const img=e.target;
   if(!img||img.tagName!=='IMG'||img.dataset.spriteFallback)return;
   /* A Showdown render that does not exist: PokeAPI's render of the same Pokemon (5.77). */
-  if(img.src.indexOf(SD_HOME)===0){
+  if(img.src.indexOf(SD_HOME)===0||img.src.indexOf('/'+ARCHIVE_ROOTS[1][1]+'home-centered/')>=0){
     const id=(img.src.split('#')[1]||'').replace(/[^0-9]/g,'');
     if(!id)return;
     img.dataset.spriteFallback='1';e.stopPropagation();

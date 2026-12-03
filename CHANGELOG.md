@@ -12,6 +12,44 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.80] - 2026-12-02
+
+### Added
+- **HoopaDex keeps its pictures and Smogon sets if PokéAPI or Showdown disappear.** Asked: whether HoopaDex
+  could survive as a historical archive "if Showdown and PokéAPI vanished". PokéAPI's data already had a backup
+  (5.55); the pictures and sets had none. `app/archive/` now holds copies of every Generation I-VI game sprite
+  (14 sets), the default sprite of every Pokémon and form, the item icons, every Champions render and Smogon's
+  sets for Generations I-IX: 11,636 files, 47 MB. The live site is still asked first; a copy is used only when
+  it fails. Checked in a browser with PokéAPI's and Showdown's picture hosts made unreachable: Champions drew
+  40 of 40 pictures, Generation I 30 of 30, Generation IX 12 of 12. `build/generate-archive.js` writes the
+  copies and `--check` says when they are stale.
+- Not copied, by size: Generation VII's animated sprites (614 MB), the official artwork (202 MB) and most HOME
+  renders (191 MB); GitHub Pages caps a site at 1 GB. Without the live site those show the copied default
+  sprite instead.
+
+### Fixed
+- **The PokéAPI backup could not answer ability, move, item or type pages.** Found while checking the above.
+  The backup files each record under its number; the app asks for these by name, so with pokeapi.co down
+  every such page failed. The backup's own list now turns the name into the number.
+
+### Changed
+- **The item icon sheet is read from HoopaDex's copy first.** Its positions are a fixed table in the app, so a
+  copy taken with the table always matches it.
+- **CLAUDE.md's data policy** allows copies of live data, as a fallback only.
+
+### Record
+- **Measured.** No published figure moves.
+- **Basis.** unchanged.
+- **Supersedes.** Nothing.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass (3.4, 4.3, 4.13, 4.13a).
+
+### Tests
+- New `test-archive` (55 assertions). `test-api-fallback` +4; one `test-site-design` check widened to the
+  archive path. Mutations M286-M292. **281 killed, 0 survived, 0 skipped.** 54 suites, 2,190 assertions,
+  all passing.
+
+---
+
 ## [5.79] - 2026-12-02
 
 ### Changed

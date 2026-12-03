@@ -14,6 +14,11 @@ way — portability is the point.
 **Data policy.** Bulk data comes live from PokéAPI. Only embed data PokéAPI does not serve well:
 historical types, historical base stats, item introduction generations, evolution corrections,
 regional forms. Do not embed what can be fetched.
+**Exception: fallback copies (5.55, 5.80).** HoopaDex must keep working if PokéAPI, Showdown or
+data.pkmn.cc disappear. Their data may be copied, but only as a fallback the app reads when the live
+source fails: the willhoop/pokeapi-data fork for PokéAPI JSON, and `app/archive/` (written by
+`build/generate-archive.js`) for pictures and Smogon sets. Ask Will before anything that adds more
+than about 200 MB to this repository; GitHub Pages caps the site at 1 GB.
 
 **Accuracy rule.** Generation-awareness is the core value. If a change would make the app show
 current-generation data for an older generation, it is a bug, not a simplification.

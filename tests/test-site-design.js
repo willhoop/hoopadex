@@ -297,7 +297,7 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
   /* The Team Builder: "the colored cells seem inconsistent". */
   check(/class="tb-btn">Save team</.test(src) && /class="tb-btn">Open in calculator</.test(src), 'the Team Builder\'s buttons share one style');
   check(/class="rg-jump"[^>]*regOpenLaunch\(\)/.test(src), 'the Regulations page points to the launch changes');
-  check(/if\(img\.src\.indexOf\(SD_HOME\)===0\)\{[\s\S]{0,200}?img\.src=SPRITE_ROOT\+'other\/home\/'\+id\+'\.png';/.test(src),
+  check(/if\(img\.src\.indexOf\(SD_HOME\)===0(\|\|[^{]*)?\)\{[\s\S]{0,200}?img\.src=SPRITE_ROOT\+'other\/home\/'\+id\+'\.png';/.test(src),
   'a Showdown render that does not exist falls back to the same Pokémon\'s PokeAPI render');
 check(/e\.stopPropagation\(\);\n  img\.src=img\.src\.replace\(\/\\\/versions/.test(src), 'a failed sprite is replaced once; the card\'s own handler does not also run');
 }

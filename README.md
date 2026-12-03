@@ -4,7 +4,7 @@ A generation-aware Pokédex that runs from a folder of static files. It shows ty
 abilities, moves and evolutions **as they were in the game you pick** — every generation, every main
 game, Pokémon Champions, and seven ROM hacks.
 
-**Version 5.79 · 2026-12-02** · Live: [willhoop.github.io/hoopadex/app](https://willhoop.github.io/hoopadex/app/)
+**Version 5.80 · 2026-12-02** · Live: [willhoop.github.io/hoopadex/app](https://willhoop.github.io/hoopadex/app/)
 
 ## What it covers
 
@@ -24,7 +24,9 @@ game, Pokémon Champions, and seven ROM hacks.
   they send in, for Generations III and IV and every hack built on them.
 - **A fallback archive.** If pokeapi.co fails, every request is answered from
   [willhoop/pokeapi-data](https://github.com/willhoop/pokeapi-data), a raw copy of PokéAPI synced
-  weekly that never deletes.
+  weekly that never deletes. If PokéAPI's or Showdown's pictures or Smogon's sets fail, HoopaDex's own
+  copies in `app/archive/` are used: every Generation I-VI sprite, the default sprites, item icons,
+  every Champions render and the sets.
 
 ## Components
 
@@ -36,9 +38,10 @@ game, Pokémon Champions, and seven ROM hacks.
 | Champions learnsets | `app/champions-learnsets.json` | Move legality per regulation. Read by CHOMP. |
 | ROM hack data | `app/hacks/*.json`, `*.data.json`, `*.trainers.json`, `*.encounters.json`, `*.guide.json` | Species; moves, learnsets, evolutions, items; trainers; encounters; the Guide tab. |
 | Generators | `build/generate-*.js` | Every derived table and snapshot. Each has `--check` for drift. |
-| Tests | `tests/test-*.js` | 53 suites, 2,131 assertions. |
-| Mutation check | `build/mutation-check.js` | 274 deliberate defects; each must turn a suite red. |
+| Tests | `tests/test-*.js` | 54 suites, 2,190 assertions. |
+| Mutation check | `build/mutation-check.js` | 281 deliberate defects; each must turn a suite red. |
 | API archive | [willhoop/pokeapi-data](https://github.com/willhoop/pokeapi-data) | Fork of PokeAPI/api-data. Weekly add-and-update sync. |
+| Picture and sets archive | `app/archive/` | Copies used when PokéAPI's or Showdown's pictures or Smogon's sets fail. Written by `build/generate-archive.js`; contents in `manifest.json`. |
 
 ## Documentation
 
