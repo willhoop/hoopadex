@@ -12,6 +12,49 @@ comment on line 2 of `app/index.html`.
 
 ---
 
+## [5.79] - 2026-12-02
+
+### Changed
+- **Speed Tiers is a ladder.** Asked for: *"lets make this easier to read, redesign it"*. Pick how the other side
+  built their Speed (Max, 32 SP, No SP or Min), with Choice Scarf or Tailwind if you like. Every Pokémon sits on
+  the rung of the Speed it reaches, fastest first. Pick your own Pokémon and its build: it is a line across the
+  ladder, and one sentence says how many it moves before, ties and moves after. Your team is outlined. The
+  table is one click away, with plain column names (Max, 32 SP, No SP, Min) in place of "+Nat 32" and "−Nat 0".
+- **Bulk is a guide for one Pokémon.** Asked for: *"make it a more intuitive guide on how to allocate sp's more
+  efficiently"*. Pick a Pokémon, the points you can spare (a slider, 0 to 66), its nature and what you are
+  guarding against (both sides, physical or special). It says where the points go, shows them as bars, says how
+  much more damage that takes to knock out than no points and than filling HP first, and gives the rule in
+  that Pokémon's own numbers. The table of every Pokémon is below it, closed.
+- **Locations is easier to use.** Asked for: *"can we redesign the locations tab to be easier to use"*. Routes
+  are a grid of their numbers; other places are a list in readable type; the list stays beside you as you
+  scroll; a search opens every section. Each way of meeting Pokémon is a card, and a chance is a bar as well as a
+  number, in one colour. The second generation dropdown (a copy of the header's) and the "Viewed" bar are gone.
+- **Speed Tiers and Bulk show in Champions only.** They work in Stat Points; elsewhere they only said so.
+
+### Fixed
+- **A nature in Bulk raised or lowered both defences.** The "Boosting (+10%)" setting multiplied Defense and
+  Sp. Def, which no nature does. The nature now names one defence.
+- **A link to a location said it had no encounters.** Opening a location from a link waited a fixed half second
+  for the list of locations, which comes from PokéAPI and often took longer. It now waits until the list arrives.
+  The same wait was on the Pokémon page's "where to find it" links.
+- **Tailwind with a Choice Scarf** is worked out as the games do: one combined multiplier, so a 167 Speed becomes
+  501, not 500.
+
+### Record
+- **Measured.** Bulk spreads under a nature move: they were computed for a nature that changed both defences.
+  Neutral spreads, every Speed figure and every encounter chance are unchanged.
+- **Basis.** unchanged.
+- **Supersedes.** The Bulk spreads shown under "Boosting (+10%)" and "Hindering (−10%)" before 5.79.
+- **Owed to the next major.** Nothing: the technical docs are updated in this pass.
+
+### Tests
+- `test-site-design` +17: Scarf and Tailwind arithmetic, speed standing, ladder order and the line, a nature on one
+  defence, the leftover points, the HP-first habit, bulk per goal, Champions-only pages, the location list and the
+  location link wait. Eleven new mutations (M275–M285); M24 re-anchored on the renamed column. `docs/STAT-FORMULA.md` regenerated for the new column
+  names. **274 killed, 0 survived, 0 skipped.** 53 suites, 2,131 assertions, all passing.
+
+---
+
 ## [5.78] - 2026-12-02
 
 ### Changed

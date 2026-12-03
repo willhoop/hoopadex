@@ -302,6 +302,76 @@ check(/'flash-fire':'[^']*stays after it Mega Evolves/.test(src) && /'stalwart':
 check(/e\.stopPropagation\(\);\n  img\.src=img\.src\.replace\(\/\\\/versions/.test(src), 'a failed sprite is replaced once; the card\'s own handler does not also run');
 }
 
+// ---- 5.79: Speed Tiers, Bulk and Locations redesigned ----------------------------------------------------------
+{
+  /* "lets make this easier to read, redesign it" (Speed Tiers). Choice Scarf x1.5 and Tailwind x2 chain into one
+     modifier: 167 with both is 167 x 3 = 501. Flooring the Scarf first would give 250 x 2 = 500. */
+  const SP = (0, eval)(fn('speedMod') + fn('speedStanding') + ';({speedMod,speedStanding})');
+  check(SP.speedMod(167, false, false) === 167 && SP.speedMod(167, true, false) === 250 && SP.speedMod(166, true, false) === 249,
+    'Choice Scarf: 167 becomes 250 (250.5 rounded down), 166 becomes 249');
+  check(SP.speedMod(167, false, true) === 334 && SP.speedMod(167, true, true) === 501,
+    'Tailwind doubles 167 to 334; with a Scarf as well it is 501, not 500', SP.speedMod(167, true, true));
+  const st = SP.speedStanding(169, [200, 169, 169, 150, 100]);
+  check(st.faster === 2 && st.ties === 2 && st.slower === 1, 'at 169: moves before 150 and 100, ties two 169s, moves after 200', JSON.stringify(st));
+  const L = (0, eval)('var speedSpread="maxnat",speedScarf=false,speedTw=false,speedMine=0;function spriteFor(){return "x.png"}'
+    + oneLine('speedName') + fn('speedMod') + fn('speedChip') + fn('speedLadderHtml') + ';speedLadderHtml');
+  const rows = [{ id: 1, name: 'a', base: 100, maxnat: 200 }, { id: 2, name: 'b', base: 90, maxnat: 180 },
+    { id: 3, name: 'c', base: 90, maxnat: 180 }, { id: 4, name: 'd', base: 50, maxnat: 120 }];
+  const lad = L(rows, new Set(), { name: 'mine', v: 180 });
+  const at = k => lad.indexOf(k);
+  check((lad.match(/class="st-row/g) || []).length === 3 && (lad.match(/class="st-chip/g) || []).length === 4,
+    'the ladder has one rung per Speed: 200, 180 (two Pokémon) and 120');
+  check(at('>200<') < at('st-row tie') && at('st-row tie') < at('st-line') && at('st-line') < at('>120<'),
+    'your Pokémon at 180 is a line under the 180 rung it ties, above the 120 one');
+  check(L(rows, new Set(), { name: 'mine', v: 250 }).indexOf('st-line') < L(rows, new Set(), { name: 'mine', v: 250 }).indexOf('>200<') &&
+    L(rows, new Set(), { name: 'mine', v: 50 }).indexOf('st-line') > L(rows, new Set(), { name: 'mine', v: 50 }).indexOf('>120<'),
+    'faster than everything puts the line at the top; slower than everything, at the bottom');
+
+  /* "lets redesign the bulk page to make it a more intuitive guide on how to allocate sp's more efficiently".
+     A nature raises one defence: 100 base Defense with +10% and no points is floor(120 x 1.1) = 132; Sp. Def stays 120. */
+  const B = (0, eval)(src.slice(src.indexOf('function bulkStat('), src.indexOf('function bulkSet(')) + ';({optimalBulkSpread,bulkPlan,bulkHabit,bulkScore})');
+  const z = B.optimalBulkSpread(100, 100, 100, 0, [1.1, 1]);
+  check(z.def === 132 && z.spd === 120 && z.hp === 175, 'a nature that raises Defense raises Defense only', JSON.stringify(z));
+  const p66 = B.bulkPlan(100, 100, 100, 66, 1, 1, 'phys'), s66 = B.bulkPlan(100, 100, 100, 66, 1, 1, 'spec');
+  check(p66.hpSP === 32 && p66.defSP === 32 && p66.spdSP === 2 && s66.hpSP === 32 && s66.defSP === 2 && s66.spdSP === 32,
+    'guarding one side with 66 points: HP and that defence take 32 each, the 2 left go to the other defence');
+  const h50 = B.bulkHabit(50, 'both'), h20 = B.bulkHabit(20, 'both'), hp50 = B.bulkHabit(50, 'phys'), hs66 = B.bulkHabit(66, 'spec');
+  check(h50.hpSP === 32 && h50.defSP === 9 && h50.spdSP === 9 && h20.hpSP === 20 && h20.defSP === 0 && h20.spdSP === 0,
+    'the HP-first habit: 50 points are 32 HP then 9 and 9; 20 points are all HP');
+  check(hp50.hpSP === 32 && hp50.defSP === 18 && hp50.spdSP === 0 && hs66.hpSP === 32 && hs66.defSP === 2 && hs66.spdSP === 32,
+    'and for one side, the rest goes to that defence first');
+  const none = { hpSP: 0, defSP: 0, spdSP: 0 };
+  check(B.bulkScore(100, 100, 50, none, 1, 1, 'both') === 175 * 190 && B.bulkScore(100, 100, 50, none, 1, 1, 'phys') === 175 * 120 &&
+    B.bulkScore(100, 100, 50, none, 1, 1, 'spec') === 175 * 70, 'bulk is HP x (Def + SpD) for both sides, HP x the one defence for one side');
+  const O = (champ, g) => (0, eval)('var isChampionsMode=' + champ + ';function getDataGenNum(){return ' + g + '}' + fn('otherSubRelevant') + ';otherSubRelevant');
+  check(!O(false, 9)('speed') && !O(false, 4)('bulk') && O(true, 9)('bulk') && O(true, 9)('speed'),
+    'Speed Tiers and Bulk show in Champions only, where Stat Points exist');
+
+  /* "can we redesign the locations tab to be easier to use". */
+  const cst = n => src.match(new RegExp('const ' + n + '=[^\\n]*\\n'))[0];
+  const LL = (0, eval)('(function(){var __el={innerHTML:""},locActiveGroup=null,locSectionState={},locAllAreas=[],__q="";'
+    + 'var document={getElementById:function(i){return i==="search-input"?{value:__q}:__el}};'
+    + cst('REGION_PREFIXES') + cst('TOWN_WORDS') + cst('WILD_WORDS') + cst('SPECIAL_WORDS')
+    + oneLine('capName') + oneLine('isRoute') + oneLine('routeNum') + fn('cleanLocName') + fn('locLevelSort') + fn('categorizeLoc')
+    + fn('locSecCollapsed') + fn('renderLocList')
+    + ';return {run:function(a,q){locAllAreas=a.map(function(n){return {locationName:n,areaName:n}});__q=q||"";renderLocList();return __el.innerHTML}}})()');
+  const areas = ['kanto-route-10', 'kanto-route-2', 'kanto-sea-route-19', 'viridian-forest', 'pallet-town'];
+  const list = LL.run(areas);
+  check(/>2<\/button>[\s\S]*>10<\/button>[\s\S]*>19<\/button>/.test(list) && /data-loc="kanto-sea-route-19"/.test(list),
+    'routes are a grid of their numbers, in number order, each keeping its full name for the link');
+  check(/>Viridian Forest<\/button>/.test(list) && !/Pallet Town/.test(list), 'wild areas are open by default and towns closed');
+  check(/>Pallet Town<\/button>/.test(LL.run(areas, 'pallet')), 'a search opens every section');
+  /* A link to a location opened before the list had loaded and said there were no encounters. */
+  const W = (0, eval)('(function(){var __calls=[];function loadLocGroup(n){__calls.push(n)}var setTimeout=function(f){f()};' + fn('openLocWhenReady')
+    + ';return {open:openLocWhenReady,calls:function(){return __calls}}})()');
+  let tries = 0;
+  W.open(() => (++tries < 3 ? null : 'hoenn-route-119'));
+  check(W.calls().length === 1 && W.calls()[0] === 'hoenn-route-119' && tries === 3, 'a linked location opens once its list has arrived');
+  let never = 0;
+  W.open(() => { never++; return null; });
+  check(never === 61 && W.calls().length === 1, 'and the wait gives up after 60 retries');
+}
+
 // ---- plain chips (5.72) -----------------------------------------------------------------------------------------
 check(/\n\.tr-mon\{border-color:var\(--border2\)!important;background:var\(--card-bg\)!important\}/.test(src),
   'Pokémon chips have no type-coloured outline, on every page');

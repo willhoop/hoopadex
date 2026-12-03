@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOOPADEX VERSION: 5.78 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
+<!-- HOOPADEX VERSION: 5.79 — IMPORTANT: Each time this file is edited, increment the version number in this comment AND rename the output file to match. e.g. HoopaDex_1_74.html -> HoopaDex_1_75.html.
      EXCEPTION: this published copy must stay named index.html because GitHub Pages serves it as the site entry point. The version comment above is the authoritative version marker for it. -->
 <html lang="en">
 <head>
@@ -70,10 +70,6 @@ body.light .matchup-label{color:#3a3a4a}
 body.light .ability-tag{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1);color:#2a2a3a}
 body.light .ability-tag.hidden{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.12);color:#3a3a4a}
 body.light .detail-panel{background:#fff !important;border-color:rgba(0,0,0,0.1) !important}
-body.light .loc-area-name{color:#1a1a2a}
-body.light .loc-chance-high{color:#2a8a20}
-body.light .loc-chance-med{color:#b8960a}
-body.light .loc-chance-low{color:#c03028}
 body.light .form-btn{color:#3a3a4a}
 body.light .form-btn.active{color:#c06020}
 body.light .evo-arrow{color:#4a4a5a}
@@ -111,18 +107,8 @@ body.light .ev-table th{border-bottom-color:rgba(0,0,0,0.1);color:#4a4a5a}
 body.light .ev-table .ev-name{color:#1a1a2e}
 body.light .ev-val.has-ev{color:#2a8a20}
 body.light .ev-val.no-ev{color:#d0d0d0}
-body.light .loc-enc-table td{border-bottom-color:rgba(0,0,0,0.06)}
-body.light .loc-enc-table th{border-bottom-color:rgba(0,0,0,0.1);color:#4a4a5a}
-body.light .loc-enc-pokemon{color:#1a1a2e}
-body.light .loc-enc-pokemon:hover{color:#4060c0}
-body.light .loc-method-label{color:#c06020}
-body.light .loc-item{color:#3a3a4a}
 body.light .team-ac-dropdown{box-shadow:0 12px 40px rgba(0,0,0,0.15);background:#fff;border-color:rgba(0,0,0,0.12)}
 body.light .team-ac-item:hover,body.light .team-ac-item.active{background:rgba(0,0,0,0.05)}
-body.light .loc-item:hover{background:rgba(0,0,0,0.04);color:#1a1a2a}
-body.light .loc-item.active{background:transparent;color:#3050b0}
-body.light .loc-subtab{background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.08);color:#4a4a5a}
-body.light .loc-subtab.active{background:transparent;border-color:rgba(104,144,240,0.3);color:#3050b0}
 body.light .pinned-tab{background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.1);color:#2a2a3a}
 body.light .pinned-tab.active{border-color:rgba(240,128,48,0.4);background:transparent;color:#c06020}
 body.light .pinned-label{color:var(--text5)}
@@ -629,10 +615,33 @@ body.scrolled .logo-text{font-size:19px}
 .speed-team-btn:hover{border-color:var(--eff-up);color:var(--text2)}
 .speed-team-btn.on{border-color:var(--eff-up);color:var(--eff-up);background:color-mix(in srgb,var(--eff-up) 12%,transparent)}
 .speed-hint{font-size:11.5px;color:var(--text5);font-style:italic}
-.bulk-intro{font-size:13px;color:var(--text3);margin-bottom:12px;max-width:78ch;line-height:1.5}
-.bulk-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.bulk-controls .filter-input{max-width:220px}
-.bulk-controls select{max-width:180px}
+.seg{display:inline-flex;border:1px solid var(--border3);border-radius:8px;overflow:hidden;flex:0 0 auto}
+.seg button{font-family:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border:none;background:transparent;color:var(--text4);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border2)}
+.seg button.on{background:var(--eff-up-solid);color:#fff}
+.st-panel{border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.st-side{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st-side .filter-input{max-width:220px}
+.st-lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);width:92px}
+.st-verdict{font-size:14px;color:var(--text2);margin:0}
+.st-verdict b{color:var(--text)}
+.st-key{font-size:11.5px;color:var(--text5);margin:0}
+.st-ladder{display:flex;flex-direction:column}
+.st-row{display:flex;gap:14px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--border)}
+.st-row.tie{background:color-mix(in srgb,var(--eff-up) 10%,transparent)}
+.st-num{flex:0 0 48px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:800;color:var(--text);padding-top:5px}
+.st-mons{display:flex;flex-wrap:wrap;gap:6px}
+.st-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--hover2);color:var(--text2);font-size:12.5px;font-weight:600;text-decoration:none;text-transform:capitalize}
+.st-chip:hover{color:var(--text);background:var(--border3)}
+.st-chip img{width:28px;height:28px;object-fit:contain}
+/* A Z-A Mega with no render anywhere loses its image; the chip keeps its height and padding. */
+.st-chip{min-height:34px;box-sizing:border-box}
+.st-chip:not(:has(img)){padding-left:12px}
+.st-chip.team{box-shadow:inset 0 0 0 2px var(--eff-up)}
+.st-chip.mine{background:var(--eff-up-solid);color:#fff}
+.st-line{display:flex;align-items:center;gap:10px;margin:4px 0;color:var(--eff-up);font-size:12px;font-weight:800}
+.st-line::before,.st-line::after{content:"";flex:1;height:2px;background:var(--eff-up)}
+.st-line::before{flex:0 0 48px}
 .bulk-note{font-size:13px;color:var(--text4);font-style:italic;padding:14px 0}
 .bulk-table{width:100%;border-collapse:collapse;font-size:13px}
 .bulk-table th{text-align:left;padding:7px 10px;font-size:10px;font-weight:800;color:var(--text5);
@@ -644,9 +653,33 @@ body.scrolled .logo-text{font-size:19px}
 .bulk-base{display:block;font-size:10.5px;color:var(--text5);font-family:'JetBrains Mono',monospace;margin-top:2px}
 .bulk-split{font-weight:700;color:var(--text2);white-space:nowrap}
 .bulk-split.bulk-alt{font-weight:600;color:var(--text4)}
-.bulk-res{font-family:'JetBrains Mono',monospace;color:var(--text4);white-space:nowrap}
 .bulk-count{font-size:11.5px;color:var(--text5);margin-bottom:10px}
-.bulk-foot{font-size:11.5px;color:var(--text5);margin-top:14px;max-width:78ch;line-height:1.55}
+.bulk-foot{font-size:11.5px;color:var(--text5);margin-top:10px;max-width:78ch;line-height:1.55}
+.bk-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.bk-controls .filter-input{max-width:220px}
+.bk-budget{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text3)}
+.bk-budget input{width:150px;accent-color:var(--eff-up)}
+.bk-budget b{min-width:22px;color:var(--text);font-family:'JetBrains Mono',monospace}
+.bk-card{border:1px solid var(--border2);border-radius:14px;padding:16px 18px;max-width:720px}
+.bk-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.bk-head img{width:72px;height:72px;object-fit:contain}
+.bk-name{font-size:20px;font-weight:800;color:var(--text)}
+.bk-said{font-size:16px;color:var(--text2);margin-top:2px}
+.bk-said b{color:var(--text);font-size:18px}
+.bk-bar{display:grid;grid-template-columns:70px 1fr 52px 96px;align-items:center;gap:10px;margin:7px 0}
+.bk-stat{font-size:12.5px;font-weight:700;color:var(--text3)}
+.bk-track{height:12px;border-radius:6px;background:var(--hover2);overflow:hidden}
+.bk-track i{display:block;height:100%;background:var(--eff-up-solid);border-radius:6px}
+.bk-sp{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;color:var(--text2);text-align:right}
+.bk-val{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text4)}
+.bk-val b{color:var(--text)}
+.bk-gain{font-size:14px;color:var(--text2);margin:14px 0 6px}
+.bk-gain b{color:var(--text)}
+.bk-rule{font-size:12.5px;color:var(--text4);line-height:1.55;margin:0}
+.bk-rule a{color:var(--eff-up)}
+.bk-all{margin-top:18px}
+.bk-all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--text3);padding:6px 0}
+.bk-all .filter-input{max-width:220px;margin-bottom:8px}
 .moves-filter{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .moves-filter select{max-width:170px;font-size:12.5px;padding:6px 10px;font-weight:700}
 .moves-filter-count{font-size:12px;color:var(--text4)}
@@ -1309,31 +1342,45 @@ body.light .nature-matrix tr.nm-hi td.nm-cell,body.light .nature-matrix td.nm-ce
 .split-callout{border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.6}
 .split-move-example{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;margin:2px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text2)}
 /* Locations tab */
-.loc-item{padding:3px 8px;cursor:pointer;border-radius:4px;font-size:11px;font-weight:600;color:#a8a8b8;transition:all 0.15s;text-transform:capitalize;line-height:1.3}
-.loc-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
-.loc-item.active{background:transparent;color:#6890F0;border-left:3px solid #6890F0}
-.loc-area-section{margin-bottom:20px}
-.loc-area-name{font-size:14px;font-weight:800;color:var(--text2);margin-bottom:8px;text-transform:capitalize;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px}
-.loc-method-label{font-size:11px;font-weight:800;color:#F8A060;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;padding-left:4px}
-.loc-enc-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;table-layout:fixed}
-.loc-enc-table th{text-align:left;font-size:10px;font-weight:700;color:var(--text5);text-transform:uppercase;letter-spacing:0.5px;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,0.06)}
-.loc-enc-table th:nth-child(1){width:50%}
-.loc-enc-table th:nth-child(2){width:25%}
-.loc-enc-table th:nth-child(3){width:25%;text-align:right}
-.loc-enc-table td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.03)}
-.loc-enc-table td:nth-child(3){text-align:right}
-.loc-enc-pokemon{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--text2);text-transform:capitalize}
-.loc-enc-pokemon:hover{color:#6890F0}
-.loc-enc-pokemon img{width:36px;height:36px}
-.loc-chance{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
-.loc-chance-high{color:#78C850}
-.loc-chance-med{color:#F8D030}
-.loc-chance-low{color:#F85888}
-.loc-cond{font-size:11px;color:var(--text3);text-transform:capitalize}
-.loc-subtabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
-.loc-subtab{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--text3);cursor:pointer;transition:all 0.15s}
-.loc-subtab:hover{background:rgba(255,255,255,0.06);color:var(--text2)}
-.loc-subtab.active{background:transparent;border-color:rgba(104,144,240,0.3);color:#6890F0}
+.loc-subtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.loc-subtab{padding:6px 14px;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;border:1px solid var(--border3);color:var(--text3);cursor:pointer;text-transform:capitalize}
+.loc-subtab:hover{color:var(--text)}
+.loc-subtab.active{background:var(--eff-up-solid);border-color:var(--eff-up-solid);color:#fff}
+.loc-top{margin-bottom:12px}
+.loc-top select{min-width:160px}
+.loc-wrap{display:flex;gap:20px;align-items:flex-start}
+.loc-list{width:250px;flex-shrink:0;position:sticky;top:120px;max-height:calc(100vh - 140px);overflow-y:auto;padding-right:6px}
+.loc-detail{flex:1;min-width:0}
+.loc-empty{color:var(--text5);font-size:13px;padding:16px}
+.loc-sec{display:flex;align-items:center;gap:8px;width:100%;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);background:none;border:none;border-top:1px solid var(--border);padding:10px 4px 8px;cursor:pointer;text-align:left}
+.loc-sec:first-child{border-top:none}
+.loc-sec::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+.loc-sec.open::before{transform:rotate(90deg)}
+.loc-n{margin-left:auto;font-weight:600;color:var(--text5);letter-spacing:0}
+.loc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
+.loc-names{display:flex;flex-direction:column;margin-bottom:8px}
+.loc-item{font-family:inherit;font-size:13px;font-weight:600;color:var(--text3);background:none;border:none;border-radius:7px;padding:6px 8px;cursor:pointer;text-align:left;text-transform:capitalize}
+.loc-item:hover{background:var(--hover2);color:var(--text)}
+.loc-item.active{background:var(--eff-up-solid);color:#fff}
+.loc-item.loc-num{text-align:center;padding:6px 0;font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--hover)}
+.loc-item.loc-num.active{background:var(--eff-up-solid)}
+.loc-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.loc-head h2{font-size:22px;font-weight:800;color:var(--text);margin:0;text-transform:capitalize}
+.loc-head span{font-size:13px;color:var(--text4);text-transform:capitalize}
+.loc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.loc-card{border:1px solid var(--border2);border-radius:12px;padding:10px 12px}
+.loc-card h3{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:2px 2px 6px}
+.loc-row{display:grid;grid-template-columns:40px 1fr 70px 76px;align-items:center;gap:8px;padding:3px 2px;border-radius:8px;text-decoration:none}
+.loc-row:hover{background:var(--hover2)}
+.loc-row img{width:40px;height:40px;object-fit:contain}
+.loc-mon{font-size:13.5px;font-weight:700;color:var(--text2);text-transform:capitalize;display:flex;flex-direction:column;line-height:1.2}
+.loc-mon small{font-size:11.5px;font-weight:600;color:var(--text4);font-family:'JetBrains Mono',monospace}
+.loc-bar{height:8px;border-radius:4px;background:var(--hover2);overflow:hidden}
+.loc-bar i{display:block;height:100%;background:var(--eff-up-solid)}
+.loc-pct{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text);text-align:right}
+.loc-pct.once{grid-column:3 / 5;font-family:inherit;font-weight:600;color:var(--text3)}
+.loc-special{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);margin:20px 0 10px}
+@media (max-width:760px){.loc-wrap{flex-direction:column}.loc-list{width:100%;position:static;max-height:none}}
 
 
 /* ===== Mobile optimizations ===== */
@@ -1378,7 +1425,7 @@ button,select,input{touch-action:manipulation}
   .usearch-results{max-height:55vh}
   .pinned-bar{position:static;padding:8px 10px}
   .moves-table{font-size:12px}
-  .ev-table,.natures-table,.loc-enc-table{font-size:12px}
+  .ev-table,.natures-table{font-size:12px}
   .ability-grid{grid-template-columns:1fr}
   .stat-label{width:32px;font-size:11px}
   .stat-value{width:32px;font-size:13px}
@@ -1518,15 +1565,10 @@ button,select,input{touch-action:manipulation}
 </div>
 <div id="locations-tab" style="display:none">
 <div class="hack-panel" id="hack-locations-panel" style="display:none"></div>
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-<span style="font-size:12px;color:var(--text3)">Encounters by location</span>
-<select class="filter-select" id="loc-gen" onchange="onLocGenChange()" style="min-width:80px"></select>
-<select class="filter-select" id="loc-version" onchange="onLocVersionChange()" style="min-width:140px"></select>
-</div>
-<div class="pinned-bar" id="loc-pinned-bar"></div>
-<div style="display:flex;gap:16px">
-<div id="loc-list" style="width:260px;flex-shrink:0;border-right:1px solid rgba(255,255,255,0.06);padding-right:8px"></div>
-<div id="loc-detail" style="flex:1"></div>
+<div class="loc-top"><select class="filter-select" id="loc-version" onchange="onLocVersionChange()" aria-label="Game"></select></div>
+<div class="loc-wrap">
+<div id="loc-list" class="loc-list"></div>
+<div id="loc-detail" class="loc-detail"></div>
 </div>
 </div>
 <div id="other-tab" style="display:none">
@@ -2417,7 +2459,7 @@ document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('visible'))
    300 bytes is enough to read the published version without downloading an 800 KB page. Pages
    answers ranges with a 206, and if anything about that fails the check simply does nothing: a
    version indicator is not worth an error message. */
-const APP_VERSION='5.78';
+const APP_VERSION='5.79';
 async function checkForUpdate(){
   try{
     const r=await fetch(location.pathname+'?_v='+Date.now(),
@@ -2706,7 +2748,6 @@ function triggerDataRefresh(){
      triggerDataRefresh still runs on other paths, and there it clears exactly as before. */
   tmCriteria=[];tmMoveDetailCache={};
   locInited=false;  locAllAreas=[];
-  locPins=[];
   locActiveGroup=null;
   locEncData=null;
   locSectionState={};
@@ -6480,13 +6521,19 @@ async function loadDetailEncounters(pokemonId){
 function goToEncLocation(rawAreaName){
   // Switch to locations tab, wait for it to init, then find and load the matching location
   switchTab('locations');
-  setTimeout(()=>{
+  openLocWhenReady(()=>{
     // Find the parent location that contains this area
     const match=locAllAreas.find(a=>a.areaName.startsWith(rawAreaName)||a.locationName===rawAreaName||cleanLocName(a.areaName).startsWith(cleanLocName(rawAreaName)));
-    if(match){
-      loadLocGroup(match.locationName);
-    }
-  },800);
+    return match?match.locationName:null;
+  });
+}
+/* Open a location once the list holding it has loaded. Both callers waited a fixed time (500 and 800 ms)
+   and the list, fetched from PokeAPI, often took longer: a link to Route 119 said "No encounters in Ruby
+   for this location" (5.79). Polls for up to 15 seconds. */
+function openLocWhenReady(find,tries){
+  const name=find();
+  if(name){loadLocGroup(name);return}
+  if((tries||0)<60)setTimeout(function(){openLocWhenReady(find,(tries||0)+1)},250);
 }
 
 function backToList(){vm='list';adId=null;document.getElementById('search-input').value='';applyFilters();window.scrollTo({top:0,behavior:'smooth'});saveHash()}
@@ -6594,6 +6641,8 @@ function otherSubRelevant(k){
   const champ=typeof isChampionsMode!=='undefined'&&isChampionsMode;
   if(k==='split')return !champ&&getDataGenNum()<=4;
   if(k==='evs')return !champ;
+  /* Speed Tiers and Bulk work in Stat Points, a Champions system; elsewhere they only said so (5.79). */
+  if(k==='speed'||k==='bulk')return champ;
   return true;
 }
 function syncOtherSubs(){
@@ -6660,18 +6709,21 @@ function switchOtherSub(sub){
    while "-Spe" meant a speed-reducing one, so a reader had to work out that +Nat and -Spe were
    opposite ends of one thing rather than two unrelated ideas. "Max" was also doing double duty:
    "Max +Nat" meant max SP, and "Max + Scarf" meant max SP AND a boosting nature. */
+/* 5.79: the labels are plain words - Max, 32 SP, No SP, Min - because "+Nat 32" and "−Nat 0" had to be
+   decoded before they could be read. Max is a speed-boosting nature and 32 SP; Min is a speed-lowering
+   nature and none. The hints carry the exact build. */
 const SPEED_COLS=[
   {key:'base',   label:'Base',        hint:'the base stat itself', f:b=>b},
   /* Not "Max Speed": it is the fastest this Pokemon gets with NO ITEM, and the two Scarf columns
      to its right are larger, which reads as a contradiction. A Choice Scarf is x1.5 and a nature
      only x1.1, so a neutral-nature Scarf user genuinely outruns a boosting-nature one holding
      nothing - correct, and confusing under a column called "Max". */
-  {key:'maxnat', label:'+Nat 32',     hint:'speed-boosting nature, 32 SP, no item', f:b=>Math.floor((b+20+32)*1.1)},
-  {key:'maxsp',  label:'Neutral 32',  hint:'neutral nature, 32 SP, no item', f:b=>b+20+32},
-  {key:'neutral',label:'Neutral 0',   hint:'neutral nature, no SP, no item', f:b=>b+20},
-  {key:'min',    label:'−Nat 0',      hint:'speed-reducing nature, no SP, no item', f:b=>Math.floor((b+20)*0.9)},
-  {key:'scarf',  label:'+Nat 32 + Scarf', hint:'speed-boosting nature, 32 SP, Choice Scarf', f:b=>Math.floor(Math.floor((b+20+32)*1.1)*1.5)},
-  {key:'scarfn', label:'Neutral 32 + Scarf', hint:'neutral nature, 32 SP, Choice Scarf', f:b=>Math.floor((b+20+32)*1.5)},
+  {key:'maxnat', label:'Max',     hint:'speed-boosting nature, 32 SP, no item', f:b=>Math.floor((b+20+32)*1.1)},
+  {key:'maxsp',  label:'32 SP',  hint:'neutral nature, 32 SP, no item', f:b=>b+20+32},
+  {key:'neutral',label:'No SP',   hint:'neutral nature, no SP, no item', f:b=>b+20},
+  {key:'min',    label:'Min',      hint:'speed-reducing nature, no SP, no item', f:b=>Math.floor((b+20)*0.9)},
+  {key:'scarf',  label:'Max + Scarf', hint:'speed-boosting nature, 32 SP, Choice Scarf', f:b=>Math.floor(Math.floor((b+20+32)*1.1)*1.5)},
+  {key:'scarfn', label:'32 SP + Scarf', hint:'neutral nature, 32 SP, Choice Scarf', f:b=>Math.floor((b+20+32)*1.5)},
 ];
 /* Speed Tiers and Bulk both walk the whole regulation and can only use what is already in `dc`.
    Nothing ever put it there, so the tables showed whichever Pokemon you happened to have opened -
@@ -6773,6 +6825,66 @@ async function ensureRosterLoaded(rerender,ids){
 
 let speedSortCol='maxnat';
 let speedQuery='', speedTeamOnly=false;
+/* ── The speed ladder (5.79) ────────────────────────────────────────────────────────────────────
+   "lets make this easier to read, redesign it". The table asked a reader to hold seven numbers per row
+   and compare rows by eye. The ladder asks one question at a time: pick how the other side built their
+   Speed, and every Pokemon sits on the rung of the Speed it reaches, fastest at the top. Your own Pokemon
+   is a line across the ladder - everything above it moves first, everything below it moves second. The
+   table is still there, one click away, for the whole picture. */
+let speedView='ladder', speedSpread='maxnat', speedScarf=false, speedTw=false, speedMine=null, speedMineCol='maxnat';
+try{if(localStorage.getItem('hoopadex.speedView')==='table')speedView='table'}catch(e){}
+const SPEED_SPREADS=[['maxnat','Max'],['maxsp','32 SP'],['neutral','No SP'],['min','Min']];
+/* Choice Scarf (x1.5) and Tailwind (x2) as the games apply them: the multipliers are chained into one
+   4096-based modifier, applied once, rounded half down. Scarf alone is floor(x * 1.5). Both together are
+   exactly x * 3 - not floor(x * 1.5) * 2, which is one short for an odd x. */
+function speedMod(x,scarf,tw){
+  let m=4096;
+  if(scarf)m=(m*6144+2048)>>12;
+  if(tw)m=(m*8192+2048)>>12;
+  return Math.floor((x*m+2047)/4096);
+}
+/* Where a Speed of `mine` sits against a list of Speeds: how many it beats, ties and loses to. */
+function speedStanding(mine,speeds){
+  let faster=0,ties=0,slower=0;
+  speeds.forEach(function(v){if(v<mine)faster++;else if(v===mine)ties++;else slower++});
+  return {faster:faster,ties:ties,slower:slower};
+}
+/* A name as a sentence shows it: the rows hold names lower-case, for CSS to capitalise. */
+function speedName(n){return String(n).replace(/(^|[\s(])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+function setSpeedView(v){speedView=v;try{localStorage.setItem('hoopadex.speedView',v)}catch(e){}renderSpeedTiers()}
+function setSpeedSpread(k){speedSpread=k;renderSpeedTiers()}
+function toggleSpeedScarf(){speedScarf=!speedScarf;renderSpeedTiers()}
+function toggleSpeedTw(){speedTw=!speedTw;renderSpeedTiers()}
+function onSpeedMine(){
+  const el=document.getElementById('speed-mine');
+  const v=(el?el.value:'').toLowerCase().trim();
+  const hit=(window._speedRows||[]).find(function(r){return r.name.toLowerCase()===v});
+  if(hit||!v){speedMine=hit?hit.id:0;renderSpeedTiers()}
+}
+function setSpeedMineCol(k){speedMineCol=k;renderSpeedTiers()}
+function speedChip(r,teamIds){
+  return '<a class="st-chip'+(teamIds.has(r.id)?' team':'')+(r.id===speedMine?' mine':'')+'" href="#" title="Base Speed '+r.base+'"'
+    +' onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+r.id+')">'
+    +'<img src="'+spriteFor(r.id)+'" alt="" loading="lazy">'+r.name+'</a>';
+}
+function speedLadderHtml(rows,teamIds,mine){
+  const val=function(r){return speedMod(r[speedSpread],speedScarf,speedTw)};
+  const groups=[];
+  rows.slice().sort(function(x,y){return val(y)-val(x)||x.name.localeCompare(y.name)}).forEach(function(r){
+    const v=val(r), g=groups[groups.length-1];
+    if(g&&g.v===v)g.rows.push(r); else groups.push({v:v,rows:[r]});
+  });
+  let h='<div class="st-ladder">', placed=!mine;
+  const line=function(){return '<div class="st-line"><span>Your '+speedName(mine.name)+' · '+mine.v+'</span></div>'};
+  groups.forEach(function(g){
+    if(!placed&&g.v<mine.v){h+=line();placed=true}
+    const tie=mine&&g.v===mine.v;
+    h+='<div class="st-row'+(tie?' tie':'')+'"><div class="st-num">'+g.v+'</div><div class="st-mons">'
+      +g.rows.map(function(r){return speedChip(r,teamIds)}).join('')+'</div></div>';
+  });
+  if(!placed)h+=line();
+  return h+'</div>';
+}
 function onSpeedSearch(){
   const b=document.getElementById('speed-search');
   speedQuery=b?b.value:'';
@@ -6847,13 +6959,42 @@ function renderSpeedTiers(){
   });
 
   const loaded=roster.filter(function(p){return rosterStatList(p)}).length;
-  let h='<p class="regs-intro">Every column uses the same model as the damage calculator: at level 50 with fixed 31 IVs a stat is base+20, then +1 per Stat Point, then the nature multiplier. '
-   +_spCount.species+' Pok\u00e9mon in this regulation'
+  window._speedRows=allRows;
+  let h='<p class="regs-intro">'+_spCount.species+' Pok\u00e9mon in this regulation'
    +(_spForms?' plus '+_spForms+' Mega and alternate forms':'')
    +(loaded<roster.length?' \u2014 loading '+(roster.length-loaded)+' more':'')
-   +((q||speedTeamOnly)?' \u2014 showing '+rows.length:'')+'.</p>';
+   +((q||speedTeamOnly)?' \u2014 showing '+rows.length:'')+'. Speed at level 50, as the damage calculator works it out.</p>';
+  const seg=function(list,cur,fn){return '<div class="seg">'+list.map(function(x){
+    return '<button class="'+(x[0]===cur?'on':'')+'" onclick="'+fn+'(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'};
   h+='<div class="speed-tools">'
     +'<input id="speed-search" class="filter-input" placeholder="Find a Pok\u00e9mon\u2026" value="'+(speedQuery||'').replace(/"/g,'&quot;')+'" oninput="onSpeedSearch()" autocomplete="off">'
+    +seg([['ladder','Ladder'],['table','Table']],speedView,'setSpeedView')
+    +'</div>';
+  if(speedView==='ladder'){
+    if(speedMine===null){const t=teamSlots.filter(Boolean).find(function(t){return allRows.some(function(r){return r.id===t.id})});speedMine=t?t.id:0}
+    const me=allRows.find(function(r){return r.id===speedMine});
+    const col=SPEED_COLS.find(function(c){return c.key===speedMineCol})||SPEED_COLS[1];
+    const mine=me?{name:me.name,v:col.f(me.base)}:null;
+    h+='<div class="st-panel"><div class="st-side"><span class="st-lbl">Their Speed</span>'
+      +seg(SPEED_SPREADS,speedSpread,'setSpeedSpread')
+      +'<button class="speed-team-btn'+(speedScarf?' on':'')+'" onclick="toggleSpeedScarf()">Choice Scarf</button>'
+      +'<button class="speed-team-btn'+(speedTw?' on':'')+'" onclick="toggleSpeedTw()">Tailwind</button></div>'
+      +'<div class="st-side"><span class="st-lbl">Yours</span>'
+      +'<input id="speed-mine" class="filter-input" list="speed-mine-list" placeholder="Pick a Pok\u00e9mon\u2026" value="'+(me?speedName(me.name).replace(/"/g,'&quot;'):'')+'" onchange="onSpeedMine()" autocomplete="off">'
+      +'<datalist id="speed-mine-list">'+allRows.map(function(r){return '<option value="'+speedName(r.name).replace(/"/g,'&quot;')+'">'}).join('')+'</datalist>'
+      +'<select class="filter-select" onchange="setSpeedMineCol(this.value)">'
+      +SPEED_COLS.filter(function(c){return c.key!=='base'}).map(function(c){return '<option value="'+c.key+'"'+(c.key===col.key?' selected':'')+'>'+c.label+'</option>'}).join('')
+      +'</select></div>';
+    if(mine){
+      const st=speedStanding(mine.v,rows.map(function(r){return speedMod(r[speedSpread],speedScarf,speedTw)}));
+      h+='<p class="st-verdict">At <b>'+mine.v+'</b> your '+speedName(mine.name)+' moves before <b>'+st.faster+'</b>, ties <b>'+st.ties+'</b> and moves after <b>'+st.slower+'</b>.</p>';
+    }
+    h+='<p class="st-key">Max: a speed-raising nature and 32 SP. Min: a speed-lowering nature and none, for Trick Room.</p></div>';
+    h+=speedLadderHtml(rows,teamIds,mine);
+    el.innerHTML=h;
+    return;
+  }
+  h+='<div class="speed-tools">'
     +'<button class="speed-team-btn'+(speedTeamOnly?' on':'')+'" onclick="toggleSpeedTeamOnly()">'
       +(speedTeamOnly?'\u2713 My team only':'My team only')+'</button>'
     +(teamIds.size?'':'<span class="speed-hint">Add Pok\u00e9mon to your team to use that filter.</span>')
@@ -7209,7 +7350,7 @@ async function restoreHash(){
       const lp=parts.find(p=>p.startsWith('loc:'));
       if(lp){
         const locName=decodeURIComponent(lp.slice(4));
-        setTimeout(()=>loadLocGroup(locName),500);
+        openLocWhenReady(()=>locAllAreas.some(a=>a.locationName===locName)?locName:null);
       }
     }
   }
@@ -7653,15 +7794,18 @@ function optimalBulkSplit(baseHP,baseDef,budget,nature,cap){
 
    In practice the target is usually out of reach inside 32 points, so the answer collapses to "keep
    buying whichever side is behind" - which is what the exhaustive search below does anyway. */
+/* nature may be [Def multiplier, SpD multiplier] (5.79). A nature raises or lowers ONE stat, so a single
+   number applied to both defences described a nature that does not exist. */
 function optimalBulkSpread(baseHP,baseDef,baseSpD,budget,nature,cap){
   const CAP=cap===undefined?32:cap;
+  const natD=Array.isArray(nature)?nature[0]:nature, natS=Array.isArray(nature)?nature[1]:nature;
   const total=Math.max(0,budget|0);
   let best=null;
   for(let h=0;h<=Math.min(CAP,total);h++){
     for(let d=0;d<=Math.min(CAP,total-h);d++){
       const s=Math.min(CAP,total-h-d);
       const hp=bulkStat(baseHP,h,true,1);
-      const def=bulkStat(baseDef,d,false,nature), spd=bulkStat(baseSpD,s,false,nature);
+      const def=bulkStat(baseDef,d,false,natD), spd=bulkStat(baseSpD,s,false,natS);
       const total_=hp*(def+spd);
       const spent=h+d+s;
       // Ties break toward spending more of the budget, then toward HP - unspent points are wasted,
@@ -7674,6 +7818,56 @@ function optimalBulkSpread(baseHP,baseDef,baseSpD,budget,nature,cap){
   return best;
 }
 
+/* ── Bulk as a guide (5.79) ─────────────────────────────────────────────────────────────────────
+   "lets redesign the bulk page to make it a more intuitive guide on how to allocate sp's more
+   efficiently". The page was a 60-row table under two paragraphs of caveats: it gave every answer and
+   explained none. Now it takes one Pokemon and says where its points go, shows them, says what that
+   buys against the habit of filling HP first, and gives the rule that produced it in that Pokemon's own
+   numbers. The table is kept below, closed, for browsing.
+
+   The answers are the same exhaustive searches as before (optimalBulkSpread, optimalBulkSplit). What
+   is new is that the nature names one defence: "Raises Defense" multiplies Defense only. */
+let bulkPick=null, bulkGoal='both', bulkNat='neutral', bulkBudget=32;
+const BULK_NATURES=[['neutral','Neutral nature',1,1],['def','Nature raises Defense',1.1,1],['spd','Nature raises Sp. Def',1,1.1],
+  ['ndef','Nature lowers Defense',0.9,1],['nspd','Nature lowers Sp. Def',1,0.9]];
+const BULK_GOALS=[['both','Both sides'],['phys','Physical hits'],['spec','Special hits']];
+/* Where the points go for one goal. 'both' maximises HP x (Def + SpD); one side maximises HP x that
+   defence, and anything left after HP and that defence are full goes into the other defence. */
+function bulkPlan(bh,bd,bs,budget,natD,natS,goal){
+  const CAP=32;
+  if(goal==='phys'||goal==='spec'){
+    const r=goal==='phys'?optimalBulkSplit(bh,bd,budget,natD):optimalBulkSplit(bh,bs,budget,natS);
+    const rest=Math.min(CAP,Math.max(0,budget-r.hpSP-r.defSP));
+    return goal==='phys'?{hpSP:r.hpSP,defSP:r.defSP,spdSP:rest}:{hpSP:r.hpSP,defSP:rest,spdSP:r.defSP};
+  }
+  const r=optimalBulkSpread(bh,bd,bs,budget,[natD,natS]);
+  return {hpSP:r.hpSP,defSP:r.defSP,spdSP:r.spdSP};
+}
+/* The habit this is measured against: HP first, to 32, then the rest split between the defences (or all
+   into the one being guarded). */
+function bulkHabit(budget,goal){
+  const h=Math.min(32,budget), rest=budget-h;
+  if(goal==='phys')return {hpSP:h,defSP:Math.min(32,rest),spdSP:Math.min(32,Math.max(0,rest-32))};
+  if(goal==='spec')return {hpSP:h,defSP:Math.min(32,Math.max(0,rest-32)),spdSP:Math.min(32,rest)};
+  const d=Math.min(32,Math.floor(rest/2));
+  return {hpSP:h,defSP:d,spdSP:Math.min(32,rest-d)};
+}
+/* How much damage it takes to faint, in the units the goal cares about. */
+function bulkScore(bh,bd,bs,plan,natD,natS,goal){
+  const hp=bulkStat(bh,plan.hpSP,true,1), d=bulkStat(bd,plan.defSP,false,natD), sp=bulkStat(bs,plan.spdSP,false,natS);
+  return goal==='phys'?hp*d:goal==='spec'?hp*sp:hp*(d+sp);
+}
+function bulkSet(k,v){
+  if(k==='goal')bulkGoal=v; else if(k==='nat')bulkNat=v; else if(k==='budget')bulkBudget=Math.max(0,Math.min(66,parseInt(v)||0));
+  renderBulk();
+}
+function bulkPickName(){
+  const el=document.getElementById('bulk-pick');
+  const v=(el?el.value:'').toLowerCase().trim();
+  const hit=(window._bulkRows||[]).find(function(r){return r.label.toLowerCase()===v});
+  if(hit){bulkPick=hit.id;renderBulk()}
+}
+function bulkPickId(id){bulkPick=id;renderBulk();window.scrollTo({top:0,behavior:'smooth'})}
 function renderBulk(){
   const el=document.getElementById('bulk-container');
   if(!el)return;
@@ -7681,105 +7875,91 @@ function renderBulk(){
     el.innerHTML='<div class="bulk-note">Stat Points are a Champions system. Switch the generation selector to Champions to use this.</div>';
     return;
   }
-  const natEl=document.getElementById('bulk-nature'), natVal=natEl?parseFloat(natEl.value):1;
-  /* Default 32, not 66. 66 is the whole-Pokemon budget, but only 32 can go into each stat, so at
-     66 both defences simply cap and every row reads "32 / 32" - the tool answers nothing at the
-     one setting it opens on. The real question is how to divide the portion of the budget you can
-     spare for bulk after Attack and Speed have taken theirs. */
-  const budEl=document.getElementById('bulk-budget'), budVal=budEl?parseInt(budEl.value):32;
-  /* The wording here states the model, because the model is a choice and not a derivation.
-     Maximising HP x (Def + SpD) maximises EXPECTED hits survived when the opponent is entirely
-     physical or entirely special, an even chance of each. If instead you take a mixture of both
-     within one battle, the quantity to maximise is HP x Def x SpD / (Def + SpD), and that picks a
-     different spread for 135 of the 208 Pokemon in Regulation M-B. See docs/BACKLOG.md. Until
-     v5.9 this paragraph asserted that a point of HP "is worth about twice what a single defence
-     point is", which is the folk rule the tool exists to replace. */
-  /* State the rule in the form people actually use it, then the exact form, then the exception.
-     The marginal argument: one HP point is worth (Def + SpD), one defence point is worth HP. So
-     HP keeps winning while HP < Def + SpD - which is "about double each defence" when the two are
-     close, the rule VGC players quote. The two only part company on lopsided defenders, which is
-     precisely where the folk version misleads, so both are stated rather than one.
-
-     The exception matters as much as the rule. Almost nobody optimises general bulk in practice;
-     they invest to survive one specific attack, and that is a damage-calculator question, not this
-     one. Saying so is the difference between a tool that knows its scope and one that quietly
-     answers the wrong question. */
-  let h='<p class="bulk-intro">One HP point is worth <b>Def&nbsp;+&nbsp;SpD</b>; one defence point is worth <b>HP</b>. '
-    +'So HP keeps winning until <b>HP &asymp; Def&nbsp;+&nbsp;SpD</b> &mdash; roughly <b>double each defence</b> when the two are close. '
-    +'Past that, put the points in a defence. Every spread below is the exact optimum, searched rather than guessed.</p>'
-    +'<p class="bulk-intro" style="margin-top:-6px">Two things this does not do. It assumes an opponent that is '
-    +'<i>either</i> fully physical <i>or</i> fully special, an even chance of each; against one that mixes both in a single '
-    +'battle, shore up the <i>weaker</i> defence further than these rows suggest. And it optimises general bulk &mdash; '
-    +'if you are building to survive one particular attack, that is a question for the '
-    +'<a href="#" onclick="event.preventDefault();switchTab(\'calc\')" style="color:var(--accent)">damage calculator</a>, not this table.</p>';
-  h+='<div class="bulk-controls">'
-    +'<input id="bulk-search" class="filter-input" placeholder="Find a Pokémon…" value="'+(window._bulkQuery||'')+'" oninput="onBulkSearch()" autocomplete="off">'
-    +'<select id="bulk-nature" class="filter-select" onchange="renderBulk()">'
-      +'<option value="1"'+(natVal===1?' selected':'')+'>Neutral nature</option>'
-      +'<option value="1.1"'+(natVal===1.1?' selected':'')+'>Boosting (+10%)</option>'
-      +'<option value="0.9"'+(natVal===0.9?' selected':'')+'>Hindering (−10%)</option>'
-    +'</select>'
-    +'<select id="bulk-budget" class="filter-select" onchange="renderBulk()">'
-      +[12,20,26,32,40,50,64].map(b=>'<option value="'+b+'"'+(budVal===b?' selected':'')+'>'+b+' SP for bulk</option>').join('')
-    +'</select></div>';
-  // Same sourcing as the speed tiers table: walk the roster, use whatever stats are already
-  // cached, and say plainly how many are still loading rather than pretending the list is whole.
-  const q=(window._bulkQuery||'').toLowerCase().trim();
+  const nat=BULK_NATURES.find(function(n){return n[0]===bulkNat})||BULK_NATURES[0], natD=nat[2], natS=nat[3];
   /* calcRoster() rather than a CHAMPIONS_IDS filter, for the reason Speed Tiers was fixed in 5.12:
      the Champions roster names species, not formes, so filtering it drops every Mega and regional
-     form - each is a separate PokeAPI entry with an id above 10000. It matters more here than it
-     looks. A Mega's defences are usually nothing like its base species' - Mega Absol's optimal
-     spread has no relationship to Absol's - so a bulk table without them is not merely shorter, it
-     is missing the entries most likely to be built around. One roster, shared with the calculator
-     and the speed tiers, so all three agree on what is legal. */
+     form - each is a separate PokeAPI entry with an id above 10000. A Mega's defences are usually
+     nothing like its base species', so a bulk guide without them is missing the entries most likely
+     to be built around. One roster, shared with the calculator and the speed tiers. */
   const roster=calcRoster();
   const _bkCount=rosterCounts(roster), _bkForms=_bkCount.extra;
   ensureRosterLoaded(renderBulk,roster.filter(function(m){return !rosterStatList(m)}).map(function(m){return m.id}));
-  const byId={};roster.forEach(function(m){byId[m.id]=m});
-  /* Order by base species, with a species' forms directly after it, rather than by raw id.
-     calcRoster() returns base species first and forms afterwards, because form ids start at 10001.
-     This table shows only the first 60 rows, so in id order every single Mega fell off the end:
-     the forms were in the roster and none of them was reachable. Sorting by base species puts
-     Mega Absol next to Absol, which is also where a reader looking for it would expect it. */
+  /* Ordered by base species, a species' forms directly after it, so Mega Absol sits next to Absol. */
   const loaded=roster.filter(function(m){return rosterStatList(m)}).slice().sort(function(a,b){
     const ab=a.id>10000?baseSpeciesId(a.name):a.id, bb=b.id>10000?baseSpeciesId(b.name):b.id;
     return (ab-bb)||(a.id-b.id);
   });
-  const rows=loaded.filter(function(m){return !q||m.name.includes(q)}).map(function(m){return m.id}).slice(0,60);
-  h+='<p class="bulk-count">'+_bkCount.species+' Pokémon in this regulation'
+  const rows=loaded.map(function(p){
+    const st=rosterStatList(p);
+    const g=function(n){return ((st.find(function(x){return x.stat.name===n})||{}).base_stat)||0};
+    // formDisplayName for forms, so a Mega reads "Absol (Mega Z-A)" here as it does everywhere else.
+    const label=speedName(p.id>10000?formDisplayName(p.name):capName(p.name));
+    return {id:p.id,label:label,hp:g('hp'),def:g('defense'),spd:g('special-defense')};
+  });
+  window._bulkRows=rows;
+  if(!rows.length){el.innerHTML='<div class="bulk-note">Loading\u2026</div>';return}
+  if(bulkPick===null||!rows.some(function(r){return r.id===bulkPick})){
+    const t=teamSlots.filter(Boolean).find(function(t){return rows.some(function(r){return r.id===t.id})});
+    const gc=rows.find(function(r){return r.label==='Garchomp'});
+    bulkPick=t?t.id:gc?gc.id:rows[0].id;
+  }
+  const me=rows.find(function(r){return r.id===bulkPick});
+  const plan=bulkPlan(me.hp,me.def,me.spd,bulkBudget,natD,natS,bulkGoal);
+  const hp=bulkStat(me.hp,plan.hpSP,true,1), df=bulkStat(me.def,plan.defSP,false,natD), sd=bulkStat(me.spd,plan.spdSP,false,natS);
+  const score=bulkScore(me.hp,me.def,me.spd,plan,natD,natS,bulkGoal);
+  const zero=bulkScore(me.hp,me.def,me.spd,{hpSP:0,defSP:0,spdSP:0},natD,natS,bulkGoal);
+  const habit=bulkScore(me.hp,me.def,me.spd,bulkHabit(bulkBudget,bulkGoal),natD,natS,bulkGoal);
+  const pct=function(x){return Math.round(x*100)};
+
+  const seg=function(list,cur,k){return '<div class="seg">'+list.map(function(x){
+    return '<button class="'+(x[0]===cur?'on':'')+'" onclick="bulkSet(\''+k+'\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'};
+  let h='<div class="bk-controls">'
+    +'<input id="bulk-pick" class="filter-input" list="bulk-pick-list" value="'+me.label.replace(/"/g,'&quot;')+'" onchange="bulkPickName()" onfocus="this.select()" autocomplete="off" aria-label="Pok\u00e9mon">'
+    +'<datalist id="bulk-pick-list">'+rows.map(function(r){return '<option value="'+r.label.replace(/"/g,'&quot;')+'">'}).join('')+'</datalist>'
+    +'<label class="bk-budget">Points for bulk <input type="range" min="0" max="66" value="'+bulkBudget+'" oninput="this.nextElementSibling.textContent=this.value" onchange="bulkSet(\'budget\',this.value)"><b>'+bulkBudget+'</b></label>'
+    +'<select class="filter-select" onchange="bulkSet(\'nat\',this.value)">'+BULK_NATURES.map(function(n){return '<option value="'+n[0]+'"'+(n[0]===bulkNat?' selected':'')+'>'+n[1]+'</option>'}).join('')+'</select>'
+    +seg(BULK_GOALS,bulkGoal,'goal')
+    +'</div>';
+
+  const parts=[];
+  if(plan.hpSP)parts.push('<b>'+plan.hpSP+'</b> in HP');
+  if(plan.defSP)parts.push('<b>'+plan.defSP+'</b> in Defense');
+  if(plan.spdSP)parts.push('<b>'+plan.spdSP+'</b> in Sp. Def');
+  if(parts.length===1&&bulkBudget>1&&plan.hpSP+plan.defSP+plan.spdSP===bulkBudget)parts[0]='all '+parts[0];
+  const said=parts.length?'Put '+(parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0])+'.':'No points to place.';
+  const bar=function(name,sp,base,val){
+    return '<div class="bk-bar"><span class="bk-stat">'+name+'</span><span class="bk-track"><i style="width:'+(sp/32*100)+'%"></i></span>'
+      +'<span class="bk-sp">'+sp+' SP</span><span class="bk-val">'+base+' \u2192 <b>'+val+'</b></span></div>';
+  };
+  h+='<div class="bk-card"><div class="bk-head"><img src="'+spriteFor(me.id)+'" alt=""><div><div class="bk-name">'+me.label+'</div>'
+    +'<div class="bk-said">'+said+'</div></div></div>'
+    +bar('HP',plan.hpSP,me.hp,hp)+bar('Defense',plan.defSP,me.def,df)+bar('Sp. Def',plan.spdSP,me.spd,sd);
+  const vsHabit=habit?score/habit-1:0;
+  h+='<p class="bk-gain">It takes <b>'+pct(zero?score/zero-1:0)+'%</b> more damage to knock out than with no points. '
+    +(vsHabit>=0.005?'That is <b>'+pct(vsHabit)+'%</b> more than filling HP first.':'Filling HP first would do as well here.')+'</p>';
+  const other=bulkGoal==='phys'?'Defense':bulkGoal==='spec'?'Sp. Def':'Defense + Sp. Def';
+  const otherVal=bulkGoal==='phys'?df:bulkGoal==='spec'?sd:df+sd;
+  h+='<p class="bk-rule"><b>The rule.</b> A point of HP is worth more until HP is about as big as '+other+'; after that, a point of '
+    +(bulkGoal==='both'?'the lower defence':other)+' is. Here HP ends at <b>'+hp+'</b> and '+other+' at <b>'+otherVal+'</b>.'
+    +' To survive one particular attack, use the <a href="#" onclick="event.preventDefault();switchTab(\'calc\')">damage calculator</a> instead.</p></div>';
+
+  /* Every Pokemon at these settings, closed by default. */
+  const q=(window._bulkQuery||'').toLowerCase().trim();
+  const list=rows.filter(function(r){return !q||r.label.toLowerCase().includes(q)}).slice(0,60);
+  h+='<details class="bk-all"'+(window._bulkAllOpen?' open':'')+' ontoggle="window._bulkAllOpen=this.open"><summary>Every Pok\u00e9mon at these settings</summary>'
+    +'<p class="bulk-count">'+_bkCount.species+' Pok\u00e9mon in this regulation'
     +(_bkForms?' plus '+_bkForms+' Mega and alternate forms':'')
     +(loaded.length<roster.length?', '+(roster.length-loaded.length)+' still loading':'')
-    +(rows.length&&rows.length<loaded.length?' — showing '+rows.length:'')+'.</p>';
-  if(!rows.length){
-    h+='<div class="bulk-note">'+(q?'No loaded Pokémon matches that.'
-      :'Nothing loaded yet — open the Pokédex tab once and come back.')+'</div>';
-    el.innerHTML=h;return;
-  }
-  h+='<table class="bulk-table"><thead><tr><th>Pokémon</th><th>Best spread</th><th>Resulting HP/Def/SpD</th>'
-    +'<th>vs physical only</th><th>vs special only</th></tr></thead><tbody>';
-  rows.forEach(id=>{
-    const p=byId[id], st=rosterStatList(p);
-    const g=n=>((st.find(x=>x.stat.name===n)||{}).base_stat)||0;
-    const bh=g('hp'), bd=g('defense'), bs=g('special-defense');
-    const mix=optimalBulkSpread(bh,bd,bs,budVal,natVal);
-    const phys=optimalBulkSplit(bh,bd,budVal,natVal), spec=optimalBulkSplit(bh,bs,budVal,natVal);
-    // formDisplayName for forms, so a Mega reads "Absol (Mega Z-A)" here as it does everywhere
-    // else - and so the Gen VI and Z-A Megas of the same species stay distinguishable.
-    h+='<tr><td class="bulk-mon"><a href="#" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+id+')">'+(id>10000?formDisplayName(p.name):capName(p.name))+'</a>'
-      +'<span class="bulk-base">'+bh+'/'+bd+'/'+bs+'</span></td>'
-      +'<td class="bulk-split">'+mix.hpSP+' HP / '+mix.defSP+' Def / '+mix.spdSP+' SpD</td>'
-      +'<td class="bulk-res">'+mix.hp+' / '+mix.def+' / '+mix.spd+'</td>'
-      +'<td class="bulk-split bulk-alt">'+phys.hpSP+' HP / '+phys.defSP+' Def</td>'
-      +'<td class="bulk-split bulk-alt">'+spec.hpSP+' HP / '+spec.defSP+' SpD</td></tr>';
+    +(list.length<rows.length?' \u2014 showing '+list.length:'')+'.</p>'
+    +'<input id="bulk-search" class="filter-input" placeholder="Find a Pok\u00e9mon\u2026" value="'+(window._bulkQuery||'').replace(/"/g,'&quot;')+'" oninput="onBulkSearch()" autocomplete="off">'
+    +'<table class="bulk-table"><thead><tr><th>Pok\u00e9mon</th><th>Both sides</th><th>Physical hits</th><th>Special hits</th></tr></thead><tbody>';
+  list.forEach(function(r){
+    const cell=function(goal){const p=bulkPlan(r.hp,r.def,r.spd,bulkBudget,natD,natS,goal);return p.hpSP+' / '+p.defSP+' / '+p.spdSP};
+    h+='<tr><td class="bulk-mon"><a href="#" onclick="event.preventDefault();bulkPickId('+r.id+')">'+r.label+'</a>'
+      +'<span class="bulk-base">'+r.hp+'/'+r.def+'/'+r.spd+'</span></td>'
+      +'<td class="bulk-split">'+cell('both')+'</td><td class="bulk-split bulk-alt">'+cell('phys')+'</td><td class="bulk-split bulk-alt">'+cell('spec')+'</td></tr>';
   });
-  h+='</tbody></table>';
-  if(budVal>=96)h+='<p class="bulk-note">At this budget all three stats simply cap at 32 and there is no decision left to make. Lower it to see the trade-off.</p>';
-  h+='<p class="bulk-foot"><b>Best spread</b> assumes you take physical and special damage about equally, which is the '
-    +'case worth planning for. It matters because a point of HP multiplies <i>both</i> defences while a point of Defence '
-    +'only helps against physical — so HP is worth roughly twice as much, and the target is '
-    +'<b>HP = Def + SpD</b>. That is where "HP should be double the defence" comes from: it is the same statement '
-    +'whenever the two defences are close. It is wrong when they are not — Skarmory at 140/70 wants HP near 210, not 280. '
-    +'The last two columns are for when you already know what you are facing.</p>';
+  h+='</tbody></table><p class="bulk-foot">Each cell is HP / Defense / Sp. Def.</p></details>';
   el.innerHTML=h;
 }
 function onBulkSearch(){
@@ -9392,20 +9572,9 @@ let locInited=false;
 
 function initLocations(){
   const sel=document.getElementById('loc-version');
-  const genSel=document.getElementById('loc-gen');
   const genNum=getDataGenNum();
-  
-  // Populate gen dropdown
-  if(genSel){
-    genSel.innerHTML='';
-    for(let g=1;g<=9;g++){
-      const o=document.createElement('option');
-      o.value=g;o.textContent='Gen '+['I','II','III','IV','V','VI','VII','VIII','IX'][g-1];
-      genSel.appendChild(o);
-    }
-    genSel.value=genNum;
-  }
-  
+  /* 5.79: the Locations tab had its own generation dropdown, a copy of the one in the header that had to
+     be kept in step with it. The header's is the one. */
   const allVersions=[];
   const genGames=GEN_GAMES[genNum]||[];
   genGames.forEach(g=>{
@@ -9432,7 +9601,6 @@ function initLocations(){
   // If already loaded with same version and we have data, just re-render without re-fetching
   if(locInited&&locAllAreas.length>0&&locActiveGroup){
     renderLocList();
-    renderLocPins();
     return;
   }
   locInited=true;
@@ -9445,19 +9613,6 @@ function onLocVersionChange(){
   // Sync with top-right game selector
   syncGameFromLocVersion(locVersion);
   loadLocations();
-}
-
-function onLocGenChange(){
-  const newGen=parseInt(document.getElementById('loc-gen').value);
-  // Sync with the top header gen selector
-  document.getElementById('data-gen-num').value=newGen;
-  onGenNumChange();
-  // Reset location state and reinit
-  locInited=false;
-  locAllAreas=[];
-  locActiveGroup=null;
-  locVersion='';
-  initLocations();
 }
 
 function syncGameFromLocVersion(ver){
@@ -9571,7 +9726,7 @@ async function verifyLocEncounters(){
   const cacheKey=ver;
   if(locVerifyCache[cacheKey]){
     locAllAreas=locAllAreas.filter(a=>locVerifyCache[cacheKey].has(a.locationName));
-    renderLocListWithState();
+    renderLocList();
     return;
   }
   
@@ -9626,10 +9781,10 @@ async function verifyLocEncounters(){
   });
   locAvgLevel[cacheKey]=avgLevels;
   locAllAreas=locAllAreas.filter(a=>validLocs.has(a.locationName));
-  renderLocListWithState();
+  renderLocList();
 }
 
-function filterLocList(){renderLocListWithState()}
+function filterLocList(){renderLocList()}
 
 function capName(s){const UPPER=['hq','hp','tm','hm'];return s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b\w+\b/g,w=>UPPER.includes(w.toLowerCase())?w.toUpperCase():w).replace(/\bMt\b/g,'Mt.')}
 
@@ -9666,174 +9821,63 @@ function categorizeLoc(name){
   return 'wild'; // Default non-route, non-town to wild areas
 }
 
+/* The location list (5.79): "can we redesign the locations tab to be easier to use". Routes are a grid of
+   their numbers, the rest a list in readable type; a search opens every section. There were two copies of
+   this function, one of them unused for its collapse state; this is the one. */
+let locSectionState={};
+function toggleLocSection(key){
+  locSectionState[key]=!locSecCollapsed(key);
+  renderLocList();
+}
+function locSecCollapsed(key){
+  return locSectionState[key]!==undefined?locSectionState[key]:(key!=='routes'&&key!=='wild');
+}
 function renderLocList(){
   const search=(document.getElementById('search-input')?.value||'').toLowerCase().trim();
   let items=locAllAreas;
   if(search){const sh=search.replace(/ /g,"-");items=items.filter(a=>cleanLocName(a.locationName).includes(sh)||cleanLocName(a.areaName).includes(sh))}
-
-  const groups={};
-  items.forEach(a=>{
-    if(!groups[a.locationName])groups[a.locationName]=[];
-    groups[a.locationName].push(a);
-  });
-
   const el=document.getElementById('loc-list');
-  if(items.length===0){el.innerHTML='<div style="color:var(--text5);font-size:13px;padding:16px">No locations found.</div>';return}
-
-  const locNames=Object.keys(groups);
+  if(!el)return;
+  if(items.length===0){el.innerHTML='<div class="loc-empty">No locations found.</div>';return}
+  const locNames=[...new Set(items.map(a=>a.locationName))];
   const routes=locNames.filter(isRoute).sort(locLevelSort);
   const nonRoutes=locNames.filter(n=>!isRoute(n));
-
-  // Categorize non-route locations
-  const towns=nonRoutes.filter(n=>categorizeLoc(n)==='towns').sort(locLevelSort);
-  const wildRaw=nonRoutes.filter(n=>categorizeLoc(n)==='wild').sort(locLevelSort);
-  const special=nonRoutes.filter(n=>categorizeLoc(n)==='special').sort(locLevelSort);
-  // Merge special into wild if only a few, otherwise show separate section
-  const mergeSpecial=special.length<=2;
-  const wildAreas=mergeSpecial?[...wildRaw,...special].sort(locLevelSort):wildRaw;
-
-  const SECTION_STYLE='font-size:8px;font-weight:800;color:#F8A060;letter-spacing:1px;padding:4px 8px 2px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,0.06);margin-top:2px';
-
-  let h='';
-  let locSectionCollapsed={};
-
-  function renderSection(label,items,first,key,defaultOpen){
-    if(!items.length)return;
-    const collapsed=locSectionCollapsed[key]!==undefined?locSectionCollapsed[key]:!defaultOpen;
-    const arrow=collapsed?'&#x25B6;':'&#x25BC;';
-    h+='<div style="'+SECTION_STYLE+(first?';border-top:none;margin-top:0':'')+';cursor:pointer;user-select:none;display:flex;align-items:center;gap:4px" onclick="toggleLocSection(\''+key+'\')">';
-    h+='<span style="font-size:7px">'+arrow+'</span>'+label+' <span style="font-size:7px;color:var(--text5)">('+items.length+')</span></div>';
-    if(!collapsed){
-      h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0">';
-      items.forEach(locName=>{
-        const active=locActiveGroup===locName;
-        h+='<div class="loc-item'+(active?' active':'')+'" onclick="loadLocGroup(&quot;'+locName+'&quot;)">'+capName(cleanLocName(locName))+'</div>';
-      });
-      h+='</div>';
-    }
-  }
-
-  renderSection('Routes',routes,true,'routes',true);
-  renderSection('Wild Areas',wildAreas,!routes.length,'wild',true);
-  renderSection('Towns & Cities',towns,!routes.length&&!wildAreas.length,'towns',false);
-  if(!mergeSpecial)renderSection('Postgame & Special',special,false,'special',false);
-
-  el.innerHTML=h;
-}
-
-// Track collapsed state per section
-let locSectionState={};
-function toggleLocSection(key){
-  // Read current state - default: routes open, others closed
-  if(locSectionState[key]===undefined){
-    locSectionState[key]=key!=='routes'&&key!=='wild'; // routes and wild default open
-  }
-  locSectionState[key]=!locSectionState[key];
-  // Re-render with updated state
-  renderLocListWithState();
-}
-
-function renderLocListWithState(){
-  const search=(document.getElementById('search-input')?.value||'').toLowerCase().trim();
-  let items=locAllAreas;
-  if(search){const sh=search.replace(/ /g,"-");items=items.filter(a=>cleanLocName(a.locationName).includes(sh)||cleanLocName(a.areaName).includes(sh))}
-
-  const groups={};
-  items.forEach(a=>{
-    if(!groups[a.locationName])groups[a.locationName]=[];
-    groups[a.locationName].push(a);
-  });
-
-  const el=document.getElementById('loc-list');
-  if(items.length===0){el.innerHTML='<div style="color:var(--text5);font-size:13px;padding:16px">No locations found.</div>';return}
-
-  const locNames=Object.keys(groups);
-  const routes=locNames.filter(isRoute).sort(locLevelSort);
-  const nonRoutes=locNames.filter(n=>!isRoute(n));
-
   const towns=nonRoutes.filter(n=>categorizeLoc(n)==='towns').sort(locLevelSort);
   const wildRaw=nonRoutes.filter(n=>categorizeLoc(n)==='wild').sort(locLevelSort);
   const special=nonRoutes.filter(n=>categorizeLoc(n)==='special').sort(locLevelSort);
   const mergeSpecial=special.length<=2;
   const wildAreas=mergeSpecial?[...wildRaw,...special].sort(locLevelSort):wildRaw;
-
-  const SECTION_STYLE='font-size:8px;font-weight:800;color:#F8A060;letter-spacing:1px;padding:4px 8px 2px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,0.06);margin-top:2px';
   let h='';
-
-  function renderSec(label,secItems,first,key,defaultOpen){
-    if(!secItems.length)return;
-    const collapsed=locSectionState[key]!==undefined?locSectionState[key]:(key!=='routes'&&key!=='wild');
-    const arrow=collapsed?'&#x25B6;':'&#x25BC;';
-    h+='<div style="'+SECTION_STYLE+(first?';border-top:none;margin-top:0':'')+';cursor:pointer;user-select:none;display:flex;align-items:center;gap:4px" onclick="toggleLocSection(\''+key+'\')">';
-    h+='<span style="font-size:7px">'+arrow+'</span>'+label+' <span style="font-size:7px;color:var(--text5)">('+secItems.length+')</span></div>';
-    if(!collapsed){
-      h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0">';
-      secItems.forEach(locName=>{
-        const active=locActiveGroup===locName;
-        h+='<div class="loc-item'+(active?' active':'')+'" onclick="loadLocGroup(&quot;'+locName+'&quot;)">'+capName(cleanLocName(locName))+'</div>';
-      });
-      h+='</div>';
-    }
+  function sec(label,list,key,grid){
+    if(!list.length)return;
+    const collapsed=!search&&locSecCollapsed(key);
+    h+='<button class="loc-sec'+(collapsed?'':' open')+'" onclick="toggleLocSection(\''+key+'\')">'+label+'<span class="loc-n">'+list.length+'</span></button>';
+    if(collapsed)return;
+    h+='<div class="'+(grid?'loc-grid':'loc-names')+'">';
+    list.forEach(n=>{
+      const full=capName(cleanLocName(n)), num=routeNum(n);
+      const short=grid&&num<999;
+      h+='<button class="loc-item'+(short?' loc-num':'')+(locActiveGroup===n?' active':'')+'" data-loc="'+n+'" title="'+full+'" onclick="loadLocGroup(this.dataset.loc)">'+(short?num:full)+'</button>';
+    });
+    h+='</div>';
   }
-
-  renderSec('Routes',routes,true,'routes',true);
-  renderSec('Wild Areas',wildAreas,!routes.length,'wild',true);
-  renderSec('Towns & Cities',towns,!routes.length&&!wildAreas.length,'towns',false);
-  if(!mergeSpecial)renderSec('Postgame & Special',special,false,'special',false);
+  sec('Routes',routes,'routes',true);
+  sec('Wild areas',wildAreas,'wild',false);
+  sec('Towns and cities',towns,'towns',false);
+  if(!mergeSpecial)sec('Postgame and special',special,'special',false);
   el.innerHTML=h;
-}
-
-// === LOCATION PINS ===
-let locPins=[]; // [{name, displayName}]
-
-function addLocPin(locName){
-  if(!locPins.find(p=>p.name===locName)){
-    locPins.push({name:locName,displayName:capName(cleanLocName(locName))});
-  }
-  locActiveGroup=locName;
-  renderLocPins();
-}
-
-function removeLocPin(locName){
-  locPins=locPins.filter(p=>p.name!==locName);
-  if(locActiveGroup===locName){
-    if(locPins.length>0){loadLocGroup(locPins[locPins.length-1].name,false)}
-    else{locActiveGroup=null;document.getElementById('loc-detail').innerHTML='<div style="color:var(--text5);font-size:13px;padding:20px">Select a location to see encounters.</div>';renderLocPins();renderLocList()}
-  }else{renderLocPins()}
-}
-
-function renderLocPins(){
-  const bar=document.getElementById('loc-pinned-bar');
-  if(!bar)return;
-  if(!locPins.length){bar.innerHTML='';bar.style.display='none';return}   // see renderAbilityPins
-  bar.style.display='flex';
-  bar.innerHTML='<span class="pinned-label">Viewed</span>'+locPins.map(p=>{
-    const act=p.name===locActiveGroup;
-    return '<span class="pinned-tab'+(act?' active':'')+'" style="display:inline-flex;align-items:center;gap:2px;'+(act?'border-color:rgba(104,144,240,0.4);background:transparent':'')+'">'
-      +'<span onclick="loadLocGroup(&quot;'+p.name+'&quot;,false)" style="cursor:pointer">'+p.displayName+'</span>'
-      +'<span class="pinned-tab-close" onclick="event.stopPropagation();removeLocPin(&quot;'+p.name+'&quot;)" title="Close '+p.displayName+'">&#x2715;</span>'
-      +'</span>';
-  }).join('')+'<button class="pinned-clear" onclick="clearAllLocPins()">Clear All</button>';
-}
-function clearAllLocPins(){
-  locPins=[];locActiveGroup=null;locEncData=null;
-  document.getElementById('loc-detail').innerHTML='<div style="color:var(--text5);font-size:13px;padding:20px">Select a location to see encounters.</div>';
-  renderLocPins();renderLocList();
 }
 
 let locEncData=null; // cached encounter data for current location
 
 async function loadLocGroup(locName,shouldScroll){
   locActiveGroup=locName;
-  addLocPin(locName);
-  document.querySelectorAll('.loc-item').forEach(e=>e.classList.remove('active'));
-  const dn=capName(cleanLocName(locName));
-  document.querySelectorAll('.loc-item').forEach(e=>{if(e.textContent===dn)e.classList.add('active')});
+  document.querySelectorAll('.loc-item').forEach(e=>e.classList.toggle('active',e.dataset.loc===locName));
   saveHash();
 
   const detail=document.getElementById('loc-detail');
   detail.innerHTML='<div style="text-align:center;padding:20px;color:var(--text4)"><div class="spinner"></div></div>';
-  if(shouldScroll!==false){const pinBar=document.getElementById('loc-pinned-bar');if(pinBar){const rect=pinBar.getBoundingClientRect();window.scrollTo({top:window.scrollY+rect.top-100,behavior:'smooth'})}}
+  if(shouldScroll!==false){const top=detail.getBoundingClientRect().top;if(top<0)window.scrollTo({top:window.scrollY+top-110,behavior:'smooth'})}
 
   const areas=locAllAreas.filter(a=>a.locationName===locName);
   const allEnc=[];
@@ -9876,7 +9920,7 @@ async function loadLocGroup(locName,shouldScroll){
 
   // If only 1 sub-area, no tabs needed \u2014 just render directly
   locEncData={bySubArea,subKeys,locName};
-  let h='<div class="loc-area-name">'+capName(cleanLocName(locName))+'</div>';
+  let h='<div class="loc-head"><h2>'+capName(cleanLocName(locName))+'</h2><span>'+capName(locVersion)+'</span></div>';
 
   if(subKeys.length>1){
     h+='<div class="loc-subtabs" id="loc-subtabs">';
@@ -10012,31 +10056,30 @@ function renderLocSubtab(idx){
     });
   });
   
-  // Render: all normal sections first, then all special sections at the bottom
-  function renderTable(sections){
+  /* Each way of meeting Pokemon is a card (5.79). The chance is a bar as well as a number, in one colour:
+     the old green, yellow and red figures asked to be decoded, and a bar's length is read at a glance. */
+  function renderCards(sections){
+    h+='<div class="loc-cards">';
     sections.forEach(s=>{
-      h+='<div class="loc-method-label">'+s.label+'</div>';
-      h+='<table class="loc-enc-table"><thead><tr><th>Pok&#233;mon</th><th>Level</th><th>Chance</th></tr></thead><tbody>';
+      h+='<section class="loc-card"><h3>'+s.label+'</h3>';
       s.rows.forEach(e=>{
-        const spr=spriteFor(e.id);
-        const lvl=e.minLevel===e.maxLevel?'Lv '+e.minLevel:'Lv '+e.minLevel+'&#x2013;'+e.maxLevel;
-        const cc=e.chance>=20?'loc-chance-high':e.chance>=5?'loc-chance-med':'loc-chance-low';
-        h+='<tr><td><div class="loc-enc-pokemon" onclick="switchTab(\'pokedex\');showDetail('+e.id+')"><img src="'+spr+'" loading="lazy">'+capName(e.pokemon)+'</div></td>';
-        h+='<td style="font-size:12px;color:var(--text3);font-family:\'JetBrains Mono\',monospace">'+lvl+'</td>';
-        h+='<td><span class="loc-chance '+(ENC_ONE_OFF.test(e.method||'')?'loc-chance-high':cc)+'">'+encChanceText(e.method,e.chance,e.count)+'</span></td></tr>';
+        const lvl=e.minLevel===e.maxLevel?'Lv '+e.minLevel:'Lv '+e.minLevel+'\u2013'+e.maxLevel;
+        const once=ENC_ONE_OFF.test(e.method||'');
+        h+='<a class="loc-row" href="#" onclick="event.preventDefault();switchTab(\'pokedex\');showDetail('+e.id+')">'
+          +'<img src="'+spriteFor(e.id)+'" alt="" loading="lazy"><span class="loc-mon">'+capName(e.pokemon)+'<small>'+lvl+'</small></span>'
+          +(once?'':'<span class="loc-bar"><i style="width:'+Math.min(e.chance,100)+'%"></i></span>')
+          +'<b class="loc-pct'+(once?' once':'')+'">'+encChanceText(e.method,e.chance,e.count)+'</b></a>';
       });
-      h+='</tbody></table>';
+      h+='</section>';
     });
-  }
-  
-  renderTable(normalSections);
-  if(specialSections.length){
-    h+='<div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06)">';
-    h+='<div style="font-size:10px;font-weight:700;color:var(--text5);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Special Conditions</div>';
-    renderTable(specialSections);
     h+='</div>';
   }
-  
+  renderCards(normalSections);
+  if(specialSections.length){
+    h+='<h4 class="loc-special">Special conditions</h4>';
+    renderCards(specialSections);
+  }
+
   document.getElementById('loc-subtab-content').innerHTML=h;
 }
 
@@ -10432,7 +10475,7 @@ function renderAbilityPins(){
   if(!bar)return;
   /* .pinned-bar is display:none in CSS and each renderer turns its own on. This one never did, so
      the Abilities Viewed bar was built, filled and invisible — for long enough that it was reported
-     as a missing feature rather than a broken one. renderLocPins had the same hole. */
+     as a missing feature rather than a broken one. The Locations bar had the same hole. */
   if(!abilityPins.length){bar.innerHTML='';bar.style.display='none';return}
   bar.style.display='flex';
   bar.innerHTML='<span class="pinned-label">Viewed</span>'+abilityPins.map(p=>{

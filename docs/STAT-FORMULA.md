@@ -101,12 +101,12 @@ shipped definitions:
 | Column | Meaning | Base 100 | Base 130 |
 |---|---|---|---|
 | Base | the base stat itself | 100 | 130 |
-| +Nat 32 | speed-boosting nature, 32 SP, no item | 167 | 200 |
-| Neutral 32 | neutral nature, 32 SP, no item | 152 | 182 |
-| Neutral 0 | neutral nature, no SP, no item | 120 | 150 |
-| −Nat 0 | speed-reducing nature, no SP, no item | 108 | 135 |
-| +Nat 32 + Scarf | speed-boosting nature, 32 SP, Choice Scarf | 250 | 300 |
-| Neutral 32 + Scarf | neutral nature, 32 SP, Choice Scarf | 228 | 273 |
+| Max | speed-boosting nature, 32 SP, no item | 167 | 200 |
+| 32 SP | neutral nature, 32 SP, no item | 152 | 182 |
+| No SP | neutral nature, no SP, no item | 120 | 150 |
+| Min | speed-reducing nature, no SP, no item | 108 | 135 |
+| Max + Scarf | speed-boosting nature, 32 SP, Choice Scarf | 250 | 300 |
+| 32 SP + Scarf | neutral nature, 32 SP, Choice Scarf | 228 | 273 |
 
 Base 130 is Jolteon, which is the row this model was originally checked against.
 

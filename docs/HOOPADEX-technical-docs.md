@@ -1,6 +1,6 @@
 # HoopaDex — Technical Documentation
 
-**Version 2.20 · Last updated 2026-12-02 · HoopaDex v5.78**
+**Version 2.21 · Last updated 2026-12-02 · HoopaDex v5.79**
 Documents the published application, `app/index.html`.
 Written in ASD-STE100 Simplified Technical English. Organised with the Diataxis model.
 
@@ -844,7 +844,7 @@ reads this table in Champions mode must apply the same filter.
 ## 4.7 Pinned bars, and a move page that was tried and removed
 
 **`.pinned-bar` is `display:none` in CSS and each renderer must set its own `display`.**
-`renderAbilityPins` and `renderLocPins` never did, so those two Viewed bars were built, populated
+`renderAbilityPins` and `renderLocPins` (removed in 5.79) never did, so those two Viewed bars were built, populated
 and invisible from the time they were written until 5.41 — long enough that the Abilities one was
 reported as a missing feature rather than a broken one. Any new pinned bar must set `display` in
 both branches.
@@ -1494,6 +1494,23 @@ and `radical-red.encounters.json`.
 - A trainer level of 101-104 is `cap + scaledLevels[level]`, with the cap for the mode.
 - Trainer sections are the source's `caps`, in order.
 - The app loads a variant's own trainer file first (`romHackFile()`), then the hack's.
+
+## 4.33 Speed ladder, Bulk guide, Locations (5.79)
+
+- Speed Tiers opens as a ladder. `speedLadderHtml` groups the roster by Speed. `speedMod` applies Choice
+  Scarf and Tailwind as one 4096-based modifier. `speedStanding` counts the Pokémon your Pokémon moves before,
+  ties and moves after. The table view stays; `speedView` remembers the choice.
+- `SPEED_COLS` labels are Max, 32 SP, No SP, Min, Max + Scarf and 32 SP + Scarf. After you change a label, run
+  `node build/generate-stat-formula.js`.
+- Bulk shows one Pokémon. `bulkPlan` gives the spread for a goal: `both`, `phys` or `spec`. `bulkHabit` gives
+  the HP-first spread that the page compares against. `bulkScore` is HP × (Def + SpD), or HP × one defence.
+- `optimalBulkSpread` accepts the nature as `[Def multiplier, SpD multiplier]`. A single number still applies to
+  both defences.
+- `otherSubRelevant` shows Speed Tiers and Bulk in Champions only.
+- Locations has one list renderer, `renderLocList`. Routes show as numbers. A search opens every section.
+  The tab has no generation dropdown and no Viewed bar.
+- To open a location from a link, call `openLocWhenReady(find)`. It retries every 250 ms, 60 times, until
+  `find()` returns a location name. Do not use a fixed delay.
 
 ## 4.32 The page picture (5.78)
 
